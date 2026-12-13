@@ -1,0 +1,111 @@
+// Det egna växthuset (metan): rummen fylls med saker när stjärnorna blir fler. Här finns också reglerna för vad
+// som är upplåst (rum, saker, växter), som menyerna och kartan använder.
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
+import { assets, draw, drawFoot, animFrame, spr } from './assets.js';
+import { play, music } from './sound.js';
+import { t } from './i18n.js';
+import { save, persist, ROOMS, totalStars } from './state.js';
+import { roomOwned, hasKey } from './kop.js';
+
+export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need);
+// sak nummer g (0, 1, 2 … genom alla rum) låses upp vid så här mycket tillväxt
+export const threshold = (g) => Math.round(2 + g * 3 + g * g * 0.12);
+export function allItems() {
+  const out = []; let g = 0;
+  for (const r of ROOMS) for (const it of assets.rooms[r.id]?.items || []) out.push({ ...it, room: r, key: r.id + ':' + it.id, th: threshold(g++) });
+  return out;
+}
+const got = (it) => save.growth >= it.th && roomOpen(it.room);
+export function nextUnlock() {
+  const items = allItems().filter((it) => roomOpen(it.room));
+  const nx = items.find((it) => !got(it));
+  if (!nx) return null;
+  const prev = items.filter((it) => it.th < nx.th).reduce((a, it) => Math.max(a, it.th), 0);
+  return { name: nx.sv, item: nx, left: nx.th - save.growth, frac: (save.growth - prev) / Math.max(1, nx.th - prev) };
+}
+const placedSet = () => (save.placed ||= {});
+export const pendingItems = () => allItems().filter((it) => got(it) && !placedSet()[it.key]).length;
+export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) s += r.plants; return [...s]; }
+
+export function makeHouse(G, startRoom = null) {
+  let time = 0, toast = null;
+  const fresh = allItems().filter((it) => got(it) && !placedSet()[it.key]);
+  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || fresh[0]?.room.id || save.lastRoom || 'orangery')));
+  const drops = new Map();          // key → tiden då saken ställdes ut (för studsen)
+  let nextDrop = 0.6;
+  const fern = { x: 90, dir: 1, mode: 'walk', t0: 0 };
+  const flies = [0, 1, 2].map((i) => ({ x: 40 + i * 70, y: 60 + i * 20, ph: i * 2.1, s: i % 2 ? 'butterfly_a' : 'butterfly_b' }));
+  const say = (s) => { toast = { s, life: 2.4 }; };
+  music('meny');
+
+  return {
+    name: 'house',
+    draw(c, dt) {
+      time += dt;
+      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), R = assets.rooms[room.id] || { items: [] };
+      const top = ui.safeT + 30, bg = spr('room_' + room.id), rw = bg?.w || 264, rh = bg?.h || 220, ox = Math.round((W - rw) / 2);
+      c.fillStyle = C.ink; c.fillRect(0, 0, W, H);
+      if (bg) draw(c, 'room_' + room.id, ox, top); else { c.fillStyle = C.sky; c.fillRect(0, top, W, rh - 70); c.fillStyle = '#b7b0a2'; c.fillRect(0, top + rh - 70, W, 70); }
+      // sakerna i rummet: ställ ut de nya en i taget
+      const items = allItems().filter((it) => it.room.id === room.id);
+      if (open) {
+        nextDrop -= dt;
+        const nw = items.find((it) => got(it) && !placedSet()[it.key]);
+        if (nw && nextDrop <= 0) { placedSet()[nw.key] = 1; persist(); drops.set(nw.key, time); nextDrop = 1.1; play('pot'); say(t('Nytt: {0}', t(nw.sv))); }
+      }
+      const list = [];
+      for (const it of items) {
+        if (got(it) && placedSet()[it.key]) list.push({ y: it.y, s: it.sprite, x: it.x, it });
+        else if (it.before) list.push({ y: it.y, s: it.before, x: it.x, it, old: true });
+      }
+      if (room.id === 'orangery') (R.rare_slots || []).forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1 }); });
+      // fru Fernsby går omkring och vattnar ibland
+      if (open && spr('fernsby')) {
+        if (fern.mode === 'walk') { fern.x += fern.dir * 14 * dt; if (fern.x > rw - 70) fern.dir = -1; if (fern.x < 70) fern.dir = 1; if (time - fern.t0 > 5 + (ri % 3)) { fern.mode = Math.random() < 0.6 ? 'water' : 'idle'; fern.t0 = time; if (fern.mode === 'water') play('water'); } }
+        else if (time - fern.t0 > (fern.mode === 'water' ? 1.6 : 2.5)) { fern.mode = 'walk'; fern.t0 = time; }
+        list.push({ y: rh - 4, fern: true });
+      }
+      // sakerna ritas i manifestets ordning (tecknarens lagerordning), inte sorterade på y
+      for (const o of list) {
+        if (o.fern) { drawFoot(c, 'fernsby', ox + Math.round(fern.x), top + o.y, animFrame('fernsby', fern.mode, time - fern.t0), fern.dir < 0); continue; }
+        const s = spr(o.s); if (!s) continue;
+        const dr = drops.get(o.it?.key), el = dr !== undefined ? time - dr : 9;
+        const dy = el < 0.35 ? Math.round((1 - el / 0.35) ** 2 * -26) : el < 0.5 ? -2 : 0;
+        drawFoot(c, o.s, ox + o.x, top + o.y + dy, Math.floor(time * (s.fps || 4)));
+        if (el < 0.9 && el > 0.3) for (let k = 0; k < 3; k++) draw(c, 'sparkle', ox + o.x - 12 + k * 9, top + o.y - s.h + (k % 2) * 8, Math.floor((el - 0.3) * 8));
+        ui.hit(ox + o.x - (s.w >> 1), top + o.y - s.h, s.w, s.h, () => say(o.rare ? t('Sällsynt kruka') : o.old ? t('Behöver lagas: {0}', t(o.it.sv)) : t(o.it.sv)), { sound: 'click' });
+      }
+      if (open) for (const f of flies) { const x = ox + f.x + Math.sin(time * 0.5 + f.ph) * 50, y = top + f.y + Math.sin(time * 1.3 + f.ph) * 14; draw(c, f.s, x, y, Math.floor(time * 8)); }
+      if (!open) {
+        c.fillStyle = 'rgba(22,40,31,0.6)'; c.fillRect(0, top, W, rh);
+        icon(c, 'lock', W / 2 - 8, top + 70);
+        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream }); button(c, W / 2 - 60, top + 130, 120, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
+        else para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream });
+      }
+      // kanterna utanför rummet
+      c.fillStyle = C.ink; c.fillRect(0, top + rh, W, H - top - rh);
+      nine(c, 'panel_wood', -8, top + rh - 2, W + 16, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = '#94683f'; cc.fillRect(X, Y, W2, H2); });
+      // rubrikraden
+      const y0 = ui.safeT + 3;
+      roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
+      const title = t(room.name), wT = tw(title, 'big') + 20;
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#b98d62'; cc.fillRect(X, Y, W2, H2); });
+      text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
+      roundButton(c, W - 28, y0, 'play', () => G.goto('map', room.id), {});
+      // byt rum
+      const ay = top + rh / 2 - 12;
+      if (ri > 0) roundButton(c, 2, ay, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page' });
+      if (ri < ROOMS.length - 1) roundButton(c, W - 26, ay, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page', dot: fresh.some((it) => ROOMS.indexOf(it.room) > ri && !placedSet()[it.key]) });
+      // tillväxten
+      const py = top + rh + 14, pw = Math.min(W - 12, 210), px = (W - pw) >> 1, nu = (() => { const n = nextUnlock(); return n; })();
+      nine(c, 'panel_paper', px, py, pw, 52);
+      icon(c, 'star', px + 6, py + 5);
+      text(c, t('Tillväxt: {0}', save.growth) + (hasKey() ? ' (×2)' : ''), px + 25, py + 9, { color: C.ink });
+      const have = items.filter((it) => got(it)).length;
+      text(c, `${have}/${items.length || 12}`, px + pw - 8, py + 9, { align: 'right', color: C.green3 });
+      if (nu) { bar(c, px + 8, py + 23, pw - 16, nu.frac); text(c, fit(t('Nästa: {0} – {1} kvar', t(nu.name), nu.left), pw - 16, 'small'), px + 8, py + 36, { font: 'small', color: C.grey }); }
+      else text(c, t('Allt i de öppna rummen är på plats!'), px + 8, py + 30, { font: 'small', color: C.green3 });
+      if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top + rh - 30, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, toast.s, W >> 1, top + rh - 25, { align: 'center', color: C.cream }); } }
+    },
+  };
+}

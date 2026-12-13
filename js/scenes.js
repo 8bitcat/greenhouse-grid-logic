@@ -1,0 +1,109 @@
+// Startskärmen och växthuskartan (rummen och deras banor).
+import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, stars } from './ui.js';
+import { draw, drawFoot, animFrame, spr } from './assets.js';
+import { play, music } from './sound.js';
+import { t } from './i18n.js';
+import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
+import { giftReady, streakNow, gv } from './gavor.js';
+import { roomOpen, pendingItems, nextUnlock } from './house.js';
+import { VERSION } from './config.js';
+
+export function makeStart(G) {
+  let time = 0;
+  music('meny');
+  const flies = [0, 1].map((i) => ({ ph: i * 2.4, s: i ? 'butterfly_a' : 'butterfly_b' }));
+  return {
+    name: 'start',
+    draw(c, dt) {
+      time += dt;
+      const W = ui.W, H = ui.H, bg = spr('title_bg');
+      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
+      if (bg) { const y = Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
+      for (const f of flies) draw(c, f.s, W / 2 + Math.sin(time * 0.4 + f.ph) * 70, H * 0.62 + Math.sin(time * 1.1 + f.ph) * 16, Math.floor(time * 8));
+      // logotypen
+      const lg = spr('logo'), ly = ui.safeT + 12 + Math.round(Math.sin(time * 1.2) * 1.5);
+      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'GREENHOUSE', W / 2, ly + 10, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); text(c, 'GRID LOGIC', W / 2, ly + 28, { align: 'center', color: C.cream, outline: C.ink }); }
+      // sviten och stjärnorna
+      const cy = ui.safeT + 3;
+      const sN = giftReady() ? streakNow() : gv.streak;
+      // knapparna
+      const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, by = H - ui.safeB - 122;
+      const nx = G.nextSpec();
+      button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { icon: 'play', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1) : null });
+      const dd = dailyDone();
+      button(c, bx, by + 36, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
+      const icons = [['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
+      const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
+      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
+      // räknarna överst på en glasskylt
+      nine(c, 'panel_glass', 4, cy, 46, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icon(c, 'streak', 7, cy + 2); text(c, sN, 26, cy + 7, { color: C.ink });
+      ui.hit(4, cy, 46, 20, () => G.menus.show('gift'), { sound: 'open' });
+      const st = String(totalStars()), sw = tw(st) + 30;
+      nine(c, 'panel_glass', W - sw - 4, cy, sw, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icon(c, 'star', W - sw - 1, cy + 2); text(c, st, W - 9, cy + 7, { align: 'right', color: C.ink });
+      ui.hit(W - sw - 4, cy, sw, 20, () => G.goto('map'), { sound: 'open' });
+      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(31,58,45,0.5)' });
+    },
+  };
+}
+
+export function makeMap(G, startRoom = null) {
+  let time = 0;
+  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || save.lastRoom || 'orangery')));
+  music('meny');
+  return {
+    name: 'map',
+    draw(c, dt) {
+      time += dt;
+      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), n = levelCount(room.id);
+      // bakgrund: glasväggen och golvet
+      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
+      const wall = spr('glass_wall'), sky = spr('sky');
+      if (sky) for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, x, 0);
+      if (wall) for (let x = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; x < W; x += wall.w) draw(c, 'glass_wall', x, 0);
+      c.fillStyle = '#cfc8b8'; c.fillRect(0, 124, W, H);
+      if (spr('floor_a')) for (let y = 124, r = 0; y < H; y += 24, r++) for (let x = Math.round(W / 2) % 24 - 24, q = 0; x < W; x += 24, q++) draw(c, (q * 7 + r * 3) % 5 ? 'floor_a' : 'floor_b', x, y);
+      const y0 = ui.safeT + 3;
+      roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
+      roundButton(c, W - 28, y0, 'home', () => G.goto('house', room.id), { dot: pendingItems() > 0 });
+      // rummets skylt
+      const pw = Math.min(W - 12, 210), px = (W - pw) >> 1, py = y0 + 28;
+      nine(c, 'panel_paper', px, py, pw, 58);
+      const th = open ? 'thumb_' + room.id : 'thumb_locked';
+      draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
+      text(c, fit(t(room.name), pw - 90, 'big'), px + 84, py + 8, { font: tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big', color: C.ink });
+      icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
+      bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
+      if (ri > 0) roundButton(c, px - 6, py + 62, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
+      if (ri < ROOMS.length - 1) roundButton(c, px + pw - 18, py + 62, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
+      // rumsprickar
+      ROOMS.forEach((r, i) => { c.fillStyle = i === ri ? C.terra : roomOpen(r) ? C.green : C.sand; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 72, 6, 6); c.fillStyle = C.ink; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 78, 6, 1); });
+      const gy = py + 90, gh = H - ui.safeB - gy - 6;
+      if (!open) {
+        nine(c, 'panel_paper', px, gy, pw, 96);
+        icon(c, 'lock', W / 2 - 8, gy + 10);
+        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 62, gy + 62, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
+        else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
+        return;
+      }
+      // banorna
+      const cols = 5, cw = Math.floor((pw - 4) / cols), rows = Math.ceil(n / cols), rh = 38;
+      nine(c, 'panel_seed', px - 3, gy - 4, pw + 6, gh + 8);
+      const sc = ui.scroll('levels', px, gy + 4, pw, gh - 8, rows * rh);
+      if (!this.scrolled) { this.scrolled = true; const nl = Math.max(0, nextLevel(room.id)); sc.y = Math.max(0, Math.min(sc.max, Math.floor(nl / cols) * rh - rh)); }
+      ui.clip(c, px, gy + 4, pw, gh - 8);
+      for (let i = 0; i < n; i++) {
+        const x = px + 2 + (i % cols) * cw + ((cw - 30) >> 1), y = gy + 6 + Math.floor(i / cols) * rh - Math.round(sc.y);
+        if (y < gy - rh || y > gy + gh) continue;
+        const st = levelStars(room.id, i), lo = levelOpen(room.id, i), nxt = lo && !st && nextLevel(room.id) === i;
+        button(c, x, y, 30, 26, lo ? String(i + 1) : '', () => G.goto('play', { room: room.id, index: i }), { color: st ? 'green' : nxt ? 'yellow' : 'cream', font: 'med', disabled: !lo, icon: lo ? null : 's_lock' });
+        if (st) for (let k = 0; k < st; k++) draw(c, 's_star', x + ((30 - st * 10) >> 1) + k * 10, y + 25);
+        if (nxt && Math.floor(time * 2) % 2) { c.strokeStyle = C.terra; c.lineWidth = 1; c.strokeRect(x - 0.5, y - 0.5, 31, 27); }
+      }
+      ui.unclip(c);
+    },
+    onRoom() { this.scrolled = false; },
+  };
+}

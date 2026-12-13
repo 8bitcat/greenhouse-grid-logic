@@ -1,0 +1,1080 @@
+{
+ "sprites": {
+  "soil_sun_a": {
+   "file": "board/soil_sun_a.png",
+   "w": 24,
+   "h": 24
+  },
+  "soil_shade_a": {
+   "file": "board/soil_shade_a.png",
+   "w": 24,
+   "h": 24
+  },
+  "soil_sun_b": {
+   "file": "board/soil_sun_b.png",
+   "w": 24,
+   "h": 24
+  },
+  "soil_shade_b": {
+   "file": "board/soil_shade_b.png",
+   "w": 24,
+   "h": 24
+  },
+  "soil_sun_c": {
+   "file": "board/soil_sun_c.png",
+   "w": 24,
+   "h": 24
+  },
+  "soil_shade_c": {
+   "file": "board/soil_shade_c.png",
+   "w": 24,
+   "h": 24
+  },
+  "sunray": {
+   "file": "board/sunray.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4,
+   "fps": 3
+  },
+  "shade_fx": {
+   "file": "board/shade_fx.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4,
+   "fps": 2
+  },
+  "log_a": {
+   "file": "board/log_a.png",
+   "w": 24,
+   "h": 32
+  },
+  "log_b": {
+   "file": "board/log_b.png",
+   "w": 24,
+   "h": 32
+  },
+  "stone": {
+   "file": "board/stone.png",
+   "w": 24,
+   "h": 32
+  },
+  "pond": {
+   "file": "board/pond.png",
+   "w": 24,
+   "h": 24,
+   "frames": 4,
+   "fps": 4
+  },
+  "mark_x": {
+   "file": "board/mark_x.png",
+   "w": 24,
+   "h": 24
+  },
+  "cursor": {
+   "file": "board/cursor.png",
+   "w": 28,
+   "h": 28,
+   "frames": 2,
+   "fps": 3
+  },
+  "err": {
+   "file": "board/err.png",
+   "w": 24,
+   "h": 24,
+   "frames": 2,
+   "fps": 3
+  },
+  "hint_glow": {
+   "file": "board/hint_glow.png",
+   "w": 28,
+   "h": 28,
+   "frames": 4,
+   "fps": 5
+  },
+  "ok_glow": {
+   "file": "board/ok_glow.png",
+   "w": 28,
+   "h": 28,
+   "frames": 4,
+   "fps": 6
+  },
+  "bed": {
+   "file": "board/bed.png",
+   "w": 24,
+   "h": 24,
+   "slice": 8
+  },
+  "clue_top": {
+   "file": "board/clue_top.png",
+   "w": 24,
+   "h": 16
+  },
+  "clue_left": {
+   "file": "board/clue_left.png",
+   "w": 16,
+   "h": 24
+  },
+  "clue_top_ok": {
+   "file": "board/clue_top_ok.png",
+   "w": 24,
+   "h": 16
+  },
+  "clue_left_ok": {
+   "file": "board/clue_left_ok.png",
+   "w": 16,
+   "h": 24
+  },
+  "clue_top_bad": {
+   "file": "board/clue_top_bad.png",
+   "w": 24,
+   "h": 16
+  },
+  "clue_left_bad": {
+   "file": "board/clue_left_bad.png",
+   "w": 16,
+   "h": 24
+  },
+  "sky": {
+   "file": "bg/sky.png",
+   "w": 8,
+   "h": 140
+  },
+  "cloud_a": {
+   "file": "bg/cloud_a.png",
+   "w": 48,
+   "h": 16
+  },
+  "cloud_b": {
+   "file": "bg/cloud_b.png",
+   "w": 32,
+   "h": 12
+  },
+  "cloud_c": {
+   "file": "bg/cloud_c.png",
+   "w": 24,
+   "h": 10
+  },
+  "hills": {
+   "file": "bg/hills.png",
+   "w": 96,
+   "h": 40
+  },
+  "glass_wall": {
+   "file": "bg/glass_wall.png",
+   "w": 48,
+   "h": 140
+  },
+  "glass_arch": {
+   "file": "bg/glass_arch.png",
+   "w": 96,
+   "h": 40
+  },
+  "floor_a": {
+   "file": "bg/floor_a.png",
+   "w": 24,
+   "h": 24
+  },
+  "floor_b": {
+   "file": "bg/floor_b.png",
+   "w": 24,
+   "h": 24
+  },
+  "floor_c": {
+   "file": "bg/floor_c.png",
+   "w": 24,
+   "h": 24
+  },
+  "vine_l": {
+   "file": "bg/vine_l.png",
+   "w": 32,
+   "h": 96
+  },
+  "vine_r": {
+   "file": "bg/vine_r.png",
+   "w": 32,
+   "h": 96
+  },
+  "hang_basket": {
+   "file": "bg/hang_basket.png",
+   "w": 24,
+   "h": 40,
+   "frames": 4,
+   "fps": 3
+  },
+  "workbench": {
+   "file": "bg/workbench.png",
+   "w": 96,
+   "h": 40
+  },
+  "title_glint": {
+   "file": "bg/title_glint.png",
+   "w": 16,
+   "h": 16,
+   "frames": 4,
+   "fps": 8
+  },
+  "title_bg": {
+   "file": "bg/title_bg.png",
+   "w": 264,
+   "h": 460
+  },
+  "room_orangery": {
+   "file": "rooms/room_orangery.png",
+   "w": 264,
+   "h": 220
+  },
+  "or_pane": {
+   "file": "rooms/or_pane.png",
+   "w": 18,
+   "h": 27
+  },
+  "or_pane_old": {
+   "file": "rooms/or_pane_old.png",
+   "w": 18,
+   "h": 27
+  },
+  "or_lemon": {
+   "file": "rooms/or_lemon.png",
+   "w": 34,
+   "h": 60
+  },
+  "or_bench": {
+   "file": "rooms/or_bench.png",
+   "w": 54,
+   "h": 32
+  },
+  "or_bench_old": {
+   "file": "rooms/or_bench_old.png",
+   "w": 56,
+   "h": 30
+  },
+  "or_cat": {
+   "file": "rooms/or_cat.png",
+   "w": 36,
+   "h": 19,
+   "frames": 4,
+   "fps": 2
+  },
+  "or_planter": {
+   "file": "rooms/or_planter.png",
+   "w": 50,
+   "h": 28
+  },
+  "or_planter_old": {
+   "file": "rooms/or_planter_old.png",
+   "w": 44,
+   "h": 23
+  },
+  "or_orange": {
+   "file": "rooms/or_orange.png",
+   "w": 30,
+   "h": 63
+  },
+  "or_can": {
+   "file": "rooms/or_can.png",
+   "w": 34,
+   "h": 20
+  },
+  "or_lantern": {
+   "file": "rooms/or_lantern.png",
+   "w": 20,
+   "h": 33,
+   "frames": 3,
+   "fps": 5
+  },
+  "or_basket": {
+   "file": "rooms/or_basket.png",
+   "w": 24,
+   "h": 40,
+   "frames": 4,
+   "fps": 3
+  },
+  "or_pots": {
+   "file": "rooms/or_pots.png",
+   "w": 46,
+   "h": 31
+  },
+  "or_flutter": {
+   "file": "rooms/or_flutter.png",
+   "w": 26,
+   "h": 39,
+   "frames": 4,
+   "fps": 5
+  },
+  "or_lights": {
+   "file": "rooms/or_lights.png",
+   "w": 176,
+   "h": 22,
+   "frames": 2,
+   "fps": 2
+  },
+  "room_pond": {
+   "file": "rooms/room_pond.png",
+   "w": 264,
+   "h": 220
+  },
+  "pd_water": {
+   "file": "rooms/pd_water.png",
+   "w": 120,
+   "h": 33,
+   "frames": 4,
+   "fps": 4
+  },
+  "pd_water_old": {
+   "file": "rooms/pd_water_old.png",
+   "w": 120,
+   "h": 33
+  },
+  "pd_fountain": {
+   "file": "rooms/pd_fountain.png",
+   "w": 38,
+   "h": 50,
+   "frames": 4,
+   "fps": 8
+  },
+  "pd_fountain_old": {
+   "file": "rooms/pd_fountain_old.png",
+   "w": 54,
+   "h": 32
+  },
+  "pd_iris": {
+   "file": "rooms/pd_iris.png",
+   "w": 30,
+   "h": 43
+  },
+  "pd_iris_old": {
+   "file": "rooms/pd_iris_old.png",
+   "w": 38,
+   "h": 24
+  },
+  "pd_lilies": {
+   "file": "rooms/pd_lilies.png",
+   "w": 42,
+   "h": 15
+  },
+  "pd_frog": {
+   "file": "rooms/pd_frog.png",
+   "w": 22,
+   "h": 13,
+   "frames": 4,
+   "fps": 2
+  },
+  "pd_fern": {
+   "file": "rooms/pd_fern.png",
+   "w": 44,
+   "h": 44
+  },
+  "pd_koi": {
+   "file": "rooms/pd_koi.png",
+   "w": 34,
+   "h": 16,
+   "frames": 4,
+   "fps": 4
+  },
+  "pd_lantern": {
+   "file": "rooms/pd_lantern.png",
+   "w": 32,
+   "h": 39,
+   "frames": 3,
+   "fps": 5
+  },
+  "pd_reeds": {
+   "file": "rooms/pd_reeds.png",
+   "w": 32,
+   "h": 49,
+   "frames": 4,
+   "fps": 6
+  },
+  "pd_birdbath": {
+   "file": "rooms/pd_birdbath.png",
+   "w": 26,
+   "h": 28
+  },
+  "pd_shelfpots": {
+   "file": "rooms/pd_shelfpots.png",
+   "w": 54,
+   "h": 24
+  },
+  "pd_kokedama": {
+   "file": "rooms/pd_kokedama.png",
+   "w": 22,
+   "h": 46,
+   "frames": 4,
+   "fps": 3
+  },
+  "room_orchid": {
+   "file": "rooms/room_orchid.png",
+   "w": 264,
+   "h": 220
+  },
+  "oc_shelf": {
+   "file": "rooms/oc_shelf.png",
+   "w": 80,
+   "h": 50
+  },
+  "oc_shelf_old": {
+   "file": "rooms/oc_shelf_old.png",
+   "w": 80,
+   "h": 50
+  },
+  "oc_web": {
+   "file": "rooms/oc_web.png",
+   "w": 24,
+   "h": 40,
+   "frames": 4,
+   "fps": 3
+  },
+  "oc_web_old": {
+   "file": "rooms/oc_web_old.png",
+   "w": 34,
+   "h": 40
+  },
+  "oc_rug": {
+   "file": "rooms/oc_rug.png",
+   "w": 96,
+   "h": 26
+  },
+  "oc_rug_old": {
+   "file": "rooms/oc_rug_old.png",
+   "w": 96,
+   "h": 26
+  },
+  "oc_pink": {
+   "file": "rooms/oc_pink.png",
+   "w": 38,
+   "h": 40
+  },
+  "oc_cage": {
+   "file": "rooms/oc_cage.png",
+   "w": 40,
+   "h": 79
+  },
+  "oc_ladder": {
+   "file": "rooms/oc_ladder.png",
+   "w": 34,
+   "h": 70
+  },
+  "oc_chime": {
+   "file": "rooms/oc_chime.png",
+   "w": 16,
+   "h": 32,
+   "frames": 4,
+   "fps": 3
+  },
+  "oc_violet": {
+   "file": "rooms/oc_violet.png",
+   "w": 28,
+   "h": 48
+  },
+  "oc_seedbox": {
+   "file": "rooms/oc_seedbox.png",
+   "w": 30,
+   "h": 17
+  },
+  "oc_white": {
+   "file": "rooms/oc_white.png",
+   "w": 34,
+   "h": 33,
+   "frames": 4,
+   "fps": 5
+  },
+  "oc_tea": {
+   "file": "rooms/oc_tea.png",
+   "w": 34,
+   "h": 19,
+   "frames": 3,
+   "fps": 3
+  },
+  "oc_chair": {
+   "file": "rooms/oc_chair.png",
+   "w": 38,
+   "h": 41
+  },
+  "room_cactus": {
+   "file": "rooms/room_cactus.png",
+   "w": 264,
+   "h": 220
+  },
+  "ca_pane": {
+   "file": "rooms/ca_pane.png",
+   "w": 20,
+   "h": 24
+  },
+  "ca_pane_old": {
+   "file": "rooms/ca_pane_old.png",
+   "w": 20,
+   "h": 24
+  },
+  "ca_saguaro": {
+   "file": "rooms/ca_saguaro.png",
+   "w": 36,
+   "h": 70
+  },
+  "ca_table": {
+   "file": "rooms/ca_table.png",
+   "w": 54,
+   "h": 52
+  },
+  "ca_table_old": {
+   "file": "rooms/ca_table_old.png",
+   "w": 60,
+   "h": 27
+  },
+  "ca_barrel": {
+   "file": "rooms/ca_barrel.png",
+   "w": 20,
+   "h": 25
+  },
+  "ca_box": {
+   "file": "rooms/ca_box.png",
+   "w": 50,
+   "h": 31
+  },
+  "ca_box_old": {
+   "file": "rooms/ca_box_old.png",
+   "w": 50,
+   "h": 25
+  },
+  "ca_lizard": {
+   "file": "rooms/ca_lizard.png",
+   "w": 40,
+   "h": 14,
+   "frames": 4,
+   "fps": 2
+  },
+  "ca_opuntia": {
+   "file": "rooms/ca_opuntia.png",
+   "w": 28,
+   "h": 45
+  },
+  "ca_gnome": {
+   "file": "rooms/ca_gnome.png",
+   "w": 16,
+   "h": 26
+  },
+  "ca_pinwheel": {
+   "file": "rooms/ca_pinwheel.png",
+   "w": 20,
+   "h": 41,
+   "frames": 4,
+   "fps": 8
+  },
+  "ca_agave": {
+   "file": "rooms/ca_agave.png",
+   "w": 28,
+   "h": 30
+  },
+  "ca_lamp": {
+   "file": "rooms/ca_lamp.png",
+   "w": 22,
+   "h": 32,
+   "frames": 3,
+   "fps": 5
+  },
+  "ca_shelfpots": {
+   "file": "rooms/ca_shelfpots.png",
+   "w": 46,
+   "h": 29
+  },
+  "rare_1": {
+   "file": "rooms/rare_1.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_2": {
+   "file": "rooms/rare_2.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_3": {
+   "file": "rooms/rare_3.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_4": {
+   "file": "rooms/rare_4.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_5": {
+   "file": "rooms/rare_5.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_6": {
+   "file": "rooms/rare_6.png",
+   "w": 24,
+   "h": 32
+  },
+  "thumb_orangery": {
+   "file": "rooms/thumb_orangery.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_pond": {
+   "file": "rooms/thumb_pond.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_orchid": {
+   "file": "rooms/thumb_orchid.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_cactus": {
+   "file": "rooms/thumb_cactus.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_locked": {
+   "file": "rooms/thumb_locked.png",
+   "w": 72,
+   "h": 44
+  }
+ },
+ "rooms": {
+  "orangery": {
+   "bg": "room_orangery",
+   "items": [
+    {
+     "id": "pane",
+     "sprite": "or_pane",
+     "before": "or_pane_old",
+     "x": 56,
+     "y": 134,
+     "sv": "Lagad glasruta",
+     "en": "Mended pane"
+    },
+    {
+     "id": "lemon",
+     "sprite": "or_lemon",
+     "x": 54,
+     "y": 176,
+     "sv": "Citronträd",
+     "en": "Lemon tree"
+    },
+    {
+     "id": "bench",
+     "sprite": "or_bench",
+     "before": "or_bench_old",
+     "x": 95,
+     "y": 174,
+     "sv": "Bänk med kuddar",
+     "en": "Cushioned bench"
+    },
+    {
+     "id": "cat",
+     "sprite": "or_cat",
+     "x": 132,
+     "y": 209,
+     "sv": "Sovande katt",
+     "en": "Sleeping cat"
+    },
+    {
+     "id": "planter",
+     "sprite": "or_planter",
+     "before": "or_planter_old",
+     "x": 76,
+     "y": 213,
+     "sv": "Blomlåda",
+     "en": "Flower box"
+    },
+    {
+     "id": "orange",
+     "sprite": "or_orange",
+     "x": 134,
+     "y": 176,
+     "sv": "Apelsinträd",
+     "en": "Orange tree"
+    },
+    {
+     "id": "can",
+     "sprite": "or_can",
+     "x": 164,
+     "y": 205,
+     "sv": "Vattenkanna",
+     "en": "Watering can"
+    },
+    {
+     "id": "lantern",
+     "sprite": "or_lantern",
+     "x": 132,
+     "y": 83,
+     "sv": "Lykta",
+     "en": "Lantern"
+    },
+    {
+     "id": "basket",
+     "sprite": "or_basket",
+     "x": 88,
+     "y": 90,
+     "sv": "Ampel",
+     "en": "Hanging basket"
+    },
+    {
+     "id": "pots",
+     "sprite": "or_pots",
+     "x": 192,
+     "y": 212,
+     "sv": "Krukor",
+     "en": "Pots"
+    },
+    {
+     "id": "flutter",
+     "sprite": "or_flutter",
+     "x": 213,
+     "y": 205,
+     "sv": "Fjärilsblomma",
+     "en": "Butterfly flower"
+    },
+    {
+     "id": "lights",
+     "sprite": "or_lights",
+     "x": 132,
+     "y": 73,
+     "sv": "Ljusslinga",
+     "en": "String lights"
+    }
+   ],
+   "rare_slots": [
+    [
+     163,
+     88
+    ],
+    [
+     187,
+     88
+    ],
+    [
+     211,
+     88
+    ],
+    [
+     163,
+     124
+    ],
+    [
+     187,
+     124
+    ],
+    [
+     211,
+     124
+    ]
+   ]
+  },
+  "pond": {
+   "bg": "room_pond",
+   "items": [
+    {
+     "id": "water",
+     "sprite": "pd_water",
+     "before": "pd_water_old",
+     "x": 132,
+     "y": 205,
+     "sv": "Klart vatten",
+     "en": "Clear water"
+    },
+    {
+     "id": "fountain",
+     "sprite": "pd_fountain",
+     "before": "pd_fountain_old",
+     "x": 132,
+     "y": 192,
+     "sv": "Lagad fontän",
+     "en": "Mended fountain"
+    },
+    {
+     "id": "iris",
+     "sprite": "pd_iris",
+     "before": "pd_iris_old",
+     "x": 62,
+     "y": 174,
+     "sv": "Svärdsliljor",
+     "en": "Irises"
+    },
+    {
+     "id": "lilies",
+     "sprite": "pd_lilies",
+     "x": 164,
+     "y": 200,
+     "sv": "Näckrosblad",
+     "en": "Lily pads"
+    },
+    {
+     "id": "frog",
+     "sprite": "pd_frog",
+     "x": 99,
+     "y": 209,
+     "sv": "Groda",
+     "en": "Frog"
+    },
+    {
+     "id": "fern",
+     "sprite": "pd_fern",
+     "x": 205,
+     "y": 178,
+     "sv": "Stor ormbunke",
+     "en": "Big fern"
+    },
+    {
+     "id": "koi",
+     "sprite": "pd_koi",
+     "x": 110,
+     "y": 200,
+     "sv": "Koikarpar",
+     "en": "Koi"
+    },
+    {
+     "id": "lantern",
+     "sprite": "pd_lantern",
+     "x": 52,
+     "y": 200,
+     "sv": "Stenlykta",
+     "en": "Stone lantern"
+    },
+    {
+     "id": "reeds",
+     "sprite": "pd_reeds",
+     "x": 192,
+     "y": 204,
+     "sv": "Kaveldun med trollslända",
+     "en": "Reeds and dragonfly"
+    },
+    {
+     "id": "birdbath",
+     "sprite": "pd_birdbath",
+     "x": 215,
+     "y": 214,
+     "sv": "Fågelbad",
+     "en": "Bird bath"
+    },
+    {
+     "id": "shelfpots",
+     "sprite": "pd_shelfpots",
+     "x": 200,
+     "y": 126,
+     "sv": "Mossträd och stenröse",
+     "en": "Moss tree and cairn"
+    },
+    {
+     "id": "kokedama",
+     "sprite": "pd_kokedama",
+     "x": 88,
+     "y": 96,
+     "sv": "Mossboll",
+     "en": "Kokedama"
+    }
+   ]
+  },
+  "orchid": {
+   "bg": "room_orchid",
+   "items": [
+    {
+     "id": "shelf",
+     "sprite": "oc_shelf",
+     "before": "oc_shelf_old",
+     "x": 75,
+     "y": 124,
+     "sv": "Lagad hylla med orkidéer",
+     "en": "Mended orchid shelf"
+    },
+    {
+     "id": "web",
+     "sprite": "oc_web",
+     "before": "oc_web_old",
+     "x": 150,
+     "y": 97,
+     "sv": "Ampel",
+     "en": "Hanging basket"
+    },
+    {
+     "id": "rug",
+     "sprite": "oc_rug",
+     "before": "oc_rug_old",
+     "x": 124,
+     "y": 216,
+     "sv": "Lagat golv med matta",
+     "en": "Mended floor and rug"
+    },
+    {
+     "id": "pink",
+     "sprite": "oc_pink",
+     "x": 190,
+     "y": 134,
+     "sv": "Rosa orkidé",
+     "en": "Pink orchid"
+    },
+    {
+     "id": "cage",
+     "sprite": "oc_cage",
+     "x": 150,
+     "y": 184,
+     "sv": "Fågelbur",
+     "en": "Bird cage"
+    },
+    {
+     "id": "ladder",
+     "sprite": "oc_ladder",
+     "x": 54,
+     "y": 208,
+     "sv": "Trappstege",
+     "en": "Stepladder"
+    },
+    {
+     "id": "chime",
+     "sprite": "oc_chime",
+     "x": 122,
+     "y": 89,
+     "sv": "Vindspel",
+     "en": "Wind chime"
+    },
+    {
+     "id": "violet",
+     "sprite": "oc_violet",
+     "x": 214,
+     "y": 105,
+     "sv": "Hängande orkidé",
+     "en": "Hanging orchid"
+    },
+    {
+     "id": "seedbox",
+     "sprite": "oc_seedbox",
+     "x": 58,
+     "y": 128,
+     "sv": "Fröpåsar",
+     "en": "Seed packets"
+    },
+    {
+     "id": "white",
+     "sprite": "oc_white",
+     "x": 94,
+     "y": 128,
+     "sv": "Vit orkidé med fjäril",
+     "en": "White orchid and butterfly"
+    },
+    {
+     "id": "tea",
+     "sprite": "oc_tea",
+     "x": 212,
+     "y": 134,
+     "sv": "Tekanna",
+     "en": "Teapot"
+    },
+    {
+     "id": "chair",
+     "sprite": "oc_chair",
+     "x": 98,
+     "y": 202,
+     "sv": "Korgstol",
+     "en": "Wicker chair"
+    }
+   ]
+  },
+  "cactus": {
+   "bg": "room_cactus",
+   "items": [
+    {
+     "id": "pane",
+     "sprite": "ca_pane",
+     "before": "ca_pane_old",
+     "x": 76,
+     "y": 106,
+     "sv": "Lagad glasruta",
+     "en": "Mended pane"
+    },
+    {
+     "id": "saguaro",
+     "sprite": "ca_saguaro",
+     "x": 140,
+     "y": 180,
+     "sv": "Stor saguaro",
+     "en": "Giant saguaro"
+    },
+    {
+     "id": "table",
+     "sprite": "ca_table",
+     "before": "ca_table_old",
+     "x": 200,
+     "y": 182,
+     "sv": "Bord med suckulenter",
+     "en": "Succulent table"
+    },
+    {
+     "id": "barrel",
+     "sprite": "ca_barrel",
+     "x": 82,
+     "y": 134,
+     "sv": "Svärmorskudde",
+     "en": "Golden barrel"
+    },
+    {
+     "id": "box",
+     "sprite": "ca_box",
+     "before": "ca_box_old",
+     "x": 80,
+     "y": 213,
+     "sv": "Kaktuslåda",
+     "en": "Cactus planter"
+    },
+    {
+     "id": "lizard",
+     "sprite": "ca_lizard",
+     "x": 188,
+     "y": 212,
+     "sv": "Ödla på en sten",
+     "en": "Lizard on a rock"
+    },
+    {
+     "id": "opuntia",
+     "sprite": "ca_opuntia",
+     "x": 55,
+     "y": 116,
+     "sv": "Fikonkaktus",
+     "en": "Prickly pear"
+    },
+    {
+     "id": "gnome",
+     "sprite": "ca_gnome",
+     "x": 128,
+     "y": 210,
+     "sv": "Trädgårdstomte",
+     "en": "Garden gnome"
+    },
+    {
+     "id": "pinwheel",
+     "sprite": "ca_pinwheel",
+     "x": 160,
+     "y": 204,
+     "sv": "Vindsnurra",
+     "en": "Pinwheel"
+    },
+    {
+     "id": "agave",
+     "sprite": "ca_agave",
+     "x": 104,
+     "y": 152,
+     "sv": "Agave",
+     "en": "Agave"
+    },
+    {
+     "id": "lamp",
+     "sprite": "ca_lamp",
+     "x": 132,
+     "y": 82,
+     "sv": "Marockansk lykta",
+     "en": "Moroccan lantern"
+    },
+    {
+     "id": "shelfpots",
+     "sprite": "ca_shelfpots",
+     "x": 198,
+     "y": 112,
+     "sv": "Små kaktusar",
+     "en": "Little cacti"
+    }
+   ]
+  }
+ }
+}

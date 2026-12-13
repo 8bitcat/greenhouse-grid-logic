@@ -1,0 +1,516 @@
+{
+ "sprites": {
+  "plant_sunflower": {
+   "file": "plants/plant_sunflower.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_sunflower": {
+   "file": "plants/icon_sunflower.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_sunflower": {
+   "file": "plants/seedbag_sunflower.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_fern": {
+   "file": "plants/plant_fern.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_fern": {
+   "file": "plants/icon_fern.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_fern": {
+   "file": "plants/seedbag_fern.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_mushroom": {
+   "file": "plants/plant_mushroom.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_mushroom": {
+   "file": "plants/icon_mushroom.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_mushroom": {
+   "file": "plants/seedbag_mushroom.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_lily": {
+   "file": "plants/plant_lily.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_lily": {
+   "file": "plants/icon_lily.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_lily": {
+   "file": "plants/seedbag_lily.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_orchid": {
+   "file": "plants/plant_orchid.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_orchid": {
+   "file": "plants/icon_orchid.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_orchid": {
+   "file": "plants/seedbag_orchid.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_cactus": {
+   "file": "plants/plant_cactus.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_cactus": {
+   "file": "plants/icon_cactus.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_cactus": {
+   "file": "plants/seedbag_cactus.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_tulip": {
+   "file": "plants/plant_tulip.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_tulip": {
+   "file": "plants/icon_tulip.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_tulip": {
+   "file": "plants/seedbag_tulip.png",
+   "w": 20,
+   "h": 24
+  },
+  "fernsby": {
+   "file": "chars/fernsby.png",
+   "w": 32,
+   "h": 48,
+   "frames": 26,
+   "anims": {
+    "idle": [
+     0,
+     4,
+     4
+    ],
+    "talk": [
+     4,
+     4,
+     6
+    ],
+    "water": [
+     8,
+     6,
+     7
+    ],
+    "cheer": [
+     14,
+     4,
+     8
+    ],
+    "think": [
+     18,
+     2,
+     2
+    ],
+    "walk": [
+     20,
+     6,
+     8
+    ]
+   }
+  },
+  "fernsby_face_neutral": {
+   "file": "chars/fernsby_face_neutral.png",
+   "w": 40,
+   "h": 40
+  },
+  "fernsby_face_happy": {
+   "file": "chars/fernsby_face_happy.png",
+   "w": 40,
+   "h": 40
+  },
+  "fernsby_face_think": {
+   "file": "chars/fernsby_face_think.png",
+   "w": 40,
+   "h": 40
+  },
+  "fernsby_face_wow": {
+   "file": "chars/fernsby_face_wow.png",
+   "w": 40,
+   "h": 40
+  },
+  "butterfly_a": {
+   "file": "fx/butterfly_a.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4,
+   "fps": 10
+  },
+  "butterfly_b": {
+   "file": "fx/butterfly_b.png",
+   "w": 12,
+   "h": 12,
+   "frames": 4,
+   "fps": 10
+  },
+  "bee": {
+   "file": "fx/bee.png",
+   "w": 10,
+   "h": 10,
+   "frames": 2,
+   "fps": 12
+  },
+  "bird": {
+   "file": "fx/bird.png",
+   "w": 16,
+   "h": 16,
+   "frames": 6,
+   "fps": 6,
+   "anims": {
+    "stand": [
+     0,
+     2,
+     2
+    ],
+    "hop": [
+     2,
+     2,
+     6
+    ],
+    "peck": [
+     4,
+     2,
+     4
+    ]
+   }
+  },
+  "snail": {
+   "file": "fx/snail.png",
+   "w": 16,
+   "h": 12,
+   "frames": 4,
+   "fps": 3
+  },
+  "ladybug": {
+   "file": "fx/ladybug.png",
+   "w": 8,
+   "h": 8,
+   "frames": 2,
+   "fps": 6
+  },
+  "petal_a": {
+   "file": "fx/petal_a.png",
+   "w": 6,
+   "h": 6,
+   "frames": 4,
+   "fps": 6
+  },
+  "petal_b": {
+   "file": "fx/petal_b.png",
+   "w": 6,
+   "h": 6,
+   "frames": 4,
+   "fps": 6
+  },
+  "petal_c": {
+   "file": "fx/petal_c.png",
+   "w": 6,
+   "h": 6,
+   "frames": 4,
+   "fps": 6
+  },
+  "petal_d": {
+   "file": "fx/petal_d.png",
+   "w": 6,
+   "h": 6,
+   "frames": 4,
+   "fps": 6
+  },
+  "leaf": {
+   "file": "fx/leaf.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4,
+   "fps": 6
+  },
+  "sparkle": {
+   "file": "fx/sparkle.png",
+   "w": 9,
+   "h": 9,
+   "frames": 4,
+   "fps": 8
+  },
+  "drop": {
+   "file": "fx/drop.png",
+   "w": 8,
+   "h": 10,
+   "frames": 3,
+   "fps": 8
+  },
+  "splash": {
+   "file": "fx/splash.png",
+   "w": 16,
+   "h": 8,
+   "frames": 4,
+   "fps": 10
+  },
+  "bloom_ring": {
+   "file": "fx/bloom_ring.png",
+   "w": 32,
+   "h": 32,
+   "frames": 6,
+   "fps": 12
+  },
+  "heart": {
+   "file": "fx/heart.png",
+   "w": 8,
+   "h": 8
+  },
+  "note": {
+   "file": "fx/note.png",
+   "w": 8,
+   "h": 8
+  },
+  "zzz": {
+   "file": "fx/zzz.png",
+   "w": 12,
+   "h": 12,
+   "frames": 3,
+   "fps": 2
+  },
+  "star_fly": {
+   "file": "fx/star_fly.png",
+   "w": 14,
+   "h": 14,
+   "frames": 4,
+   "fps": 10
+  },
+  "dust": {
+   "file": "fx/dust.png",
+   "w": 8,
+   "h": 8,
+   "frames": 4,
+   "fps": 10
+  }
+ }
+}
