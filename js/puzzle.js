@@ -226,7 +226,27 @@ export function lineState(P, cells) {
   for (let x = 0; x < w; x++) { let n = 0; for (let y = 0; y < h; y++) if (isPlant(cells[y * w + x])) n++; c.push(Math.sign(n - P.cols[x])); }
   return { r, c };
 }
-export const isSolved = (P, cells) => { for (let i = 0; i < P.sol.length; i++) { const a = cells[i] === 'x' || !cells[i] ? '.' : cells[i]; if (a !== P.sol[i]) return false; } return true; };
+// löst = reglerna och ledtrådarna är uppfyllda (inte «likt facit»): rätt antal i varje rad och kolumn och av varje
+// växt, ingen växt bryter sin regel, varje ormbunke har sällskap, varje tulpan har sin enda partner och de givna
+// växterna står kvar. Banorna har exakt en sådan uppställning (tools/prov.mjs kontrollerar det med egen sökning).
+export function isSolved(P, cells) {
+  prep(P);
+  const ls = lineState(P, cells);
+  if (ls.r.some((v) => v) || ls.c.some((v) => v)) return false;
+  const g = geo(P.w, P.h), cnt = {};
+  const plant = (i) => !!cells[i] && cells[i] !== '.' && cells[i] !== 'x';
+  for (let i = 0; i < g.n; i++) {
+    if (P.given && P.given[i] && cells[i] !== P.given[i]) return false;
+    if (!plant(i)) continue;
+    const k = cells[i];
+    cnt[k] = (cnt[k] | 0) + 1;
+    if (!P.kinds.includes(k)) return false;
+    if (k === 'F' && !g.n4[i].some(plant)) return false;
+    if (k === 'T' && g.n4[i].filter((j) => cells[j] === 'T').length !== 1) return false;
+  }
+  for (const k of P.kinds) if ((cnt[k] | 0) !== (P.count[k] | 0)) return false;
+  return violations(P, cells).size === 0;
+}
 
 // ---------- tips: en säker ruta ----------
 // → { i, v, wrong } : v = växten som ska stå där eller '.' (inget); wrong = spelaren hade fel där

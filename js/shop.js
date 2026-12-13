@@ -12,7 +12,7 @@ export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
-export const priceText = (k) => prices[k] || PRODUCTS[k].usd;
+export const priceText = (k) => prices[k] || '';      // Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris)
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');
@@ -52,8 +52,10 @@ export async function restore(quiet = false) {
   try {
     if (!quiet) await NP.restorePurchases();
     const r = await NP.getPurchases({ productType: 'inapp', onlyCurrentEntitlements: true });
-    let n = 0;
-    for (const tx of r?.purchases || []) if (!consumable(String(tx.productIdentifier || '').slice(PFX.length)) && book(tx)) n++;
+    let n = 0; const kvar = new Set();
+    for (const tx of r?.purchases || []) { const k = String(tx.productIdentifier || '').slice(PFX.length); if (consumable(k)) continue; if (!tx.revocationDate) kvar.add(k); if (book(tx)) n++; }
+    // återbetalda köp låses igen: det som står som ägt men inte längre finns bland Apples gällande köp
+    if (Array.isArray(r?.purchases)) { let andrat = false; for (const k of Object.keys(kop.own)) if (PRODUCTS[k]?.once && kop.own[k] && !kvar.has(k)) { delete kop.own[k]; andrat = true; } if (andrat) { persistKop(); n = Math.max(n, 1); } }
     return n;
   } catch { return 'error'; }
 }
@@ -61,7 +63,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k && !kopPagar) { st8('kop'); onBought?.(k); } /* pågår buy() visar knappen själv tacket, annars blir det två rutor */ }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {});

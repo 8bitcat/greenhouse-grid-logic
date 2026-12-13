@@ -28,8 +28,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // spara-läge: stjärnor i de första n banorna i ett rum
 const seed = (page, js) => page.evaluate(async (src) => { const m = await import('/js/state.js'); new Function('save', 'm', src)(m.save, m); m.persist(); }, js);
-const PROGRESS = `save.stars.orangery = Array.from({length: 22}, (_, i) => (i % 4 === 2 ? 2 : 3)); save.wins = 22; save.growth = 63; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1}; save.days = ['a','b','c','d']; save.placed = null;`;
-const FAR = `save.stars.orangery = Array.from({length: 60}, () => 3); save.stars.pond = Array.from({length: 40}, () => 3); save.stars.orchid = Array.from({length: 12}, () => 3); save.wins = 112; save.growth = 336; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1}; save.rare=[1,4];`;
+const PROGRESS = `save.stars.orangery = Array.from({length: 22}, (_, i) => (i % 4 === 2 ? 2 : 3)); save.wins = 22; save.growth = 63; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1}; save.days = ['a','b','c','d']; save.placed = null; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
+const FAR = `save.stars.orangery = Array.from({length: 60}, () => 3); save.stars.pond = Array.from({length: 40}, () => 3); save.stars.orchid = Array.from({length: 12}, () => 3); save.wins = 112; save.growth = 336; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1}; save.rare=[1,4]; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
 async function solveSome(page, frac) {
   await page.evaluate((f) => {
     const sc = window.__gh.G.scene, P = sc.P, T = sc._t; T.skipTut();

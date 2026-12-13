@@ -34,7 +34,7 @@ BRING THE GREENHOUSE BACK TO LIFE
 Every solved bed makes Mrs Fernsby's greenhouse grow. Mended panes, lemon trees, lanterns, a sleeping cat … room by room the old glasshouse fills with life. Rare pots are waiting for those who come back several days in a row.
 
 MADE FOR CALM PLAY
-Mark squares that must stay empty, undo as much as you like and tap the plant to read its rule again. Stuck? A drop of water shows one safe square. No timers, no lives, no ads.
+Mark squares that must stay empty, undo as much as you like and tap the plant to read its rule again. Stuck? A drop of water shows one safe square. No countdowns, no lives, no ads.
 
 No account needed. Optional one-time purchases – the first three rooms and the Daily Bed are free. English and Swedish.
 

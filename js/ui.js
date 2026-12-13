@@ -168,7 +168,8 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   if (o.sub) text(ctx, o.sub, x + (w >> 1), y + h - 14 + dy, { font: 'small', align: 'center', color: TXT[color] });
   if (o.disabled) { ctx.fillStyle = 'rgba(244,241,222,0.45)'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
   if (o.dot) draw(ctx, 'dot', x + w - 6, y - 2) || (ctx.fillStyle = C.red, ctx.fillRect(x + w - 5, y - 1, 5, 5));
-  if (onTap) ui.hit(x, y, w, h, () => { if (o.disabled) { play('fel'); o.onDisabled?.(); return; } onTap(); }, { sound: o.disabled ? false : (o.sound || 'click') });
+  const pad = Math.max(0, Math.min(3, Math.ceil((27 - h) / 2)));   // träffytan minst ~44 punkter hög
+  if (onTap) ui.hit(x, y - pad, w, h + 2 * pad, () => { if (o.disabled) { play('fel'); o.onDisabled?.(); return; } onTap(); }, { sound: o.disabled ? false : (o.sound || 'click') });
 }
 // rund ikonknapp
 export function roundButton(ctx, x, y, name, onTap, o = {}) {
@@ -182,7 +183,7 @@ export function roundButton(ctx, x, y, name, onTap, o = {}) {
     ctx.fillStyle = C.ink; ctx.fillRect(x + size - bw + 3, y + size - 9, bw, 9); ctx.fillStyle = o.badgeColor || C.blue2; ctx.fillRect(x + size - bw + 4, y + size - 8, bw - 2, 7);
     text(ctx, s, x + size - bw / 2 + 3, y + size - 7, { font: 'small', align: 'center', color: C.paper });
   }
-  if (onTap) ui.hit(x - 1, y - 1, size + 2, size + 2, onTap, { sound: o.sound });
+  if (onTap) ui.hit(x - 2, y - 2, size + 4, size + 4, onTap, { sound: o.sound });
 }
 // panel med rubrikskylt och stängknapp → inre rektangel
 export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {

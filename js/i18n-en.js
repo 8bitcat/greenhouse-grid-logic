@@ -259,4 +259,6 @@ export const EN = {
   'Näckrosorna har slagit ut. Dagens rabatt är klar att lösas.': 'The water lilies are in bloom. The Daily Bed is ready to solve.',
   'Din svit på {0} dagar går ut i kväll. Ett tryck i växthuset räddar den!': 'Your {0}-day streak ends tonight. One tap in the greenhouse saves it!',
   'Fru Fernsby undrar var du är. Ditt växthus och en gåva väntar.': 'Mrs Fernsby wonders where you are. Your greenhouse and a gift are waiting.',
+  'Köp': 'Buy',
+  'Tryck en gång till för att ta bort vännen.': 'Tap once more to remove this friend.',
 };

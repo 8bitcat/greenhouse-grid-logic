@@ -1,5 +1,5 @@
 // Greenhouse Grid Logic – start. En canvas i enhetens egna pixlar; allt ritas i spelpixlar med HELTALSSKALA
-// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 187–264 spelpixlar bred och minst 330 hög. På breda skärmar
+// (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred (en rabatt med 7 kolumner och skyltar är 205) och minst 330 hög. På breda skärmar
 // (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → kartan → pusslet, och det egna växthuset. Ovanpå ligger rutorna i menus.js.
 import { ui, C, text, tw, nine } from './ui.js';
@@ -43,7 +43,7 @@ function resize() {
   const cw = Math.round(window.innerWidth * dpr), ch = Math.round(window.innerHeight * dpr);
   canvas.width = cw; canvas.height = ch;
   canvas.style.width = window.innerWidth + 'px'; canvas.style.height = window.innerHeight + 'px';
-  S = Math.max(1, Math.floor(Math.min(cw / 186, ch / 330)));
+  S = Math.max(1, Math.floor(Math.min(cw / 206, ch / 330)));
   ui.S = S; ui.H = Math.ceil(ch / S);
   const fullW = Math.floor(cw / S);
   ui.W = Math.min(fullW, 264);
@@ -61,7 +61,7 @@ const G = {
   // statistikhändelser som bara ska räknas en gång per installation
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
-    G.menus?.hide();
+    if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
     G.sceneName = name;
     if (name === 'play') G.scene = makePlay(G, arg);
     else if (name === 'map') G.scene = makeMap(G, arg);
@@ -195,7 +195,7 @@ for (const m of MORE) { const im = new Image(); im.onload = () => { G.moreIcons[
 tickHints();
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): bana 1 med fru Fernsbys genomgång
-  if (!save.wins && !save.cur) G.goto('play', { room: 'orangery', index: 0 }); else G.goto('start');
+  if (!save.wins && (!save.cur || save.cur.key === 'orangery:0')) G.goto('play', { room: 'orangery', index: 0 }); else G.goto('start');
   requestAnimationFrame((n) => { last = n; frame(n); });
   window.__gh.ready = true;
 });

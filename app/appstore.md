@@ -34,7 +34,7 @@ VÄCK VÄXTHUSET TILL LIV
 Varje löst rabatt får fru Fernsbys växthus att växa. Lagade glasrutor, citronträd, lyktor, en sovande katt … rum för rum fylls det gamla växthuset med liv. Sällsynta krukor väntar på den som kommer tillbaka flera dagar i rad.
 
 GJORT FÖR LUGNA STUNDER
-Märk rutor som ska stå tomma, ångra så mycket du vill och tryck på växten för att läsa regeln igen. Kör du fast? En vattendroppe visar en säker ruta. Inga klockor, inga liv, ingen reklam.
+Märk rutor som ska stå tomma, ångra så mycket du vill och tryck på växten för att läsa regeln igen. Kör du fast? En vattendroppe visar en säker ruta. Ingen nedräkning, inga liv, ingen reklam.
 
 Inget konto behövs. Frivilliga engångsköp – de tre första rummen och Dagens rabatt är gratis. Svenska och engelska.
 

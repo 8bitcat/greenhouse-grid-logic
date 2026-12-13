@@ -38,7 +38,7 @@ export function makePlay(G, spec) {
   const say = (s, life = 2.6) => { toast = { s, life }; };
   const remember = () => { save.cur = { key, cells: cells.join(''), h: hintsUsed, t: Math.round(secs) }; persist(); };
 
-  function refresh(sound = true) {
+  function refresh(sound = true, keep = true) {
     const before = lines;
     bad = violations(P, cells); lines = lineState(P, cells);
     if (sound) {
@@ -49,7 +49,7 @@ export function makePlay(G, spec) {
     }
     lastChange = time;
     if (solvedAt < 0 && isSolved(P, cells)) { solvedAt = time; drag = null; setFern('cheer'); G.st8Once?.('forsta_rabatt'); }
-    remember();
+    if (keep) remember();
   }
   // när en rad eller kolumn har fått alla sina växter: märk resten (går att stänga av i inställningarna)
   function autoMark(rec) {
@@ -315,7 +315,7 @@ export function makePlay(G, spec) {
     // för proven
     _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { if (tut) { save.tut[tutKey] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
   };
-  refresh(false);
+  refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
   music(daily || (spec.index % 2) ? 'pussel2' : 'pussel');
   return scene;
 }

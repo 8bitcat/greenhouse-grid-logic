@@ -15,7 +15,8 @@ const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0,
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }
-export function resetSave() { const f = fresh(); for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist(); }
+export function resetSave() { const f = fresh(); f.sent = save.sent || {};   // statistikens engångssteg skickas inte om
+  for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist(); }
 
 // ---------- banorna ----------
 export const levelCount = (room) => BANOR[room]?.length || 0;

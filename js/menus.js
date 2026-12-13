@@ -23,15 +23,16 @@ export function makeMenus(G) {
   const queue = [];
   const M = {
     get open() { return cur; },
-    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') G.st8Once?.('butik_oppnad'); },
+    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') G.st8Once?.('butik_oppnad'); },
     hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
-    draw(c, dt) { time += dt; if (cur && DRAW[cur]) DRAW[cur](c); },
+    draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); /* tryck bredvid rutan får inte nå knapparna under */ DRAW[cur](c); } },
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];
   const PW = () => Math.min(ui.W - 10, 216);
   const say = (s) => { msg = { s, t: time }; };
+  let armed = null;                                       // vännen som ett första tryck på krysset har pekat ut
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.terra2, font: 'small' }); };
 
   // ---------- vänner ----------
@@ -79,7 +80,7 @@ export function makeMenus(G) {
       if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Nytt i växthuset!'), () => { M.hide(); G.goto('house'); }, { color: 'yellow', icon: 'home', dot: true }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
-        button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => M.show('friends'), { color: 'cream', icon: 'friends' });
+        button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });   // vänlistan över startskärmen: annars står man kvar på den lösta rabatten när listan stängs
         yy += 26;
         button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => { M.hide(); G.afterWin(r, 'start'); }, {});
       } else {
@@ -130,7 +131,7 @@ export function makeMenus(G) {
         para(c, t(pr.desc), p.x + 26, yy + 18, p.w - 90, { font: 'small', color: big ? C.cream : C.green3, lh: 8 });
         const bw = 54;
         if (own) { icon(c, 'check', p.x + p.w - 36, yy + rowH - 30); }
-        else button(c, p.x + p.w - bw - 5, yy + rowH - 33, bw, 22, canBuy() ? priceText(k) : t('I appen'), async () => {
+        else button(c, p.x + p.w - bw - 5, yy + rowH - 33, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), async () => {
           if (busy) return; busy = true; const r = await buy(k); busy = false;
           if (r === 'ok') { play('buy'); G.onBought(k); } else if (r === 'web') say(t('Köpen finns i iPhone-appen.')); else if (r === 'pending') say(t('Köpet väntar på godkännande.')); else if (r === 'error') say(t('Köpet gick inte igenom. Försök igen.'));
         }, { color: big ? 'yellow' : 'green', font: 'med', disabled: !canBuy() && false });
@@ -190,7 +191,7 @@ export function makeMenus(G) {
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
         [t('Märk färdiga rader'), save.autoX, () => { save.autoX = !save.autoX; persist(); }, 'marker'],
       ];
-      const w = PW(), h = 40 + rows.length * 24 + 5 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
+      const w = PW(), h = 40 + rows.length * 24 + 6 * 24 + 16, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Inställningar'), close);
       let yy = p.y + 2;
       for (const [label, on, f, ic] of rows) {
         icon(c, ic, p.x + 2, yy + 2);
@@ -202,9 +203,11 @@ export function makeMenus(G) {
       b(LANG === 'sv' ? 'English' : 'Svenska', () => setLang(LANG === 'sv' ? 'en' : 'sv'), { icon: 'globe' });
       b(t('Fler spel från 8bitcat'), () => M.show('more'), { icon: 'more' });
       b(t('Betygsätt spelet'), () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), { icon: 'heart' });
+      b(t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köpen finns i iPhone-appen.') : r === 'error' ? t('Det gick inte att nå App Store.') : r > 0 ? t('Dina köp är tillbaka!') : t('Inga köp att återställa.')); if (r > 0) G.onBought(null); }, { icon: 'restore' });
       b(t('Integritet och support'), () => openUrl(WEB + 'privacy.html'), { icon: 'info' });
       b(t('Börja om från början'), () => M.show('confirm'), { icon: 'trowel' });
       text(c, 'v' + VERSION, p.x + p.w / 2, yy, { font: 'small', align: 'center', color: C.grey });
+      msgLine(c, p.x, y + h + 4, p.w);   // svaret på «Återställ köp»
     },
 
     confirm(c) {
@@ -257,7 +260,7 @@ export function makeMenus(G) {
         text(c, f.svit > 1 ? t('{0} dagar i rad', f.svit) : f.kod, p.x + 11, yy + 13, { font: 'small', color: C.grey });
         if (f.dagens) { text(c, fmtTime(f.dagens.t), p.x + p.w - 20, yy + 4, { align: 'right', color: C.ink }); for (let k = 0; k < f.dagens.s; k++) draw(c, 's_star', p.x + p.w - 50 + k * 10, yy + 12); }
         else text(c, '–', p.x + p.w - 22, yy + 6, { align: 'right', color: C.grey });
-        ui.hit(p.x + p.w - 16, yy, 16, lh, async () => { await removeFriend(f.kod); refreshFriends(); }, { sound: 'dig' });
+        ui.hit(p.x + p.w - 22, yy, 24, lh, async () => { if (armed !== f.kod) { armed = f.kod; say(t('Tryck en gång till för att ta bort vännen.')); return; } armed = null; await removeFriend(f.kod); refreshFriends(); }, { sound: 'dig' });
         icon(c, 'cross', p.x + p.w - 13, yy + 6) ;
         c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + lh - 1, p.w - 4, 1);
       });
@@ -315,7 +318,7 @@ export function makeMenus(G) {
       const bob = Math.round(Math.max(0, 1 - el * 3) * -10);
       if (r.sprite) { const s = spr(r.sprite); if (s) draw(c, r.sprite, x + ((w - s.w) >> 1), y + 44 - s.h + bob, Math.floor(time * (s.fps || 4))); }
       else icon(c, r.icon || 'gift', x + w / 2 - 8, y + 22 + bob);
-      text(c, fit(r.title, w - 12, 'big'), x + w / 2, y + 52, { font: tw(r.title, 'big') > w - 12 ? 'med' : 'big', align: 'center', color: C.ink });
+      { const tf = tw(r.title, 'big') > w - 12 ? 'med' : 'big'; text(c, fit(r.title, w - 12, tf), x + w / 2, y + (tf === 'big' ? 52 : 55), { font: tf, align: 'center', color: C.ink }); }
       para(c, r.text || '', p.x, y + 70, p.w, { align: 'center', color: C.green3 });
       button(c, x + 40, y + h - 30, w - 80, 22, r.go ? t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med' });
     },

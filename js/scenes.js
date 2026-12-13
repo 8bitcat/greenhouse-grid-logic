@@ -18,7 +18,7 @@ export function makeStart(G) {
       time += dt;
       const W = ui.W, H = ui.H, bg = spr('title_bg');
       c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
-      if (bg) { const y = Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
+      if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
       for (const f of flies) draw(c, f.s, W / 2 + Math.sin(time * 0.4 + f.ph) * 70, H * 0.62 + Math.sin(time * 1.1 + f.ph) * 16, Math.floor(time * 8));
       // logotypen
       const lg = spr('logo'), ly = ui.safeT + 12 + Math.round(Math.sin(time * 1.2) * 1.5);
@@ -73,7 +73,7 @@ export function makeMap(G, startRoom = null) {
       nine(c, 'panel_paper', px, py, pw, 58);
       const th = open ? 'thumb_' + room.id : 'thumb_locked';
       draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
-      text(c, fit(t(room.name), pw - 90, 'big'), px + 84, py + 8, { font: tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big', color: C.ink });
+      { const nf = tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(room.name), pw - 90, nf), px + 84, py + (nf === 'big' ? 8 : 11), { font: nf, color: C.ink }); }
       icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
       bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
       if (ri > 0) roundButton(c, px - 6, py + 62, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
