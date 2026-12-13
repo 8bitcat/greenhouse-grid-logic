@@ -23,3 +23,9 @@
 - 2026-12-13 **Granskningsfilmen** spelas in ur spelet i webbläsaren (tools/granskningsfilm.mjs, 96 s, stående iPhone-format), inte från en riktig iPhone. Not 10 till App Review säger det rakt ut, och att inget köp görs i filmen.
 - 2026-12-13 **Granskningsnoterna** kortades (not 1–3) för att rymma not 10 inom 4 000 tecken.
 - 2026-12-13 **version.json** släpps som 1.0.0 (samma kod som bygge 1), så att självuppdateringen har en fil att läsa. Nästa spelversion blir 1.0.1.
+- 2026-12-13 **1.1, Carl efter första TestFlight-bygget: «lägg till minst 400 banor till men lägg dem som ny och de ska bara bli mer och mer växter».** Fem nya rum med 84 banor i varje (420): Tulpanängen (tulpanen, 2–4 sorter), Plantskolan (5 sorter), Vinterträdgården (6), Palmhuset (6, tätare) och Takterrassen (alla 7). Märkta «NY» på kartan. Totalt 660 banor.
+- **De nya rummen är gratis och öppnas med stjärnor** (300, 450, 650, 880, 1120). Trädgårdsmästarens nyckel öppnar dem direkt, som dess text redan lovar («alla rum, nu och framöver»). Inga nya köp och inga ändrade priser.
+- **Regeln «högst fyra sorter per bana» gäller inte de nya rummen.** Med fem till sju sorter blir lösningen entydig först med förplanterade växter (med lås); generatorn tar sedan bort dem som inte behövs (tools/banor.mjs, slim).
+- **Med sju sorter visas inte spaden i frölådan** (den får inte plats): samma växt en gång till tar upp växten, och märkpinnen tar bort pinnar.
+- **De nya rummen har ingen egen sal i växthuset** (ingen ny rumsgrafik); stjärnorna därifrån ger tillväxt som vanligt. Miniatyrerna på kartan görs av tools/pix/nya_rum.py ur de fyra tecknade rummen.
+- **Guiden i början (Carl: «en guide som visar att man kan trycka på de där sakerna som kommer upp»):** fru Fernsby förklarar pinnarna första gången de dyker upp av sig själva, och det röda märket första gången en växt står fel. Det hon pratar om ringas in med en blinkande ram, och en rad säger varför växten inte trivs.

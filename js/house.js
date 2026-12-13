@@ -7,7 +7,9 @@ import { t } from './i18n.js';
 import { save, persist, ROOMS, totalStars } from './state.js';
 import { roomOwned, hasKey } from './kop.js';
 
-export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need);
+export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need || !!(r.map && hasKey()));
+// rummen som har en egen sal i växthuset (de nya rummen i 1.1 finns bara på kartan)
+export const HOUSE = ROOMS.filter((r) => !r.map);
 // sak nummer g (0, 1, 2 … genom alla rum) låses upp vid så här mycket tillväxt
 export const threshold = (g) => Math.round(2 + g * 3 + g * g * 0.12);
 export function allItems() {
@@ -25,12 +27,12 @@ export function nextUnlock() {
 }
 const placedSet = () => (save.placed ||= {});
 export const pendingItems = () => allItems().filter((it) => got(it) && !placedSet()[it.key]).length;
-export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) s += r.plants; return [...s]; }
+export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) for (const k of r.plants) if (!s.includes(k)) s += k; return [...s]; }
 
 export function makeHouse(G, startRoom = null) {
   let time = 0, toast = null;
   const fresh = allItems().filter((it) => got(it) && !placedSet()[it.key]);
-  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || fresh[0]?.room.id || save.lastRoom || 'orangery')));
+  let ri = Math.max(0, HOUSE.findIndex((r) => r.id === (startRoom || fresh[0]?.room.id || save.lastRoom || 'orangery')));
   const drops = new Map();          // key → tiden då saken ställdes ut (för studsen)
   let nextDrop = 0.6;
   const fern = { x: 90, dir: 1, mode: 'walk', t0: 0 };
@@ -42,7 +44,7 @@ export function makeHouse(G, startRoom = null) {
     name: 'house',
     draw(c, dt) {
       time += dt;
-      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), R = assets.rooms[room.id] || { items: [] };
+      const W = ui.W, H = ui.H, room = HOUSE[ri], open = roomOpen(room), R = assets.rooms[room.id] || { items: [] };
       const top = ui.safeT + 30, bg = spr('room_' + room.id), rw = bg?.w || 264, rh = bg?.h || 220, ox = Math.round((W - rw) / 2);
       c.fillStyle = C.ink; c.fillRect(0, 0, W, H);
       if (bg) draw(c, 'room_' + room.id, ox, top); else { c.fillStyle = C.sky; c.fillRect(0, top, W, rh - 70); c.fillStyle = '#b7b0a2'; c.fillRect(0, top + rh - 70, W, 70); }
@@ -94,8 +96,8 @@ export function makeHouse(G, startRoom = null) {
       roundButton(c, W - 28, y0, 'play', () => G.goto('map', room.id), {});
       // byt rum
       const ay = top + rh / 2 - 12;
-      if (ri > 0) roundButton(c, 2, ay, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page' });
-      if (ri < ROOMS.length - 1) roundButton(c, W - 26, ay, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; nextDrop = 0.5; }, { sound: 'page', dot: fresh.some((it) => ROOMS.indexOf(it.room) > ri && !placedSet()[it.key]) });
+      if (ri > 0) roundButton(c, 2, ay, 'arrow_l', () => { ri--; save.lastRoom = HOUSE[ri].id; nextDrop = 0.5; }, { sound: 'page' });
+      if (ri < HOUSE.length - 1) roundButton(c, W - 26, ay, 'arrow_r', () => { ri++; save.lastRoom = HOUSE[ri].id; nextDrop = 0.5; }, { sound: 'page', dot: fresh.some((it) => HOUSE.indexOf(it.room) > ri && !placedSet()[it.key]) });
       // tillväxten
       const py = top + rh + 14, pw = Math.min(W - 12, 210), px = (W - pw) >> 1, nu = (() => { const n = nextUnlock(); return n; })();
       nine(c, 'panel_paper', px, py, pw, 52);

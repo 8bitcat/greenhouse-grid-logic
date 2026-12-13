@@ -30,7 +30,7 @@ const sizes = (arg('size') || 'iphone,mini,ipad').split(',');
 const parts = (arg('del') || '0,1,2,3,4,5,6,7').split(',').map(Number);
 const BILDER = process.argv.includes('--bilder');
 const DAY = 864e5;
-const ROOM_NEED = { pond: 60, orchid: 180 };          // samma som ROOMS i state.js, men skrivet här för sig
+const ROOM_NEED = { pond: 60, orchid: 180, meadow: 300, nursery: 450, winter: 650, palm: 880, rooftop: 1120 };          // samma som ROOMS i state.js, men skrivet här för sig
 const threshold = (g) => Math.round(2 + g * 3 + g * g * 0.12);
 
 const fails = [], noAudio = new Set();
@@ -114,7 +114,7 @@ function del0() {
     t.check(P.rows.reduce((a, b) => a + b, 0) === plants && P.cols.reduce((a, b) => a + b, 0) === plants, `${nm}: ledtrådarnas summa stämmer inte med facit`);
     t.check(P.kinds.every((k) => P.count[k] === sol.filter((c) => c === k).length && P.count[k] > 0), `${nm}: frölådans antal stämmer inte`);
     t.check(Object.entries(P.given).every(([i, k]) => sol[+i] === k), `${nm}: en given växt står inte som i facit`);
-    t.check(P.w <= 7 && P.h <= 8 && P.kinds.length <= 4, `${nm}: större än 7×8 eller fler än fyra växter`);
+    t.check(P.w <= 7 && P.h <= 8 && P.kinds.length <= 7, `${nm}: större än 7×8 eller fler än sju växter`);
     // exakt en lösning enligt reglerna (egen sökning)
     const c = countByRules(P);
     if (!t.check(c.n === 1 && c.sol === P.sol, `${nm}: ${c.n} lösningar enligt reglerna (facit ${P.sol}, hittade ${c.sol})`)) multi++;
@@ -150,7 +150,7 @@ function del0() {
     const wrongAt = free.find((i) => P.sol[i] === '.' && P.kinds.some((k) => PZ.canStand(P, i, k)));
     if (wrongAt !== undefined) { const cw = start.slice(); cw[wrongAt] = P.kinds.find((k) => PZ.canStand(P, wrongAt, k)); const hnt = PZ.hint(P, cw); t.check(hnt && hnt.wrong && hnt.i === wrongAt && hnt.v === '.', `${nm}: tipset pekar inte ut den felställda växten`); }
   }
-  t.say(`del 0: ${all.length} banor (240 + ${DAGENS.length} dagens), ${multi} utan entydig lösning, ${hintSteps} tips provade`);
+  t.say(`del 0: ${all.length} banor (${all.length - DAGENS.length} + ${DAGENS.length} dagens), ${multi} utan entydig lösning, ${hintSteps} tips provade`);
 }
 
 // =====================================================================================================
@@ -258,7 +258,7 @@ const snap = (page) => page.evaluate(() => {
     scene: G.sceneName, menu: G.menus.open, spec: sc?.spec || null,
     marg: a && typeof a === 'object' ? { title: a.title, text: a.text, stars: a.stars, daily: a.daily, gained: a.gained, sprite: a.sprite } : a,
     save: JSON.parse(JSON.stringify(g.save)), ui: { W: ui.W, H: ui.H, S: ui.S, safeT: ui.safeT, safeB: ui.safeB },
-    play: T ? { cells: T.cells.join(''), tool: T.tool, solved: T.solved, tut: T.tut ? { i: T.tut.i, n: T.tut.steps.length } : null, L: { ...T.L }, bad: [...T.bad.keys()], hintsUsed: T.hintsUsed,
+    play: T ? { cells: T.cells.join(''), tool: T.tool, solved: T.solved, tut: T.tut ? { i: T.tut.i, n: T.tut.steps.length, key: T.tut.key } : null, L: { ...T.L }, bad: [...T.bad.keys()], hintsUsed: T.hintsUsed,
       w: sc.P.w, h: sc.P.h, sol: sc.P.sol, kinds: sc.P.kinds, given: Object.keys(sc.P.given).map(Number), t: sc.P.t, count: sc.P.count, rows: sc.P.rows, cols: sc.P.cols, xy: [...sc.P.sol].map((_, i) => T.cellXY(i)) } : null,
   };
 });
@@ -322,7 +322,12 @@ async function solveReal(t, how = 'mouse') {
     const todo = [...s.play.sol].map((c, i) => [c, i]).filter(([c, i]) => c === k && !s.play.given.includes(i)).map(([, i]) => i);
     if (!todo.length) continue;
     await pickTool(t, k, how);
-    for (const i of todo) await tapCell(t, s, i, how);
+    for (const i of todo) {
+      await tapCell(t, s, i, how);
+      // guiderna som kommer första gången (pinnarna, det röda märket): bläddra igenom dem med riktiga tryck
+      let q = await snap(t.page);
+      for (let g = 0; q.play?.tut && g < 8; g++) { if (BILDER && !(t.guides ||= new Set()).has(q.play.tut.key)) await t.page.screenshot({ path: path.join(ROOT, 'shots', `prov-${t.label.replace('/', '-')}-guide_${q.play.tut.key.replace('*', '')}.png`) }); (t.guides ||= new Set()).add(q.play.tut.key); await tapG(t, q.ui.W >> 1, q.ui.H >> 1, how); q = await snap(t.page); }
+    }
   }
   const e = await snap(t.page);
   t.check(e.play.solved, `${e.spec.daily !== undefined ? 'dagens ' + e.spec.daily : e.spec.room + ' ' + (e.spec.index + 1)}: inte löst efter riktiga tryck (rutor ${e.play.cells}, facit ${e.play.sol})`);
@@ -357,6 +362,7 @@ async function del1(t) {
   t.check(await stepUntilMenu(page, 'win'), 'bana 1: vinstpanelen kom inte');
   await step(page, 12);
   s = await snap(page);
+  t.check(t.guides?.has('*marks') && s.save.tut['*marks'] === 1, `guiden om pinnarna visades inte i bana 1 (${[...(t.guides || [])]}, ${JSON.stringify(s.save.tut)})`);
   t.check(s.save.stars.orangery?.[0] === 3 && s.save.wins === 1 && s.save.cur === null && s.marg?.stars === 3 && s.save.growth === 3, `bana 1: fel resultat (stjärnor ${s.save.stars.orangery}, vinster ${s.save.wins}, tillväxt ${s.save.growth})`);
   await checkRegs(t, 'vinstpanelen');
   let b = await btns(t);
@@ -404,7 +410,7 @@ async function del1(t) {
 // ---------- del 2 ----------
 async function del2(t) {
   const { page } = t;
-  await page.evaluate(() => { const G = window.__gh.G; G.menus.hide(); if (G.scene?.spec?.index !== 3) G.goto('play', { room: 'orangery', index: 3 }); });
+  await page.evaluate(() => { const G = window.__gh.G; G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; G.goto('play', { room: 'orangery', index: 3 }); });
   await frames(page, 2);
   let s = await snap(page);
   const P = s.play, n = P.w * P.h, start = P.cells;
@@ -418,6 +424,11 @@ async function del2(t) {
   t.check(s.play.cells[a] === 'S' && s.play.cells[c] === 'S', 'två solrosor intill varandra gick inte att sätta');
   t.check(s.play.bad.includes(a) && s.play.bad.includes(c), `två solrosor intill varandra markeras inte som fel (${s.play.bad})`);
   t.check(!s.play.solved, 'banan räknas som löst med ett regelbrott');
+  // första regelbrottet: fru Fernsby förklarar det röda märket (tre bubblor), och inget planteras under tiden
+  t.check(s.play.tut?.key === '*err' && s.play.tut.n === 3 && s.play.tut.i === 0, `guiden om det röda märket visades inte (${JSON.stringify(s.play.tut)})`);
+  if (BILDER) await page.screenshot({ path: path.join(ROOT, 'shots', `prov-${t.label.replace('/', '-')}-guide_rött_märke.png`) });
+  for (let k = 0; k < 3 && s.play.tut; k++) { await tapG(t, s.ui.W >> 1, s.ui.H >> 1, k % 2 ? 'touch' : 'mouse'); const q = await snap(page); t.check(q.play.cells === s.play.cells, 'ett tryck under guiden ändrade rabatten'); s = q; }
+  t.check(!s.play.tut && s.save.tut['*err'] === 1, 'guiden om det röda märket stängs inte efter tre tryck');
   t.check(s.save.cur?.key === 'orangery:3' && s.save.cur.cells === s.play.cells, 'pågående bana sparas inte i save.cur');
   await step(page, 8); await checkRegs(t, 'fel i banan');
   // ångra, två gånger, och en gång för mycket
@@ -936,8 +947,9 @@ const massLevel = (page, spec, dayOff = null) => page.evaluate(([sp, off]) => {
   if (L.by - 23 < L.top + 24) out.push(`kolumnskyltarna krockar med knappraden (${L.by - 23} < ${L.top + 24}, ${P.w}×${P.h}, skärm ${W}×${H})`);
   if (L.by + L.bh > L.ruleY) out.push(`rabatten krockar med regelraden (${L.by + L.bh} > ${L.ruleY}, ${P.w}×${P.h}, skärm ${W}×${H})`);
   if (L.top < ui.safeT || L.trayY + 41 > H - ui.safeB) out.push('knappraden eller fröbrickan ligger utanför det säkra området');
-  const tools = P.kinds.length + 2, tw0 = tools * 30 + (tools - 1) * (tools > 5 ? 0 : 2);
-  if (tw0 > W) out.push(`fröbrickan är bredare än skärmen (${tw0} > ${W})`);
+  const tools = P.kinds.length >= 7 ? P.kinds.length + 1 : P.kinds.length + 2, pitch = Math.min(30 + (tools > 5 ? 0 : 2), Math.floor((W - 32) / (tools - 1))), tw0 = (tools - 1) * pitch + 30;
+  if (tw0 > W || pitch < 26) out.push(`fröbrickan får inte plats (${tools} brickor, ${pitch} per bricka, ${tw0} > ${W})`);
+  if (!P.kinds.every((k) => L.slots?.[k]) || !L.slots?.x) out.push('en bricka saknas i frölådan');
   for (const r of window.__raw) if (!r.clip && (r.x + r.w / 2 < 0 || r.x + r.w / 2 > W || r.y + r.h / 2 > H - ui.safeB || r.y + r.h / 2 < ui.safeT)) out.push(`tryckyta utanför skärmen: ${r.x},${r.y} ${r.w}×${r.h}`);
   if (T.solved) out.push('löst redan från start');
   if (!sc.spec || (daily ? sc.spec.daily !== sp.daily : sc.spec.index !== sp.index)) out.push('fel bana öppnades');
@@ -967,7 +979,7 @@ async function del3(t) {
   s = await snap(page);
   t.check(s.scene === 'play' && s.spec?.index === 0 && s.play?.tut?.i === 0, `omladdning under den första genomgången: scen ${s.scene}, väntade bana 1 med genomgången`);
   const lock0 = await page.evaluate(() => Object.fromEntries(window.__m.state.ROOMS.map((r) => [r.id, window.__m.house.roomOpen(r)])));
-  t.eq(lock0, { orangery: true, pond: false, orchid: false, cactus: false }, 'rummen från start med ?las');
+  t.eq(lock0, { orangery: true, pond: false, orchid: false, cactus: false, meadow: false, nursery: false, winter: false, palm: false, rooftop: false }, 'rummen från start med ?las');
   let total = 0, seenReward = {};
   const run = async (room, from, to) => {
     for (let i = from; i < to; i++) {
@@ -978,13 +990,13 @@ async function del3(t) {
       t.check(r.open.pond === (total >= ROOM_NEED.pond) && r.open.orchid === (total >= ROOM_NEED.orchid), `${room} ${i + 1}: rummen öppna fel vid ${total} stjärnor (${JSON.stringify(r.open)})`);
       t.check(!r.next || r.next.room !== 'cactus' || r.open.cactus, `${room} ${i + 1}: nästa bana ligger i det låsta kaktusrummet`);
       // ett nytt rum ska visas för spelaren: gå vidare med riktiga tryck
-      for (const [rm, need] of Object.entries(ROOM_NEED)) if (total === need) {
+      for (const [rm, need] of Object.entries(ROOM_NEED)) if (total >= need && total - 3 < need) {
         await step(page, 10);
         let b = await btns(t); await clickBtn(t, b, -1, 'Nästa bana');
         let q = await snap(page);
         for (let k = 0; k < 4 && q.menu && q.menu !== 'reward'; k++) { await hideAll(page); q = await snap(page); }
         seenReward[rm] = q.menu === 'reward' ? q.marg.title : null;
-        t.check(q.menu === 'reward' && /Dammrummet|Orkidéloftet/.test(q.marg.title || ''), `vid ${need} stjärnor ska rutan «Nytt rum» visas efter vinstpanelen (meny ${q.menu}, ${q.marg?.title})`);
+        t.check(q.menu === 'reward' && /Dammrummet|Orkidéloftet|Tulpanängen|Plantskolan|Vinterträdgården|Palmhuset|Takterrassen/.test(q.marg.title || ''), `vid ${need} stjärnor ska rutan «Nytt rum» visas efter vinstpanelen (meny ${q.menu}, ${q.marg?.title})`);
         if (q.menu === 'reward') { await step(page, 5); await checkRegs(t, 'nytt rum'); b = await btns(t); await clickBtn(t, b, -1, 'Visa'); q = await snap(page); t.check(q.scene === 'map' && q.save.lastRoom !== undefined || q.scene === 'map', '«Visa» går inte till kartan'); }
       }
     }
@@ -1018,14 +1030,17 @@ async function del3(t) {
   await run('pond', 0, 60); t.say(`del 3: dammrummet klart (${total})`);
   await run('orchid', 0, 60); t.say(`del 3: orkidéloftet klart (${total})`);
   await run('cactus', 0, 60); t.say(`del 3: kaktushörnan klar (${total})`);
-  t.check(total === 720, 'alla 240 banor ger 720 stjärnor');
+  t.check(total === 720, 'de första 240 banorna ger 720 stjärnor');
+  for (const rm of ['meadow', 'nursery', 'winter', 'palm', 'rooftop']) { await run(rm, 0, 84); t.say(`del 3: ${rm} klart (${total})`); }
+  t.check(total === 1980, 'alla 660 banor ger 1980 stjärnor');
+  t.check(['meadow', 'nursery', 'winter', 'palm', 'rooftop'].every((rm) => seenReward[rm]), `rutan «Nytt rum» visades inte för alla nya rum (${JSON.stringify(seenReward)})`);
   t.check(seenReward.pond && seenReward.orchid, `rutan «Nytt rum» visades inte för båda rummen (${JSON.stringify(seenReward)})`);
   // alla banor lösta: «Spela» går till kartan
   await startBtn(t, 'spela');
   s = await snap(page);
   t.check(s.scene === 'map' && (await page.evaluate(() => window.__gh.G.nextSpec())) === null, 'när allt är löst ska «Spela» gå till kartan');
   // kartan i varje rum: alla 60 knappar gröna och tryckbara (rulla), inget fel
-  for (const room of ['orangery', 'pond', 'orchid', 'cactus']) { await page.evaluate((r) => { window.__gh.G.goto('map', r); window.__step(3, 100); }, room); await checkRegs(t, 'kartan ' + room); }
+  for (const room of ['orangery', 'pond', 'orchid', 'meadow', 'nursery', 'winter', 'palm', 'rooftop', 'cactus']) { await page.evaluate((r) => { window.__gh.G.goto('map', r); window.__step(3, 100); }, room); await checkRegs(t, 'kartan ' + room); }
   b = (await btns(t)).filter(isLevel);
   const [wx, wy] = await toScreen(page, b[0].px, b[0].py);
   await page.mouse.move(wx, wy); await page.mouse.wheel(0, 3000); await frames(page, 3);

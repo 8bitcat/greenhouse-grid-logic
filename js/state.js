@@ -9,6 +9,13 @@ export const ROOMS = [
   { id: 'pond', name: 'Dammrummet', need: 60, plants: 'L' },
   { id: 'orchid', name: 'Orkidéloftet', need: 180, plants: 'O' },
   { id: 'cactus', name: 'Kaktushörnan', need: 0, plants: 'C', paid: 'cactus' },
+  // 1.1: fem nya rum med 84 banor i varje. De har ingen egen sal i växthuset (map: true = bara på kartan) och öppnas
+  // med stjärnor, eller direkt med Trädgårdsmästarens nyckel («alla rum, nu och framöver»).
+  { id: 'meadow', name: 'Tulpanängen', need: 300, plants: 'T', map: true, isNew: true },
+  { id: 'nursery', name: 'Plantskolan', need: 450, plants: '', map: true, isNew: true },
+  { id: 'winter', name: 'Vinterträdgården', need: 650, plants: 'C', map: true, isNew: true },
+  { id: 'palm', name: 'Palmhuset', need: 880, plants: '', map: true, isNew: true },
+  { id: 'rooftop', name: 'Takterrassen', need: 1120, plants: '', map: true, isNew: true },
 ];
 export const HINT_MAX = 3, HINT_MS = 30 * 60000;
 const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoX: true, wins: 0, cur: null, shared: 0 });

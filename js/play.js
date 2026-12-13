@@ -26,7 +26,12 @@ export function makePlay(G, spec) {
   let lastChange = 0, nudged = false, toast = null, shake = { k: null, t: -9 };
   const parts = [];
   const tutKey = daily ? null : spec.room + ':' + spec.index;
-  let tut = TUTORIAL[tutKey] && !save.tut[tutKey] ? { steps: TUTORIAL[tutKey], i: 0 } : null;
+  let tut = TUTORIAL[tutKey] && !save.tut[tutKey] ? { steps: TUTORIAL[tutKey], i: 0, key: tutKey } : null;
+  // guiderna som kommer när något händer första gången: pinnarna som dyker upp ('*marks') och det röda märket ('*err')
+  let noEvent = false;
+  function eventTut(k) { if (noEvent || tut || save.tut[k] || solvedAt >= 0 || !TUTORIAL[k]) return false; tut = { steps: TUTORIAL[k], i: 0, key: k }; drag = null; play('open'); return true; }
+  // varför en växt inte trivs (visas när det röda märket kommer)
+  const whyText = (i) => { const w = bad.get(i), k = cells[i]; return w === 'same' ? (k === 'L' ? t('Två näckrosor ligger precis intill varandra.') : t('Två solrosor står för nära varandra.')) : w === 'line' ? t('Två orkidéer står i samma rad eller kolumn.') : w === 'crowd' ? t('Kaktusen vill stå ifred: ingen växt precis intill.') : w === 'lonely' ? t('Ormbunken får inget sällskap där.') : w === 'pair' ? t('Tulpaner växer i par: precis en tulpan intill.') : null; };
   let fern = { anim: 'idle', t0: 0 };
   let drag = null;
   const L = {};                                       // layouten (räknas om varje bildruta)
@@ -87,7 +92,14 @@ export function makePlay(G, spec) {
       else if (left(tool) <= 0) { play('fel'); say(t('Fröna är slut för den här växten.')); shake = { k: tool, t: time }; return; }
       else { setCell(i, tool, rec); play('plant'); autoMark(rec); }
     }
-    if (rec.length) { history.push(rec); if (history.length > 200) history.shift(); refresh(); }
+    if (rec.length) {
+      const was = new Set(bad.keys());
+      history.push(rec); if (history.length > 200) history.shift(); refresh();
+      const fresh = [...bad.keys()].find((j) => !was.has(j));
+      if (fresh !== undefined && solvedAt < 0) { const s = whyText(fresh); if (s) say(s, 3.4); }
+      if (rec.length > 1 && rec.some((r) => cells[r[0]] === 'x') && isPlant(cells[i])) eventTut('*marks');   // pinnarna kom av sig själva
+      else if (fresh !== undefined) eventTut('*err');
+    }
   }
   function undo() {
     if (solvedAt >= 0 || !history.length) { play('fel'); return; }
@@ -214,10 +226,16 @@ export function makePlay(G, spec) {
   let bloomed = 0;
 
   function tray(c) {
-    const tools = [...P.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2, total = tools.length * sw + (tools.length - 1) * gap;
-    let x = Math.round((ui.W - total) / 2);
+    // med sju sorter får spaden inte plats: samma växt en gång till tar upp den, och märkpinnen tar bort pinnar
+    const tools = P.kinds.length >= 7 ? [...P.kinds, 'x'] : [...P.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2;
+    const pitch = Math.min(sw + gap, Math.floor((ui.W - 2 - sw) / (tools.length - 1))), total = (tools.length - 1) * pitch + sw;
+    const x0 = Math.round((ui.W - total) / 2);
     const y = L.trayY;
-    for (const k of tools) {
+    L.slots = {};
+    // den valda brickan ritas sist, så att den ligger överst när brickorna går omlott
+    for (const k of [...tools.filter((q) => q !== tool), ...tools.filter((q) => q === tool)]) {
+      const x = x0 + tools.indexOf(k) * pitch;
+      L.slots[k] = [x, y - 4, sw, 44];
       const sel = tool === k, plant = k.length === 1 && k !== 'x' && k !== 'e', rest = plant ? left(k) : 1;
       const sx = x + (shake.k === k && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0), sy = y - (sel ? 3 : 0);
       draw(c, sel ? 'slot_sel' : plant && rest <= 0 ? 'slot_empty' : 'slot', sx, sy) || (c.fillStyle = sel ? C.sun : C.cream2, c.fillRect(sx, sy, sw, 40), c.fillStyle = C.cream, c.fillRect(sx + 2, sy + 2, sw - 4, 36));
@@ -229,14 +247,14 @@ export function makePlay(G, spec) {
         text(c, s, sx + 24, sy + 31, { align: 'center', font: 'small', color: rest > 0 ? C.ink : C.red });
       } else icon(c, k === 'x' ? 'marker' : 'trowel', sx + 7, sy + 10);
       const kk = k;
-      ui.hit(x, y - 4, sw, 46, () => { if (tool === kk && plant) G.menus.show('rules', kk); tool = kk; }, { sound: 'click' });
-      x += sw + gap;
+      ui.hit(x, y - 4, k === tools[tools.length - 1] ? sw : pitch, 46, () => { if (tool === kk && plant) G.menus.show('rules', kk); tool = kk; }, { sound: 'click' });
     }
     // regeln för det valda verktyget
     const r = tool === 'x' ? { short: 'Märkpinne: här står inget', icons: [] } : tool === 'e' ? { short: 'Spade: ta bort', icons: [] } : RULES[tool];
     const label = t(r.short), iw = r.icons.reduce((a, nm) => a + (spr(nm)?.w || 10) + 2, 0), w = iw + tw(label, 'small') + 12;
     const rx = Math.round((ui.W - w) / 2);
     nine(c, 'panel_dark', rx, L.ruleY, w, 15, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
+    L.rule = [rx, L.ruleY, w, 15];
     let ix = rx + 6;
     for (const nm of r.icons) { const s = spr(nm); draw(c, nm, ix, L.ruleY + 7 - ((s?.h || 10) >> 1)); ix += (s?.w || 10) + 2; }
     text(c, label, ix, L.ruleY + 5, { font: 'small', color: C.cream });
@@ -254,6 +272,7 @@ export function makePlay(G, spec) {
     roundButton(c, W - 54, y, 'undo', undo, { sound: false });
     tickHints();
     const pulse = nudged && Math.floor(time * 2) % 2 === 0;
+    L.drop = [W - 28, y, 24, 24];
     roundButton(c, W - 28, y - (pulse ? 1 : 0), 'drop', useHint, { sound: false, badge: hasKey() ? '★' : save.hints, badgeColor: save.hints > 0 || hasKey() ? C.blue2 : C.red });
   }
   function tutorial(c) {
@@ -264,11 +283,17 @@ export function makePlay(G, spec) {
     let y = L.ruleY - 4 - h;
     if (y < L.by + L.bh + 6 && L.by - 34 - (L.top + 28) >= h) y = L.top + 28;
     c.fillStyle = 'rgba(22,40,31,0.25)'; c.fillRect(0, 0, W, ui.H);
+    // det bubblan pratar om ringas in med en blinkande ram
+    const cellR = (i) => { const [cx, cy] = cellXY(i); return [cx, cy, T, T]; };
+    const at = s.at, rects = !at ? [] : at === 'tray' ? P.kinds.map((k) => L.slots?.[k]) : at === 'marker' ? [L.slots?.x] : at === 'rule' ? [L.rule] : at === 'drop' ? [L.drop]
+      : at === 'clues' ? [[L.bx, L.by - 23, L.bw, 21], [L.bx - 23, L.by, 21, L.bh]] : at === 'marks' ? cells.map((v, i) => (v === 'x' ? cellR(i) : null)) : at === 'bad' ? [...bad.keys()].map(cellR) : [];
+    const blink = Math.floor(time * 3) % 2;
+    for (const r of rects) { if (!r) continue; c.fillStyle = blink ? C.sun : C.paper; c.fillRect(r[0] - 2, r[1] - 2, r[2] + 4, 2); c.fillRect(r[0] - 2, r[1] + r[3], r[2] + 4, 2); c.fillRect(r[0] - 2, r[1], 2, r[3]); c.fillRect(r[0] + r[2], r[1], 2, r[3]); }
     nine(c, 'bubble', x, y, bw, h);
     draw(c, 'fernsby_face_' + (s.face || 'neutral'), x + 5, y + ((h - 40) >> 1)) || (c.fillStyle = C.green, c.fillRect(x + 6, y + 6, 36, 36));
     lines.forEach((l, i) => text(c, l, x + 50, y + 9 + i * lineH(), { color: C.ink }));
     if (Math.floor(time * 2) % 2) text(c, '→', x + bw - 14, y + h - 13, { color: C.terra2 });
-    ui.block(0, 0, W, ui.H, () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) { save.tut[tutKey] = 1; persist(); tut = null; setFern('idle'); if (tutKey === 'orangery:0') G.st8Once?.('intro_klar'); } });
+    ui.block(0, 0, W, ui.H, () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) { const k = tut.key; save.tut[k] = 1; persist(); tut = null; setFern('idle'); if (k === 'orangery:0') G.st8Once?.('intro_klar'); } });
   }
 
   const scene = {
@@ -313,7 +338,7 @@ export function makePlay(G, spec) {
     pointerUp() { drag = null; },
     restart, undo, useHint,
     // för proven
-    _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { if (tut) { save.tut[tutKey] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
+    _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { noEvent = true; if (tut) { save.tut[tut.key] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
   };
   refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
   music(daily || (spec.index % 2) ? 'pussel2' : 'pussel');

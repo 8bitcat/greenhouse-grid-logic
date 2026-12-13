@@ -75,6 +75,7 @@ export function makeMap(G, startRoom = null) {
       draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
       { const nf = tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(room.name), pw - 90, nf), px + 84, py + (nf === 'big' ? 8 : 11), { font: nf, color: C.ink }); }
       icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
+      if (room.isNew) { const nl = t('NY'), nw = tw(nl, 'small') + 6; c.fillStyle = C.ink; c.fillRect(px + pw - nw - 7, py + 26, nw + 2, 11); c.fillStyle = Math.floor(time * 2) % 2 ? C.terra : C.terra2; c.fillRect(px + pw - nw - 6, py + 27, nw, 9); text(c, nl, px + pw - nw / 2 - 6, py + 29, { font: 'small', align: 'center', color: C.paper }); }
       bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
       if (ri > 0) roundButton(c, px - 6, py + 62, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
       if (ri < ROOMS.length - 1) roundButton(c, px + pw - 18, py + 62, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
@@ -85,6 +86,13 @@ export function makeMap(G, startRoom = null) {
         nine(c, 'panel_paper', px, gy, pw, 96);
         icon(c, 'lock', W / 2 - 8, gy + 10);
         if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 62, gy + 62, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
+        else if (room.map) {   // de nya rummen: stjärnor, eller nyckeln som öppnar alla rum
+          nine(c, 'panel_paper', px, gy, pw, 126);
+          icon(c, 'lock', W / 2 - 8, gy + 10);
+          para(c, t('Öppnas vid {0} stjärnor, eller direkt med Trädgårdsmästarens nyckel. Du har {1}.', room.need, totalStars()), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink });
+          bar(c, px + 20, gy + 78, pw - 40, totalStars() / room.need);
+          button(c, W / 2 - 62, gy + 94, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', 'key'), { color: 'yellow', icon: 'key', font: 'med' });
+        }
         else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
         return;
       }

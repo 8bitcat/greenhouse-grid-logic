@@ -20,13 +20,13 @@ export const RULES = {
 export const TUTORIAL = {
   'orangery:0': [
     { s: 'Välkommen till mitt gamla växthus! Jag är fru Fernsby. Hjälper du mig få det att blomma igen?', face: 'happy' },
-    { s: 'Solrosen vill stå i sol: de ljusa rutorna. Välj den i frölådan och tryck på en ruta.' },
-    { s: 'Siffrorna på skyltarna säger hur många växter varje rad och kolumn ska ha.' },
+    { s: 'Solrosen vill stå i sol: de ljusa rutorna. Välj den i frölådan och tryck på en ruta.', at: 'tray' },
+    { s: 'Siffrorna på skyltarna säger hur många växter varje rad och kolumn ska ha.', at: 'clues' },
     { s: 'Och två solrosor får aldrig stå bredvid varandra. Inte ens snett!', face: 'think' },
   ],
   'orangery:1': [
-    { s: 'Bra gjort! Märkpinnen hjälper dig minnas var ingenting får stå. Tryck en gång till för att ta bort den.' },
-    { s: 'Kör du fast finns vattendroppen uppe till höger. Den visar en säker ruta.', face: 'happy' },
+    { s: 'Bra gjort! Märkpinnen hjälper dig minnas var ingenting får stå. Tryck en gång till för att ta bort den.', at: 'marker' },
+    { s: 'Kör du fast finns vattendroppen uppe till höger. Den visar en säker ruta.', face: 'happy', at: 'drop' },
   ],
   'orangery:5': [
     { s: 'Här kommer ormbunken. Den är sömnig och vill stå i skugga: de blå rutorna.', face: 'happy' },
@@ -34,7 +34,7 @@ export const TUTORIAL = {
   ],
   'orangery:13': [
     { s: 'Titta, en vedstock! Där trivs flugsvampen. Den vill stå precis intill en stock.', face: 'wow' },
-    { s: 'Tryck på växten i frölådan en gång till om du vill läsa dess regel igen.' },
+    { s: 'Tryck på växten i frölådan en gång till om du vill läsa dess regel igen.', at: 'tray' },
   ],
   'pond:0': [
     { s: 'Dammrummet! Näckrosen växer bara i vattnet.', face: 'wow' },
@@ -43,6 +43,32 @@ export const TUTORIAL = {
   'orchid:0': [
     { s: 'Orkidén är lite fin i kanten. Den vill stå i skugga …', face: 'think' },
     { s: '… och vara ensam orkidé i sin rad och i sin kolumn. Växter som redan står här har jag planterat.' },
+  ],
+  // guiderna som kommer första gången något händer (js/play.js eventTut). at = det som ringas in
+  '*marks': [
+    { s: 'Ser du pinnarna som dök upp? Där kan ingen blomma stå: raden eller kolumnen är redan full.', face: 'happy', at: 'marks' },
+    { s: 'Jag sätter dem åt dig. Egna pinnar sätter du med märkpinnen här nere. Tryck på en pinne med den så försvinner pinnen.', at: 'marker' },
+  ],
+  '*err': [
+    { s: 'Hoppsan! Det röda märket betyder att växten inte trivs där den står.', face: 'think', at: 'bad' },
+    { s: 'Regeln står på skylten här nere. Tryck på skylten om du vill läsa hela regeln.', at: 'rule' },
+    { s: 'Tryck på växten en gång till för att ta upp den, eller ångra med pilen uppe till höger.', at: 'bad' },
+  ],
+  'meadow:0': [
+    { s: 'Tulpanängen! Tulpaner växer alltid i par: precis en annan tulpan intill.', face: 'wow' },
+    { s: 'De trivs i både sol och skugga. Härifrån blir det fler och fler sorter i samma rabatt.' },
+  ],
+  'nursery:0': [
+    { s: 'Plantskolan. Här samsas snart fem sorter i samma rabatt. Håll ordning på frölådan!', face: 'happy' },
+  ],
+  'winter:0': [
+    { s: 'Vinterträdgården. Snart kommer kaktusen: sol, aldrig runt en damm och ingen växt precis intill.', face: 'think' },
+  ],
+  'palm:0': [
+    { s: 'Palmhuset: sex sorter och tätt mellan växterna. De med lås har jag redan planterat.', face: 'happy' },
+  ],
+  'rooftop:0': [
+    { s: 'Takterrassen! Här växer snart alla sju sorterna tillsammans. Det här är mitt mästarprov.', face: 'wow' },
   ],
   'cactus:0': [
     { s: 'Kaktusen vill ha sol och torka. Aldrig runt en damm!', face: 'happy' },

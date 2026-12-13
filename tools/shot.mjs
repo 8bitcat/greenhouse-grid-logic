@@ -48,6 +48,7 @@ const SCENES = {
   async damm(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'pond', index: 40 })); await wait(300); await solveSome(page, 0.7); await wait(1500); },
   async lost(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 1); await wait(1400); },
   async lost2(page) { await wait(2600); },
+  async tak(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'rooftop', index: 83 })); await wait(300); await solveSome(page, 0.5); await wait(1500); },
   async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('map')); await wait(400); },
   async vaxthus(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('house')); await wait(9000); },
   async vaxthus_damm(page) { await seed(page, FAR + 'save.placed = Object.fromEntries(Array.from({length:60},(_, i)=>["x"+i,1]));'); await page.evaluate(async () => { const h = await import('/js/house.js'); const m = await import('/js/state.js'); m.save.placed = Object.fromEntries(h.allItems().map((it) => [it.key, 1])); window.__gh.G.goto('house', 'pond'); }); await wait(1200); },

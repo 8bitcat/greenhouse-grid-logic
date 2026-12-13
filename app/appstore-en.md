@@ -22,10 +22,10 @@ Plant sunflowers in the sun, ferns in the shade and toadstools by the log. Every
 Greenhouse Grid Logic is a calm logic puzzle in pixel art. Every puzzle is a flower bed, and every plant has its own wish. The signs around the bed tell you how many plants each row and column holds. No guessing – every bed has exactly one solution.
 
 EVERY PLANT HAS A WISH
-The sunflower wants sun and no other sunflower around it. The fern wants shade and company. The toadstool grows next to a log. The water lily floats in the pond, the orchid wants its whole row to itself, and the cactus wants to be left alone in the sun.
+The sunflower wants sun and no other sunflower around it. The fern wants shade and company. The toadstool grows next to a log. The water lily floats in the pond, the orchid wants its whole row to itself, the cactus wants to be left alone in the sun and tulips always grow in pairs.
 
-240 HAND-CHECKED BEDS
-Four rooms with 60 puzzles each, from tiny 3×3 beds that teach the rules to wide 7×8 beds that need real thought. Each one is checked by a solver, so pure logic always gets you there.
+660 HAND-CHECKED BEDS
+Nine rooms, from tiny 3×3 beds that teach the rules to wide 7×8 beds where all seven kinds of plants grow together. Each room adds more plants to every bed. Each bed is checked by a solver, so pure logic always gets you there.
 
 DAILY BED
 A new puzzle every day – the same one for everyone. Share your result without spoiling the solution and compare with friends through a simple friend code.
@@ -36,7 +36,7 @@ Every solved bed makes Mrs Fernsby's greenhouse grow. Mended panes, lemon trees,
 MADE FOR CALM PLAY
 Mark squares that must stay empty, undo as much as you like and tap the plant to read its rule again. Stuck? A drop of water shows one safe square. No countdowns, no lives, no ads.
 
-No account needed. Optional one-time purchases – the first three rooms and the Daily Bed are free. English and Swedish.
+No account needed. Optional one-time purchases – eight of the nine rooms and the Daily Bed are free. English and Swedish.
 
 Made by 8bitcat.
 ```
@@ -69,7 +69,7 @@ https://8bitcat.github.io/greenhouse-grid-logic/
 
 3) Purpose and audience: a casual logic puzzle for all ages (4+). No violence, chat, user content or gambling.
 
-4) In-app purchases: Gardener's Key (non-consumable: all rooms including the Cactus Corner, no waiting time for hints, double growth for the greenhouse), Cactus Corner (non-consumable: the fourth room, 60 puzzles – it is the last room on the level map and shows a button to the shop) and Watering Can (consumable: 15 hints). Nothing is required to finish the 180 free puzzles or the Daily Bed. Restore purchases is in the shop.
+4) In-app purchases: Gardener's Key (non-consumable: all rooms including the Cactus Corner, opens the five star-locked rooms right away, no waiting time for hints, double growth for the greenhouse), Cactus Corner (non-consumable: a room with 60 puzzles – it is the fourth room on the level map, arrow to the right three times, and shows a button to the shop) and Watering Can (consumable: 15 hints). Nothing is required to finish the 600 free puzzles (eight rooms, the later ones open with stars earned by playing) or the Daily Bed. Restore purchases is in the shop.
 
 5) Friends: optional and without accounts. Opening the friends list creates a random friend code and a made-up garden name from two fixed word lists (for example "Happy Sunflower 42"). Players cannot type names or messages, so there is no user generated content. Friends who have exchanged codes see each other's Daily Bed result (time, hints, stars) and streak. Stored on our own server greenhouse.8bitcat.io and deleted after eight weeks without use.
 

@@ -2,7 +2,7 @@
 // Varje bana har exakt en lösning som nås med logik (js/puzzle.js: generate + logicSolve); det kontrolleras
 // en gång till här med countSolutions innan filen skrivs.
 import fs from 'fs';
-import { generate, countSolutions, pack, unpack } from '../js/puzzle.js';
+import { generate, countSolutions, logicSolve, pack, unpack } from '../js/puzzle.js';
 
 const pick = (a, i) => a[i % a.length];
 // [från bana (1-baserat), { w, h, kinds|mix, maxProbes, minProbes, maxGiven, density }]
@@ -29,7 +29,43 @@ const PLAN = {
     [41, { w: 7, h: 7, mix: ['CSFM', 'CFMO', 'CSFL', 'CSFO'], maxProbes: 3, maxGiven: 3 }], [53, { w: 7, h: 8, mix: ['CSFM', 'CFMO', 'CSFO'], maxProbes: 3, minProbes: 1, maxGiven: 3 }],
   ],
 };
-const N = 60, DAILY_N = 400;
+// De fem nya rummen (1.1): 84 banor i varje = 420. Fler sorter och tätare planterat för varje rum: två–fyra sorter
+// i Tulpanängen, fem i Plantskolan, sex i Vinterträdgården och Palmhuset, alla sju på Takterrassen. Med fem sorter
+// eller fler behövs förplanterade växter för att lösningen ska bli entydig; «slim» tar bort dem som inte behövs.
+const NYA = {
+  meadow: [
+    [1, { w: 4, h: 4, kinds: 'ST', maxGiven: 1 }], [3, { w: 5, h: 5, kinds: 'ST', maxGiven: 1 }], [6, { w: 5, h: 5, mix: ['SFT', 'SMT', 'FMT'], maxGiven: 1, density: 0.38 }],
+    [16, { w: 5, h: 6, mix: ['SFT', 'SMT', 'SFMT'], maxProbes: 1, maxGiven: 2, density: 0.38 }], [31, { w: 6, h: 6, mix: ['SFMT', 'SFLT', 'SMLT'], maxProbes: 1, maxGiven: 2, density: 0.4 }],
+    [51, { w: 6, h: 7, mix: ['SFMT', 'SFLT', 'SFOT', 'SMLT'], maxProbes: 2, maxGiven: 3, density: 0.4 }], [70, { w: 7, h: 7, mix: ['SFMT', 'SFLT', 'SMLT'], maxProbes: 2, maxGiven: 3, density: 0.4 }],
+  ],
+  nursery: [
+    [1, { w: 6, h: 6, mix: ['SFMT', 'SFLT', 'SFMO'], maxProbes: 1, maxGiven: 2, density: 0.4 }], [9, { w: 6, h: 6, mix: ['SFMLT', 'SFMLO', 'SFMOT'], maxProbes: 1, maxGiven: 4, density: 0.42 }],
+    [31, { w: 6, h: 7, mix: ['SFMLT', 'SFMOT', 'SFMLO', 'SFLOT'], maxProbes: 2, maxGiven: 4, density: 0.42 }], [57, { w: 7, h: 7, mix: ['SFMLT', 'SFMLO', 'SFLOT'], maxProbes: 2, maxGiven: 5, density: 0.42 }],
+  ],
+  winter: [
+    [1, { w: 6, h: 7, mix: ['SFMLT', 'SFMLO', 'SFMCT'], maxProbes: 1, maxGiven: 4, density: 0.42 }], [13, { w: 7, h: 7, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC'], maxProbes: 1, maxGiven: 7, density: 0.42 }],
+    [45, { w: 7, h: 8, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC', 'SFMOCT'], maxProbes: 2, maxGiven: 8, density: 0.44 }],
+  ],
+  palm: [
+    [1, { w: 7, h: 7, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC'], maxProbes: 2, maxGiven: 7, density: 0.46 }], [25, { w: 7, h: 8, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC', 'SFMOCT'], maxProbes: 2, maxGiven: 8, density: 0.48 }],
+    [61, { w: 7, h: 8, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC'], maxProbes: 3, maxGiven: 8, density: 0.5 }],
+  ],
+  rooftop: [
+    [1, { w: 7, h: 7, mix: ['SFMLOT', 'SFMLCT', 'SFMLOC'], maxProbes: 2, maxGiven: 7, density: 0.46 }], [9, { w: 7, h: 8, kinds: 'SFMLOCT', maxProbes: 2, maxGiven: 10, density: 0.46 }],
+    [41, { w: 7, h: 8, kinds: 'SFMLOCT', maxProbes: 2, maxGiven: 11, density: 0.5 }], [67, { w: 7, h: 8, kinds: 'SFMLOCT', maxProbes: 3, maxGiven: 12, density: 0.52 }],
+  ],
+};
+const N = 60, N_NYA = 84, DAILY_N = 400;
+// tar bort förplanterade växter som inte behövs: banan ska fortfarande gå att lösa med samma mängd resonemang
+function slim(P, maxProbes) {
+  for (const i of Object.keys(P.given)) {
+    const k = P.given[i]; delete P.given[i];
+    const u = unpack(pack(P)), r = logicSolve(u, maxProbes);
+    if (!(r.ok && r.sol === P.sol)) P.given[i] = k;
+  }
+  const r = logicSolve(unpack(pack(P)), 99); P.probes = r.probes;
+  return P;
+}
 const DAILY_MIX = ['SFM', 'SFL', 'SML', 'SFO', 'SFML', 'SMO', 'FML', 'SFMO', 'SLO'];
 
 function make(o, seed, label) {
@@ -55,6 +91,21 @@ for (const [room, plan] of Object.entries(PLAN)) {
     if (c.n !== 1 || c.sol !== P.sol) throw new Error(`inte unik: ${room} ${n}`);
     list.push(pack(P));
     stats.push(`${room} ${n}: ${P.w}x${P.h} ${P.kinds.join('')} resonemang ${P.probes} givna ${Object.keys(P.given).length}`);
+  }
+  out.rooms[room] = list;
+  console.log(room, list.length, 'banor');
+}
+for (const [room, plan] of Object.entries(NYA)) {
+  const list = [];
+  for (let n = 1; n <= N_NYA; n++) {
+    let o = null, since = 0;
+    for (const [from, v] of plan) if (n >= from) { o = v; since = n - from; }
+    const kinds = o.kinds || pick(o.mix, since);
+    const P = slim(make({ ...o, kinds, mix: null }, (room.charCodeAt(0) * 1000 + room.charCodeAt(1) * 37 + n) * 9973, `${room} ${n}`), (o.maxProbes ?? 0) + 1);
+    const u = unpack(pack(P)), c = countSolutions(u, 2);
+    if (c.n !== 1 || c.sol !== P.sol) throw new Error(`inte unik: ${room} ${n}`);
+    list.push(pack(P));
+    stats.push(`${room} ${n}: ${P.w}x${P.h} ${P.kinds.join('')} resonemang ${P.probes} givna ${Object.keys(P.given).length} växter ${[...P.sol].filter((ch) => ch !== '.').length}`);
   }
   out.rooms[room] = list;
   console.log(room, list.length, 'banor');

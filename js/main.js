@@ -87,7 +87,7 @@ const G = {
     if (r.daily) { G.st8Once('dagens_lost'); sendDaily(r.spec.daily, r.secs, r.hints, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
     // nya rum som öppnades av stjärnorna
     const opened = (save.opened ||= { orangery: 1 });
-    for (const room of ROOMS) if (!room.paid && roomOpen(room) && !opened[room.id]) { opened[room.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'key', title: t('Nytt rum: {0}', t(room.name)), text: t('En ny växt väntar där inne.'), go: () => G.goto('map', room.id) }); G.st8Once('rum_' + room.id); }
+    for (const room of ROOMS) if (!room.paid && totalStars() >= room.need && !opened[room.id]) { /* stjärnorna räknas, inte nyckeln: annars fem rutor på en gång */ opened[room.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'key', title: t('Nytt rum: {0}', t(room.name)), text: t('En ny växt väntar där inne.'), go: () => G.goto('map', room.id) }); G.st8Once('rum_' + room.id); }
     G.menus.show('win', r);
   },
   // efter «Löst!»: först frågan om notiser (efter andra lösta banan), sedan betygsfrågan i ett glatt ögonblick

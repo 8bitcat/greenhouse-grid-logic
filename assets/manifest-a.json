@@ -631,6 +631,31 @@
    "file": "rooms/thumb_locked.png",
    "w": 72,
    "h": 44
+  },
+  "thumb_meadow": {
+   "file": "rooms/thumb_meadow.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_nursery": {
+   "file": "rooms/thumb_nursery.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_winter": {
+   "file": "rooms/thumb_winter.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_palm": {
+   "file": "rooms/thumb_palm.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_rooftop": {
+   "file": "rooms/thumb_rooftop.png",
+   "w": 72,
+   "h": 44
   }
  },
  "rooms": {
