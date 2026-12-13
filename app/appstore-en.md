@@ -63,11 +63,11 @@ https://8bitcat.github.io/greenhouse-grid-logic/
 
 **Notes**
 ```
-1) No account or login. The very first start goes straight into the first puzzle (The Orangery 1), where the gardener Mrs Fernsby explains the game in a few speech bubbles – tap to continue. After that the app opens on the title screen: PLAY continues with the next puzzle, DAILY BED opens today's puzzle. The round buttons below open the greenhouse (house), today's gift (gift), the in-app purchases (basket), friends (two people) and the settings (gear).
+1) No account or login. The very first start goes straight into the first puzzle (The Orangery 1), where the gardener Mrs Fernsby explains the game in a few speech bubbles – tap to continue. After that the app opens on the title screen: PLAY continues with the next puzzle, DAILY BED opens today's puzzle. Round buttons below: greenhouse, gift, shop (basket), friends, settings.
 
-2) How to play (portrait): the bed is a grid. The signs above and to the left show how many plants each column and row must hold, and the number on each seed card at the bottom shows how many of that plant are left. Tap a seed card, then tap a square to plant. Yellow soil is sun, blue soil is shade. Each plant has a rule (shown in the dark strip above the seed cards; tap it or the book button for the full rule): sunflower = sun, no other sunflower in the eight squares around; fern = shade, at least one plant directly next to it; toadstool = next to a log. A plant that breaks its rule looks sad and gets a red mark. The marker card puts a stick in a square that must stay empty, the trowel removes. Top right: rule book, undo and the water drop (a hint: shows one safe square). When every rule and every number is right, the bed blooms and you get 1–3 stars (3 without hints).
+2) How to play (portrait): the bed is a grid. The signs above and to the left show how many plants each column and row must hold, and the number on each seed card at the bottom shows how many of that plant are left. Tap a seed card, then tap a square to plant. Yellow soil is sun, blue soil is shade. Each plant has a rule (tap the book button for the full rule): sunflower = sun, no other sunflower in the eight squares around; fern = shade, at least one plant directly next to it; toadstool = next to a log. A plant that breaks its rule looks sad and gets a red mark. The marker card puts a stick in a square that must stay empty, the trowel removes. Top right: rule book, undo and the water drop (a hint: shows one safe square). When every rule and every number is right, the bed blooms and you get 1–3 stars (3 without hints).
 
-3) Purpose and audience: a casual logic puzzle for all ages (4+). No violence, no chat, no user generated content, no gambling.
+3) Purpose and audience: a casual logic puzzle for all ages (4+). No violence, chat, user content or gambling.
 
 4) In-app purchases: Gardener's Key (non-consumable: all rooms including the Cactus Corner, no waiting time for hints, double growth for the greenhouse), Cactus Corner (non-consumable: the fourth room, 60 puzzles – it is the last room on the level map and shows a button to the shop) and Watering Can (consumable: 15 hints). Nothing is required to finish the 180 free puzzles or the Daily Bed. Restore purchases is in the shop.
 
@@ -80,4 +80,6 @@ https://8bitcat.github.io/greenhouse-grid-logic/
 8) Regional differences: none. English and Swedish, following the device language. Not offered in China mainland.
 
 9) Third-party content: none. All art, characters, names, puzzles and code are original (8bitcat).
+
+10) Video: the attached video is a screen capture of this same game (the HTML/JS that is in the app) running in our browser test harness in iPhone portrait format. No purchase is made in the video; in the app the shop buttons show the App Store price and use StoreKit.
 ```

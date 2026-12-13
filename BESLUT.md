@@ -18,3 +18,8 @@
 - **Kategori:** Games → Puzzle, Casual. Åldersgräns 4+.
 - **Ljudet:** AI-ljudet (ACE-Step, Stable Audio) står som gpu:18 i grafikkortskön, cirka fyra timmar bort. Första TestFlight-bygget går med spelets syntljud som reserv; AI-ljudet läggs in så snart jobbet är klart (nytt bygge eller självuppdatering), som School Tycoon gjorde.
 - **Appikonen:** UI-tecknarens solros i kruka framför växthusfönstret (assets/logo/icon_1024.png).
+- 2026-12-13 **Sessionen byttes:** «Greenhouse Grid Logic» försvann 21:45; «Pusselspel för iOS» tog över spåret (rättningarna efter avbockningen, commit 9ffdc6b, bygge 1 VALID i TestFlight 22:16).
+- 2026-12-13 **Butiksbilder:** sex bilder ur riktigt spel (pussel, dammrummet, löst rabatt, växthuset, stor rabatt, kartan) i iPhone 6,9", 6,5" och iPad 13", på engelska och svenska, tagna med tools/shot.mjs --butik efter rättningarna.
+- 2026-12-13 **Granskningsfilmen** spelas in ur spelet i webbläsaren (tools/granskningsfilm.mjs, 96 s, stående iPhone-format), inte från en riktig iPhone. Not 10 till App Review säger det rakt ut, och att inget köp görs i filmen.
+- 2026-12-13 **Granskningsnoterna** kortades (not 1–3) för att rymma not 10 inom 4 000 tecken.
+- 2026-12-13 **version.json** släpps som 1.0.0 (samma kod som bygge 1), så att självuppdateringen har en fil att läsa. Nästa spelversion blir 1.0.1.

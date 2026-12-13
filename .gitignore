@@ -8,3 +8,4 @@ app/ios/App/build/
 __pycache__/
 bygg-*.log
 .vscode/
+app/store/*.mp4
