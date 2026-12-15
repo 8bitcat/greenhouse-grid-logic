@@ -1,31 +1,18 @@
-# Överlämning – Greenhouse Grid Logic (2026-12-15)
+# Överlämning – Greenhouse Grid Logic (2026-12-15 kväll)
 
-## Läget nu
-- **Spelversion 1.1.2 är ute som självuppdatering** (GitHub Pages, `version.json` 1.1.2, paketet `app-paket/greenhouse-1.1.2.zip`, sha256 `2a479cf2…` kontrollerad mot det som ligger ute). Appen hämtar den vid nästa start och byter efter en omstart.
-- **Version 1.0 bygge 3 ligger hos App Review** sedan 14 dec 08:51 (inskick `cfda1c7f-10df-4287-8a64-ac4d89433f63`, med de tre köpen, släpps efter godkännande). Den är inte rörd och ska inte dras tillbaka.
-- Inget arbete pågår. Inget står i byggkön eller på grafikkortet.
+## Läget
+- **App Store:** 1.0 ute. **1.1 bygge 4 inskickad 15 dec 20:05**, inskick `9acb86c0-0c7b-4833-a96b-bb68a97e4547`, WAITING_FOR_REVIEW, AFTER_APPROVAL. Med i inskicket: köpen `garden` ($2.99) och `start` ($0.99), 3 topplistor, 14 prestationer.
+- **Spelet:** 1.2.0 ute som självuppdatering (tag v1.2.0). 876 banor i 12 rum, 9 växter, herbarium, diplom, pinnar, Vinterfesten (19 dec–12 jan, datum i `handelse.json`), 15 språk.
+- **Servern** (greenhouse.8bitcat.io): pushtexter på 15 språk, driftsatt 15 dec.
 
-## Klart i den här sessionen (uppdraget «Dela + Fler spel» från Kontrolltornet)
-- **Dela:** «Dela» efter dagens rabatt och «Bjud in» går genom `flerspel8.dela` och delar `https://apps.apple.com/app/id6846836410`. Vänkoden står i texten.
-- **Fler spel:** rutan läser `https://appar.8bitcat.io/flerspel` via `flerspel8.hamta` (app `greenhouse`, utan `io.eightbitcat.greenhouse`) och visar Apples ikoner. Den inbyggda listan i `js/more.js` (11 spel, ikoner i `img/more/`) är reserv utan nät. Strength Stretching och Elprisprognos togs bort ur reserven (inte spel).
-- `js/flerspel8.js` är kopierad oförändrad från `D:\GamesProjects\appar-8bitcat\klient\flerspel8.js`. CSP i `index.html` har `https://appar.8bitcat.io` och `https://*.mzstatic.com`.
-- Släppt som självuppdatering eftersom inget i `app/` ändrades (delningen går via `navigator.share` i appen).
-- Tornet (appstore-oversikt-4e) har kvitterat och loggat släppet.
+## Kvar att göra
+1. **När 1.1 är godkänd:** `node app/tools/asc-event.mjs skicka vinter` (händelsen 6847695320, utkast, start 22 dec – flytta fram med `skapa vinter --start <tid>` om godkännandet dröjer).
+2. **Skärmbildsprovet «Nytt först (1.1)»:** får inte ligga i samma inskick som en appversion. Efter godkännandet: `node app/tools/asc-ppo.mjs inskick`, skicka inskicket, och `starta` när provet är godkänt. Låt det gå minst 14 dagar.
+3. **Prestationen `greenhouse.maze_done`:** bilden på norska saknas. `node app/tools/asc-gamecenter.mjs allt` (cirka 300 anrop, kör inte samtidigt som andra sessioners Game Center-uppladdningar), sedan `koll`. Går med nästa version.
+4. Vid avslag: läs Apples text, rätta, nytt bygge via byggkön.
 
-## Väntar
-- **Apple:** granskningen av version 1.0 bygge 3. Tornet väcker sessionen när läget ändras.
-
-## Nästa steg
-- Godkänd: kontrollera att appen är ute och att köpen är godkända, säg till Carl (version, bygge, inskicks-id).
-- Avvisad: läs Apples svar, rätta mot `D:\GamesProjects\APPLE-FEL.md`, nytt bygge via `_lock/BYGGKO.md` om något i `app/` måste ändras, annars självuppdatering.
-
-## Öppna frågor och att känna till
-- Delningen och rutan är provade i webbläsaren med Playwright, inte på en riktig iPhone.
-- Push till `8bitcat/greenhouse-grid-logic` kräver 8bitcat-kontot i gh. Aktivt konto var carlpalsson; pushen gjordes med 8bitcat-kontots inloggning bara för de kommandona, utan att byta aktivt konto. `tools/slapp.mjs` stannar vid push annars (commit och tagg är då redan gjorda lokalt).
-- Den här filens commit är inte pushad; den följer med nästa push.
-
-## Bevis
-- Commits: `da77137` (rättningen), `197a2f3` + tagg `v1.1.2` (släppet).
-- Prov: `node tools/prov-dela.mjs` (riktigt nät och utan nät, spelets egen CSP) GODKÄNT; `node tools/prov.mjs` GODKÄNT, 24 781 kontroller.
-- Bilder: `shots/flerspel-nat.png`, `shots/flerspel-utan-nat.png` (mappen ligger utanför git).
-- Beslut: `BESLUT.md`, raden 2026-12-15.
+## Bra att veta
+- ASC-nyckeln delas av alla sessioner (3 600 anrop/h). Verktygen här väntar vid 429 och följer `D:/GamesProjects/_lock/asc-paus.json`. Byggköns stoppvakt (10 min) tar en tyst väntan på pausen för ett hängt jobb: ange `--bygge <nr>` och ladda upp det signerade paketet (`~/xt/ut-Greenhouse/Greenhouse.ipa`) för hand med `ios-linux/asc-xtool.mjs ladda-upp` om det händer.
+- Push till GitHub kräver 8bitcat-kontots token per kommando (byt inte aktivt gh-konto).
+- Prov: `node tools/prov.mjs` (hela, cirka 30 min), `node tools/prov-12.mjs [--lang de]` (det nya), `node tools/i18n-sprak.mjs`.
+- Butiksbilder: `node tools/shot.mjs --lang en --butik a|b`. Beslut står i BESLUT.md.

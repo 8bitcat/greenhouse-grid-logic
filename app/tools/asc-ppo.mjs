@@ -102,7 +102,9 @@ if (cmd === 'lage') {
       let set = sets.find((s) => s.attributes.screenshotDisplayType === B.typ);
       if (!set) set = (await anrop('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
       const har = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
-      if (har.length) { console.log(`- ${loc} ${B.typ}: ${har.length} bilder finns`); continue; }
+      // Apple kopierar standardsidans bilder till varianten när språket läggs till: --om byter dem mot variantens
+      if (har.length && !args.includes('--om')) { console.log(`- ${loc} ${B.typ}: ${har.length} bilder finns (--om byter ut dem)`); continue; }
+      for (const g of har) await anrop('DELETE', `/v1/appScreenshots/${g.id}`);
       for (const f of filer) await laddaUpp(set.id, path.join(mapp, f));
       console.log(`✓ ${loc} ${B.typ}: ${filer.length} bilder`);
     }
