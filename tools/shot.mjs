@@ -55,7 +55,7 @@ const SCENES = {
   async tak(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'rooftop', index: 83 })); await wait(300); await solveSome(page, 0.5); await wait(1500); },
   async sten(page) { await seed(page, ALLT); await page.evaluate(() => window.__gh.G.goto('play', { room: 'rockery', index: 40 })); await wait(300); await solveSome(page, 0.6); await wait(1500); },
   async labyrint(page) { await seed(page, ALLT); await page.evaluate(() => window.__gh.G.goto('play', { room: 'maze', index: 70 })); await wait(300); await solveSome(page, 0.55); await wait(1500); },
-  async herbarium(page) { await seed(page, ALLT); await page.evaluate(async () => { const m = await import('/js/samling.js'); m.initHerb(); window.__gh.G.goto('start'); window.__gh.G.menus.show('album', 0); }); await wait(600); },
+  async herbarium(page) { await seed(page, ALLT); await page.evaluate(async () => { const m = await import('/js/samling.js'); m.initHerb(); window.__gh.G.goto('house'); window.__gh.G.menus.show('album', 0); }); await wait(1500); },   // över växthuset, aldrig startskärmen (APPLE-FEL 2.3.3)
   async butik11(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('shop', 'garden'); }); await wait(500); },
   async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('map')); await wait(400); },
   async vaxthus(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('house')); await wait(9000); },

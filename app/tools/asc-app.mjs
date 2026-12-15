@@ -35,8 +35,15 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+// Nyckeln delas av alla sessioner (3 600 anrop/h): högst ett anrop var 2:a sekund, tornets gemensamma paus
+// (D:/GamesProjects/_lock/asc-paus.json) följs, och vid 429 väntar vi 60 s och försöker igen.
+let senast = 0;
+const sov = (ms) => new Promise((r) => setTimeout(r, ms));
+async function call(method, p, body, forsok = 0) {
+  for (;;) { let till = 0; try { till = JSON.parse(fs.readFileSync('D:/GamesProjects/_lock/asc-paus.json', 'utf8')).till || 0; } catch { /* ingen paus */ } if (till <= Date.now()) break; console.log(`ASC-paus (tornet) till ${new Date(till).toLocaleTimeString('sv')} – väntar`); await sov(Math.min(till - Date.now() + 1000, 60000)); }
+  const v = senast + 2000 - Date.now(); if (v > 0) await sov(v); senast = Date.now();
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 429 && forsok < 40) { console.log('ASC svarar 429 (för många anrop) – väntar 60 s och försöker igen'); await sov(60000); return call(method, p, body, forsok + 1); }
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
