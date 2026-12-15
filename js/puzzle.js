@@ -2,7 +2,7 @@
 // tools/banor.mjs (som gör banorna). Varje bana har exakt en lösning som går att nå med logik.
 //
 // Rabatten: w × h rutor. Terräng per ruta: 's' sol, 'h' skugga, 'l' vedstock, 'x' sten, 'p' damm.
-// Växter: S solros, F ormbunke, M flugsvamp, L näckros, O orkidé, C kaktus, T tulpan.
+// Växter: S solros, F ormbunke, M flugsvamp, L näckros, O orkidé, C kaktus, T tulpan, I murgröna, P pumpa.
 // Ledtrådar: antal växter per rad och kolumn, och antal av varje växt (frölådan).
 //
 // Reglerna (en växt = var den får stå + vad den vill ha omkring sig):
@@ -13,11 +13,13 @@
 //   O  skugga. Ensam orkidé i sin rad och sin kolumn.
 //   C  sol, inte runt en damm (8 rutor). Vill stå ifred: ingen växt intill (4 rutor).
 //   T  sol eller skugga. Växer i par: exakt en tulpan intill (4 rutor).
+//   I  intill en sten (4 rutor), sol eller skugga. Ingen annan murgröna intill (4 rutor).
+//   P  sol eller skugga. Behöver svängrum: ingen växt snett intill (de 4 hörnrutorna).
 
-export const KINDS = ['S', 'F', 'M', 'L', 'O', 'C', 'T'];
-export const KIND_ID = { S: 'sunflower', F: 'fern', M: 'mushroom', L: 'lily', O: 'orchid', C: 'cactus', T: 'tulip' };
-const BIT = { S: 2, F: 4, M: 8, L: 16, O: 32, C: 64, T: 128 };
-const EMPTY = 1, PLANTS = 254;
+export const KINDS = ['S', 'F', 'M', 'L', 'O', 'C', 'T', 'I', 'P'];
+export const KIND_ID = { S: 'sunflower', F: 'fern', M: 'mushroom', L: 'lily', O: 'orchid', C: 'cactus', T: 'tulip', I: 'ivy', P: 'pumpkin' };
+const BIT = { S: 2, F: 4, M: 8, L: 16, O: 32, C: 64, T: 128, I: 256, P: 512 };
+const EMPTY = 1, PLANTS = 1022;
 const kindOfBit = (b) => KINDS[Math.log2(b) - 1];
 const single = (m) => m && (m & (m - 1)) === 0;
 
@@ -32,19 +34,19 @@ function geo(w, h) {
   const key = w + 'x' + h;
   let g = geoCache.get(key);
   if (g) return g;
-  const n = w * h, n4 = [], n8 = [];
+  const n = w * h, n4 = [], n8 = [], nd = [];
   for (let i = 0; i < n; i++) {
-    const x = i % w, y = (i / w) | 0, a = [], b = [];
+    const x = i % w, y = (i / w) | 0, a = [], b = [], d = [];
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       if (!dx && !dy) continue;
       const xx = x + dx, yy = y + dy;
       if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
       b.push(yy * w + xx);
-      if (!dx || !dy) a.push(yy * w + xx);
+      if (!dx || !dy) a.push(yy * w + xx); else d.push(yy * w + xx);
     }
-    n4.push(a); n8.push(b);
+    n4.push(a); n8.push(b); nd.push(d);
   }
-  g = { n, n4, n8 };
+  g = { n, n4, n8, nd };
   geoCache.set(key, g);
   return g;
 }
@@ -53,7 +55,7 @@ export const neighbors8 = (w, h, i) => geo(w, h).n8[i];
 
 // ---------- vad som över huvud taget får stå i en ruta (bara terrängen) ----------
 export function staticMask(P, kinds = P.kinds) {
-  const { w, h, t } = P, g = geo(w, h), out = new Uint8Array(g.n);
+  const { w, h, t } = P, g = geo(w, h), out = new Uint16Array(g.n);
   const has = (k) => kinds.includes(k);
   for (let i = 0; i < g.n; i++) {
     const c = t[i];
@@ -67,6 +69,8 @@ export function staticMask(P, kinds = P.kinds) {
     if (c === 'h') { if (has('F')) m |= BIT.F; if (has('O')) m |= BIT.O; }
     if (has('M') && g.n4[i].some((j) => t[j] === 'l')) m |= BIT.M;
     if (has('T')) m |= BIT.T;
+    if (has('I') && g.n4[i].some((j) => t[j] === 'x')) m |= BIT.I;
+    if (has('P')) m |= BIT.P;
     out[i] = m;
   }
   return out;
@@ -95,7 +99,10 @@ function propagate(P, m) {
           for (let xx = 0; xx < w; xx++) if (xx !== x) set(y * w + xx, m[y * w + xx] & ~BIT.O);
           for (let yy = 0; yy < h; yy++) if (yy !== y) set(yy * w + x, m[yy * w + x] & ~BIT.O);
         } else if (v === BIT.C) for (const j of n4) set(j, m[j] & EMPTY);
+        else if (v === BIT.I) for (const j of n4) set(j, m[j] & ~BIT.I);
+        else if (v === BIT.P) for (const j of g.nd[i]) set(j, m[j] & EMPTY);
         if (v !== BIT.C) for (const j of n4) set(j, m[j] & ~BIT.C);
+        for (const j of g.nd[i]) set(j, m[j] & ~BIT.P);
         if (v === BIT.F) {
           let can = -1, cnt = 0, sure = false;
           for (const j of n4) { if (m[j] & PLANTS) { cnt++; can = j; if (!(m[j] & EMPTY)) sure = true; } }
@@ -205,7 +212,8 @@ export function violations(P, cells) {
     const k = cells[i];
     if (!(st[i] & BIT[k])) { bad.set(i, 'place'); continue; }
     if (k === 'S' && g.n8[i].some((j) => cells[j] === 'S')) bad.set(i, 'same');
-    else if (k === 'L' && g.n4[i].some((j) => cells[j] === 'L')) bad.set(i, 'same');
+    else if ((k === 'L' || k === 'I') && g.n4[i].some((j) => cells[j] === k)) bad.set(i, 'same');
+    else if (k === 'P' && g.nd[i].some(isPlant)) bad.set(i, 'diag');
     else if (k === 'O') {
       const x = i % w, y = (i / w) | 0; let dup = false;
       for (let xx = 0; xx < w; xx++) if (xx !== x && cells[y * w + xx] === 'O') dup = true;
@@ -215,6 +223,7 @@ export function violations(P, cells) {
     else if (k === 'F' && g.n4[i].every(blocked)) bad.set(i, 'lonely');
     else if (k === 'T') { const d = g.n4[i].filter((j) => cells[j] === 'T').length; if (d > 1 || (d === 0 && g.n4[i].every((j) => blocked(j) || isPlant(j)))) bad.set(i, 'pair'); }
     if (k !== 'C' && !bad.has(i) && g.n4[i].some((j) => cells[j] === 'C')) bad.set(i, 'crowd');
+    if (!bad.has(i) && g.nd[i].some((j) => cells[j] === 'P')) bad.set(i, 'diag');
   }
   return bad;
 }
@@ -322,7 +331,8 @@ function makeTerrain(w, h, kinds, rnd) {
     }
   }
   if (kinds.includes('M')) { const logs = 1 + ((rnd() * Math.max(1.5, n / 14)) | 0); for (let k = 0; k < logs; k++) { const i = free(); if (i >= 0) t[i] = 'l'; } }
-  if (n >= 25 && rnd() < 0.5) { const st = 1 + ((rnd() * 2) | 0); for (let k = 0; k < st; k++) { const i = free(); if (i >= 0) t[i] = 'x'; } }
+  if (kinds.includes('I')) { const st = 2 + ((rnd() * Math.max(1.5, n / 12)) | 0); for (let k = 0; k < st; k++) { const i = free(); if (i >= 0) t[i] = 'x'; } }
+  else if (n >= 25 && rnd() < 0.5) { const st = 1 + ((rnd() * 2) | 0); for (let k = 0; k < st; k++) { const i = free(); if (i >= 0) t[i] = 'x'; } }
   return t.join('');
 }
 
@@ -333,7 +343,8 @@ function makeSolution(P, density, rnd) {
   const ok = (i, k) => {
     if (!(st[i] & BIT[k]) || cells[i] !== '.') return false;
     if (k === 'S' && g.n8[i].some((j) => cells[j] === 'S')) return false;
-    if (k === 'L' && g.n4[i].some((j) => cells[j] === 'L')) return false;
+    if ((k === 'L' || k === 'I') && g.n4[i].some((j) => cells[j] === k)) return false;
+    if (k === 'P' ? g.nd[i].some((j) => cells[j] !== '.') : g.nd[i].some((j) => cells[j] === 'P')) return false;
     if (k === 'O') { const x = i % w, y = (i / w) | 0; for (let xx = 0; xx < w; xx++) if (cells[y * w + xx] === 'O') return false; for (let yy = 0; yy < h; yy++) if (cells[yy * w + x] === 'O') return false; }
     if (k === 'C' && g.n4[i].some((j) => cells[j] !== '.')) return false;
     if (k !== 'C' && g.n4[i].some((j) => cells[j] === 'C')) return false;
@@ -364,6 +375,7 @@ function makeSolution(P, density, rnd) {
     if (cells[i] === 'F' && !g.n4[i].some((j) => cells[j] !== '.')) return null;
     if (cells[i] === 'T' && g.n4[i].filter((j) => cells[j] === 'T').length !== 1) return null;
     if (cells[i] === 'C' && g.n4[i].some((j) => cells[j] !== '.')) return null;
+    if (cells[i] === 'P' && g.nd[i].some((j) => cells[j] !== '.')) return null;
   }
   for (const k of P.kinds) if (!cells.includes(k)) return null;
   return cells.join('');

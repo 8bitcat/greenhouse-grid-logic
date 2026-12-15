@@ -55,7 +55,28 @@ const NYA = {
     [41, { w: 7, h: 8, kinds: 'SFMLOCT', maxProbes: 2, maxGiven: 11, density: 0.5 }], [67, { w: 7, h: 8, kinds: 'SFMLOCT', maxProbes: 3, maxGiven: 12, density: 0.52 }],
   ],
 };
-const N = 60, N_NYA = 84, DAILY_N = 400;
+// De tre nya rummen i 1.2 (72 banor i varje = 216): murgrönan (intill en sten) i Stenpartiet, pumpan (ingen växt snett
+// intill) i Pumpalandet och båda tillsammans med de gamla sorterna i Labyrinten. Körs för sig:
+//   node tools/banor.mjs --bara rockery,patch,maze     (de gamla rummen och dagens rabatter i js/banor.js rörs inte)
+const NYA2 = {
+  rockery: [
+    [1, { w: 4, h: 4, kinds: 'SI', maxGiven: 1 }], [3, { w: 5, h: 5, kinds: 'SI', maxGiven: 1 }], [6, { w: 5, h: 5, mix: ['SFI', 'SMI', 'FMI'], maxGiven: 1, density: 0.38 }],
+    [16, { w: 5, h: 6, mix: ['SFI', 'SFMI', 'SLI'], maxProbes: 1, maxGiven: 2, density: 0.38 }], [31, { w: 6, h: 6, mix: ['SFMI', 'SFLI', 'SFOI'], maxProbes: 1, maxGiven: 2, density: 0.4 }],
+    [47, { w: 6, h: 7, mix: ['SFMI', 'SFTI', 'SFOI', 'SMLI'], maxProbes: 2, maxGiven: 3, density: 0.4 }], [61, { w: 7, h: 7, mix: ['SFMTI', 'SFLOI', 'SFMLI'], maxProbes: 2, maxGiven: 5, density: 0.42 }],
+  ],
+  patch: [
+    [1, { w: 4, h: 4, kinds: 'SP', maxGiven: 1 }], [3, { w: 5, h: 5, kinds: 'SP', maxGiven: 1 }], [6, { w: 5, h: 5, mix: ['SFP', 'SMP', 'FMP'], maxGiven: 1, density: 0.38 }],
+    [16, { w: 5, h: 6, mix: ['SFP', 'SFMP', 'SLP'], maxProbes: 1, maxGiven: 2, density: 0.38 }], [31, { w: 6, h: 6, mix: ['SFMP', 'SFLP', 'SFOP', 'SFTP'], maxProbes: 1, maxGiven: 2, density: 0.4 }],
+    [47, { w: 6, h: 7, mix: ['SFMP', 'SFTP', 'SFOP', 'SMLP'], maxProbes: 2, maxGiven: 3, density: 0.4 }], [61, { w: 7, h: 7, mix: ['SFMTP', 'SFLOP', 'SFMCP'], maxProbes: 2, maxGiven: 5, density: 0.42 }],
+  ],
+  maze: [
+    [1, { w: 6, h: 6, mix: ['SFIP', 'SMIP', 'FLIP'], maxProbes: 1, maxGiven: 3, density: 0.4 }], [13, { w: 6, h: 7, mix: ['SFMIP', 'SFLIP', 'SFOIP'], maxProbes: 2, maxGiven: 5, density: 0.42 }],
+    [31, { w: 7, h: 7, mix: ['SFMLIP', 'SFMOIP', 'SFLTIP'], maxProbes: 2, maxGiven: 7, density: 0.44 }], [51, { w: 7, h: 8, mix: ['SFMLOIP', 'SFMLTIP', 'SFMOCIP'], maxProbes: 2, maxGiven: 10, density: 0.46 }],
+    [65, { w: 7, h: 8, mix: ['SFMLOIP', 'SFMLTIP', 'SFMOCIP'], maxProbes: 3, maxGiven: 11, density: 0.5 }],
+  ],
+};
+const N = 60, N_NYA = 84, N_NYA2 = 72, DAILY_N = 400;
+const BARA = process.argv.includes('--bara') ? process.argv[process.argv.indexOf('--bara') + 1].split(',') : null;
 // tar bort förplanterade växter som inte behövs: banan ska fortfarande gå att lösa med samma mängd resonemang
 function slim(P, maxProbes) {
   for (const i of Object.keys(P.given)) {
@@ -80,7 +101,8 @@ function make(o, seed, label) {
 }
 const out = { rooms: {}, daily: [] };
 let stats = [];
-for (const [room, plan] of Object.entries(PLAN)) {
+if (BARA) { const gamla = await import('../js/banor.js'); out.rooms = { ...gamla.BANOR }; out.daily = [...gamla.DAGENS]; stats = fs.readFileSync(new URL('./banor-stat.txt', import.meta.url), 'utf8').split(/\r?\n/).filter((l) => l && !BARA.includes(l.split(' ')[0])); }
+for (const [room, plan] of Object.entries(BARA ? {} : PLAN)) {
   const list = [];
   for (let n = 1; n <= N; n++) {
     let o = null, since = 0;
@@ -95,9 +117,11 @@ for (const [room, plan] of Object.entries(PLAN)) {
   out.rooms[room] = list;
   console.log(room, list.length, 'banor');
 }
-for (const [room, plan] of Object.entries(NYA)) {
+for (const [room, plan] of Object.entries({ ...(BARA ? {} : NYA), ...NYA2 })) {
+  if (BARA && !BARA.includes(room)) continue;
+  const antal = NYA2[room] ? N_NYA2 : N_NYA;
   const list = [];
-  for (let n = 1; n <= N_NYA; n++) {
+  for (let n = 1; n <= antal; n++) {
     let o = null, since = 0;
     for (const [from, v] of plan) if (n >= from) { o = v; since = n - from; }
     const kinds = o.kinds || pick(o.mix, since);
@@ -110,7 +134,7 @@ for (const [room, plan] of Object.entries(NYA)) {
   out.rooms[room] = list;
   console.log(room, list.length, 'banor');
 }
-for (let d = 0; d < DAILY_N; d++) {
+for (let d = 0; d < (BARA ? 0 : DAILY_N); d++) {
   const kinds = DAILY_MIX[(d * 7 + 3) % DAILY_MIX.length], big = d % 7 === 6;   // var sjunde är större
   const P = make({ w: 6, h: big ? 7 : 6, kinds, maxProbes: big ? 2 : 1, maxGiven: kinds.includes('O') ? 2 : 1 }, 5000011 + d * 7919, 'dagens ' + d);
   const c = countSolutions(unpack(pack(P)), 2);
