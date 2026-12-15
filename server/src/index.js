@@ -39,21 +39,61 @@ const TYST = 6 * DAG, MELLAN = 4 * DAG, SLUTA = 21 * DAG;
 const EPOK = Date.UTC(2026, 11, 1);           // dag 0 = 2026-12-01
 const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * DAG;
 
+// 15 språk (samma som spelet). tillbaka: sedan 1.2 berättar den om de tre nya rummen (grundregel E6).
 const TEXT = {
   tillbaka: {
-    sv: 'Dina växter saknar dig! Fru Fernsby har sått en ny rabatt. 🌻',
-    en: 'Your plants miss you! Mrs Fernsby has sown a new bed. 🌻',
+    sv: 'Dina växter saknar dig! Fru Fernsby har öppnat tre nya rum i växthuset. 🌻',
+    en: 'Your plants miss you! Mrs Fernsby has opened three new rooms in the greenhouse. 🌻',
+    de: 'Deine Pflanzen vermissen dich! Frau Fernsby hat drei neue Räume im Gewächshaus geöffnet. 🌻',
+    fr: 'Tes plantes s’ennuient de toi ! Mme Fernsby a ouvert trois nouvelles salles dans la serre. 🌻',
+    es: '¡Tus plantas te echan de menos! La señora Fernsby ha abierto tres salas nuevas en el invernadero. 🌻',
+    it: 'Le tue piante sentono la tua mancanza! La signora Fernsby ha aperto tre nuove stanze nella serra. 🌻',
+    pt: 'As tuas plantas têm saudades tuas! A Sra. Fernsby abriu três salas novas na estufa. 🌻',
+    nl: 'Je planten missen je! Mevrouw Fernsby heeft drie nieuwe kamers in de kas geopend. 🌻',
+    nb: 'Plantene dine savner deg! Fru Fernsby har åpnet tre nye rom i drivhuset. 🌻',
+    da: 'Dine planter savner dig! Fru Fernsby har åbnet tre nye rum i drivhuset. 🌻',
+    fi: 'Kasvisi kaipaavat sinua! Rouva Fernsby on avannut kasvihuoneeseen kolme uutta huonetta. 🌻',
+    pl: 'Twoje rośliny tęsknią! Pani Fernsby otworzyła w szklarni trzy nowe sale. 🌻',
+    tr: 'Bitkilerin seni özledi! Bayan Fernsby serada üç yeni oda açtı. 🌻',
+    id: 'Tanamanmu merindukanmu! Bu Fernsby membuka tiga ruangan baru di rumah kaca. 🌻',
+    cs: 'Tvým rostlinám se stýská! Paní Fernsbyová otevřela ve skleníku tři nové místnosti. 🌻',
   },
   nyvan: {
     sv: (namn) => `${namn} lade till dig som vän i växthuset. 🌱`,
     en: (namn) => `${namn} added you as a friend in the greenhouse. 🌱`,
+    de: (namn) => `${namn} hat dich im Gewächshaus als Freund hinzugefügt. 🌱`,
+    fr: (namn) => `${namn} t’a ajouté comme ami dans la serre. 🌱`,
+    es: (namn) => `${namn} te ha añadido como amigo en el invernadero. 🌱`,
+    it: (namn) => `${namn} ti ha aggiunto come amico nella serra. 🌱`,
+    pt: (namn) => `${namn} adicionou-te como amigo na estufa. 🌱`,
+    nl: (namn) => `${namn} heeft je als vriend toegevoegd in de kas. 🌱`,
+    nb: (namn) => `${namn} la deg til som venn i drivhuset. 🌱`,
+    da: (namn) => `${namn} tilføjede dig som ven i drivhuset. 🌱`,
+    fi: (namn) => `${namn} lisäsi sinut ystäväksi kasvihuoneessa. 🌱`,
+    pl: (namn) => `${namn} dodaje cię do znajomych w szklarni. 🌱`,
+    tr: (namn) => `${namn} seni serada arkadaş olarak ekledi. 🌱`,
+    id: (namn) => `${namn} menambahkanmu sebagai teman di rumah kaca. 🌱`,
+    cs: (namn) => `${namn} si tě přidává mezi přátele ve skleníku. 🌱`,
   },
   dagens: {
     sv: (namn, tid) => `${namn} löste dagens rabatt på ${tid}. Kan du slå det?`,
     en: (namn, tid) => `${namn} solved today's bed in ${tid}. Can you beat that?`,
+    de: (namn, tid) => `${namn} hat das heutige Beet in ${tid} gelöst. Schaffst du das schneller?`,
+    fr: (namn, tid) => `${namn} a résolu le parterre du jour en ${tid}. Tu peux faire mieux ?`,
+    es: (namn, tid) => `${namn} ha resuelto el parterre de hoy en ${tid}. ¿Puedes superarlo?`,
+    it: (namn, tid) => `${namn} ha risolto l’aiuola di oggi in ${tid}. Riesci a fare meglio?`,
+    pt: (namn, tid) => `${namn} resolveu o canteiro de hoje em ${tid}. Consegues fazer melhor?`,
+    nl: (namn, tid) => `${namn} loste het perk van vandaag op in ${tid}. Kun jij dat sneller?`,
+    nb: (namn, tid) => `${namn} løste dagens bed på ${tid}. Klarer du å slå det?`,
+    da: (namn, tid) => `${namn} løste dagens bed på ${tid}. Kan du slå det?`,
+    fi: (namn, tid) => `${namn} ratkaisi päivän penkin ajassa ${tid}. Pystytkö parempaan?`,
+    pl: (namn, tid) => `${namn}: dzisiejsza rabata rozwiązana w ${tid}. Dasz radę szybciej?`,
+    tr: (namn, tid) => `${namn} bugünün tarhını ${tid} içinde çözdü. Daha hızlı olabilir misin?`,
+    id: (namn, tid) => `${namn} menyelesaikan bedeng hari ini dalam ${tid}. Bisa lebih cepat?`,
+    cs: (namn, tid) => `${namn}: dnešní záhon vyřešen za ${tid}. Zvládneš to rychleji?`,
   },
 };
-const sprak = (l) => (l === 'sv' ? 'sv' : 'en');
+const sprak = (l) => (Object.hasOwn(TEXT.tillbaka, l) ? l : 'en');
 const mss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
 // telefonens lokala timme och lokala dagnummer: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
