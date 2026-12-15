@@ -45,6 +45,11 @@ export async function collectKeys() {
   grab('js/state.js', /\bname: (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const ROOMS = \[[\s\S]*?\n\];/);
   grab('js/notify.js', /^\s*(['"])((?:(?!\1)[^\\\n]|\\.)*)\1,?\s*$/gm, /const DAILY_TEXTS = \[[\s\S]*?\n\];/);
   grab('js/play.js', /\bshort: (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g);
+  // 1.2: märkpinnarna, diplomen och händelsens uppdrag
+  grab('js/samling.js', /\b(?:name|how): (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const PINS = \[[\s\S]*?\n\];/);
+  grab('js/diplom.js', /\b(?:name|desc): (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const DIPLOM = \[[\s\S]*?\n\];/);
+  grab('js/handelse.js', /\bs: (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g, /export const MISSIONS = \[[\s\S]*?\n\];/);
+  grab('js/handelse.js', /EV_NAME = (['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g);
   // 2c. sakerna i rummen
   for (const l of ['a', 'b', 'c']) {
     const f = `assets/manifest-${l}.json`; if (!fs.existsSync(path.join(ROOT, f))) continue;

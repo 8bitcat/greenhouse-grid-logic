@@ -3,7 +3,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fontlib import *
-import font_small_data, font_med_data, font_big_data
+import font_small_data, font_med_data, font_big_data, accent_ext
 
 _cache = {}
 
@@ -14,6 +14,7 @@ def load(name):
     mod = {'font_small': font_small_data, 'font_med': font_med_data, 'font_big': font_big_data}[name]
     g = parse(mod.DATA)
     mod.accents(g, compose)
+    accent_ext.apply(name, g)
     finish(g)
     f = Font(name, g, mod.CAP, mod.BASE, mod.H, mod.LH, mod.SPACE)
     _cache[name] = f
@@ -46,6 +47,13 @@ CHARLINES = [
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_',
     'abcdefghijklmnopqrstuvwxyz{|}~',
     'ÅÄÖåäöÉéÜü«»…–•×°★♥→←↑↓✓',
+    'ÀÁÂÃÆÇÈÊËÌÍÎÏÑÒÓÔÕØŒÙÚÛÝŸ',
+    'ĄĆĘŁŃŚŹŻĞİŞČĎĚŇŘŠŤŮŽ ¿¡„“”‚‘’—·€',
+    'àáâãæçèêëìíîïñòóôõøœùúûýÿß',
+    'ąćęłńśźżğışčďěňřšťůž',
+    'Zażółć gęślą jaźń. Příliš žluťoučký kůň úpěl ďábelské ódy.',
+    'Pijamalı hasta yağız şoföre çabucak güvendi. IİıiĞğŞş',
+    '¿Qué? ¡Señor! Où ça? Größe, Straße, Æble, Øl, cœur, não, maçã.',
 ]
 
 

@@ -11,6 +11,9 @@ from common import *
 
 CHARSET = (' !"#%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_'
            'abcdefghijklmnopqrstuvwxyz{|}~ÅÄÖåäöÉéÜü«»…–•×°★♥→←↑↓✓')
+# 15 språk (accent_ext.py): läggs sist, så att de gamla tecknens platser i remsan inte flyttas
+from accent_ext import EXTRA
+CHARSET += EXTRA
 
 MIRROR = {')': '(', ']': '[', '}': '{', '>': '<', '»': '«', '←': '→', '\\': '/'}
 FLIP = {'↓': '↑'}

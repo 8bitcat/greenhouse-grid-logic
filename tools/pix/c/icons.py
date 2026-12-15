@@ -751,6 +751,167 @@ bddddbccdddddd
 .....bccd.....
 .....dddd.....''')
 
+# ---- 1.2: herbariet, diplom, märkpinnar, katten, nya växterna, vinterfesten, topplistor
+ic('album', '''
+..............
+.iHHHHHHHHHHi.
+.IhCCCCCCCCDI.
+.IhCCMmCCCCDI.
+.IhCMvMmCCCDI.
+.IhCCMmYCCCDI.
+.IhCCCdCCCCDI.
+.IhCCbdCCCCDI.
+.IhCCCdcCCCDI.
+.IhCCCdCCCCDI.
+.IhCDDDDDDDDI.
+.IhEEEEEEEEEI.
+.zIIIIIIIIIIz.
+..............''', 'inkwarm')
+
+ic('medal', '''
+..PP......44..
+..PPp....445..
+...PPp..445...
+....PPp445....
+.....oooo.....
+...ooyYYYoo...
+..oyYYYYYYOo..
+..oYYyYYYYOo..
+.oYYyYYYYYYOo.
+.oYYYYYYYYOOo.
+..oYYYYYYOOo..
+..oOYYYYOOOo..
+...ooOOOOoo...
+.....oooo.....''', 'inkwarm')
+
+ic('pin', '''
+......PP......
+.....pPPq.....
+....pPPPPq....
+....pPPPPq....
+.....PPPq.....
+......hH......
+......hH......
+......hH......
+......hH......
+......hH......
+......hH......
+......hI......
+......iI......
+.......I......''', 'inkwarm')
+
+ic('cat', '''
+.QQ........QQ.
+QggQ......QggQ
+QgmgQ....QgmgQ
+QgmggQQQQggmgQ
+QggggggggggggQ
+QgNNggggggNNgQ
+QgbbkgggbbkggQ
+QgbbkgggbbkggQ
+QggggmMmgggggQ
+QCCggkggkggCCQ
+.QCCggkkggCCQ.
+..QQCCCCCCQQ..
+....QQQQQQ....
+..............''', '#4b4640')
+
+ic('stone', '''
+..............
+..............
+....gggNN.....
+...ggggNNNQ...
+..ggCgNNNNQQ..
+.ggggNNNNNQQQ.
+.gggNNNNQNQQU.
+gggNNNNNNQQQUU
+ggNNNQNNNQQUUU
+gNNNNNNNQQQUUU
+.NNNQQQQQQUUU.
+..QQQUUUUUUU..
+..............
+..............''', '#4b4640')
+
+ic('pumpkin_i', '''
+......ee......
+.....de.......
+..b..dd.......
+...oooOooo....
+.oYYoOOoYOoo..
+oYyYoOYoYYOuo.
+oYYYoOYoYYOuo.
+oYYYoOYoYYOuu.
+oYYYoOYoYYOuu.
+oOYYoOYoYOOuu.
+.oOYoOOoOOuu..
+..ooOuuOuuu...
+..............
+..............''', 'inkwarm')
+
+ic('ivy_i', '''
+..............
+......bb......
+.bb..bccd..dd.
+bccdbcccdbccd.
+bcccccacccccdd
+.bcccacaccccd.
+bcccccacccccdd
+bccccdacdcccde
+.bdddcacdddde.
+....bcccd.....
+.....cdd......
+......e.......
+.....ee.......
+....ee........''')
+
+ic('event', '''
+......22......
+.2....22....2.
+..2.2.22.2.2..
+...2.2222.2...
+..2.2mMMm2.2..
+...2mMvvMm2...
+2222MvYYvM2222
+2222MvYYvM2222
+...2mMvvMm2...
+..2.2mMMm2.2..
+...2.2222.2...
+..2.2.22.2.2..
+.2....22....2.
+......22......''', 'inkblue')
+
+ic('gc', '''
+..yyyyyyyyyy..
+ooyYYYYYYYYooo
+o.yYYYCCYYYo.o
+o.yYCCCCCCYo.o
+.ooYYCCCCYYoo.
+...yYCYYCYo...
+....YYYYYo....
+.....YYoo.....
+......Yo......
+......Yo......
+....yYYYoo....
+...4444444 4...
+...55555555...
+..............'''.replace('4 4', '44'), 'inkwarm')
+
+ic('diag', '''
+PP..........PP
+.PP........PP.
+..PP......PP..
+...P......P...
+.....bbbb.....
+.....bccd.....
+.....bccd.....
+.....bccd.....
+.....bddd.....
+...P......P...
+..PP......PP..
+.PP........PP.
+PP..........PP
+..............''')
+
 # ---- små 10×10 (fyllnad 8×8)
 S = {}
 
@@ -850,6 +1011,15 @@ OoYeYYoO
 OoYYeYoO
 .OooooO.''', 'inkwarm')
 
+sc('s_stone', '''
+........
+..ggNN..
+.ggNNNQ.
+gCgNNNQQ
+ggNNQNQU
+gNNNNQUU
+.NQQQUU.
+........''', '#4b4640')
 
 def render(rows, oc, size=16, off=1):
     im = new(size, size)
@@ -908,7 +1078,8 @@ def build():
              'star_big_empty', 'drop', 'can', 'key', 'lock', 'gear', 'close', 'back', 'play', 'pause', 'calendar',
              'streak', 'gift', 'friends', 'share', 'shop', 'book', 'check', 'cross', 'music', 'sound', 'bell',
              'globe', 'restore', 'heart', 'clock', 'trophy', 'pot', 'arrow_l', 'arrow_r', 'info', 'more', 'trowel',
-             'marker', 'undo', 'home', 'crown', 'snow', 'mail', 'plus']
+             'marker', 'undo', 'home', 'crown', 'snow', 'mail', 'plus',
+             'album', 'medal', 'pin', 'cat', 'stone', 'pumpkin_i', 'ivy_i', 'event', 'gc', 'diag']
     for name in order:
         if name == 'star_empty':
             im = render(I['star'][0], '#6b654f')
@@ -924,7 +1095,7 @@ def build():
         if name == 's_sun':
             pass
         add(name, im)
-    for name in ['s_sun', 's_shade', 's_log', 's_water', 's_star', 's_drop', 's_lock', 's_check', 's_clock', 's_streak']:
+    for name in ['s_sun', 's_shade', 's_log', 's_water', 's_star', 's_drop', 's_lock', 's_check', 's_clock', 's_streak', 's_stone']:
         im = render(S[name][0], S[name][1], 10, 1)
         if name == 's_sun':
             pass
