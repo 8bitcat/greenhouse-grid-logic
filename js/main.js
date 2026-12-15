@@ -11,13 +11,13 @@ import { makePlay } from './play.js';
 import { makeMenus } from './menus.js';
 import { makeStart, makeMap } from './scenes.js';
 import { makeHouse, roomOpen, pendingItems } from './house.js';
-import { VERSION, STATS_APP, APP_STORE_ID } from './config.js';
+import { VERSION, STATS_APP, APP_STORE_ID, BUNDLE } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
-import { MORE } from './more.js';
+import { MORE, moreUrl } from './more.js';
 import { fmtTime } from './ui.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
@@ -56,7 +56,7 @@ setInterval(() => { const [a, b] = safe(); if (a + '/' + b !== lastSafe) resize(
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const G = {
-  scene: null, menus: null, sceneName: null, moreIcons: {},
+  scene: null, menus: null, sceneName: null, moreIcons: {}, moreList: [],
   st8,
   // statistikhändelser som bara ska räknas en gång per installation
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
@@ -102,14 +102,16 @@ const G = {
   shareDaily(r) {
     const P = r.P; let grid = '';
     for (let y = 0; y < P.h; y++) { for (let x = 0; x < P.w; x++) { const c = P.t[y * P.w + x]; grid += c === 's' ? '🟨' : c === 'h' ? '🟦' : c === 'p' ? '💧' : c === 'l' ? '🪵' : '🪨'; } grid += '\n'; }
-    const s = `Greenhouse Grid Logic #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)} · ${r.hints ? t('{0} tips', r.hints) : t('utan tips')}\n${grid}https://apps.apple.com/app/id${APP_STORE_ID}`;
+    const s = `Greenhouse Grid Logic #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)} · ${r.hints ? t('{0} tips', r.hints) : t('utan tips')}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
-  shareInvite() { G.share(t('Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}', V.kod) + `\nhttps://apps.apple.com/app/id${APP_STORE_ID}`); G.st8Once('van_inbjudan'); },
+  shareInvite() { G.share(t('Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}', V.kod) + '\n'); G.st8Once('van_inbjudan'); },
+  // Allt som delas går genom flerspel8.dela: texten (slutar med radbrytning) och spelets riktiga App Store-länk.
   async share(textS) {
-    try { if (navigator.share) { await navigator.share({ text: textS }); return; } } catch (e) { if (e?.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(textS); G.flash = { s: t('Kopierat!'), life: 2 }; } catch { /* ok */ }
-    window.__gh.shared = textS;
+    window.__gh.shared = textS + `https://apps.apple.com/app/id${APP_STORE_ID}`;
+    let r = 'avbruten';
+    try { r = await window.flerspel8.dela({ id: APP_STORE_ID, text: textS.trimEnd(), titel: 'Greenhouse Grid Logic' }); } catch { /* ok */ }
+    if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   deepLink(o) {
     if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else G.goto('play', { daily: dayNo() });
@@ -191,7 +193,16 @@ window.addEventListener('pagehide', () => persist());
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
 startShop((k) => { if (k) G.onBought(k); });
-for (const m of MORE) { const im = new Image(); im.onload = () => { G.moreIcons[m.id] = im; }; im.src = `img/more/${m.id}.jpg`; }
+// «Fler spel»: listan från appar.8bitcat.io (våra spel som är ute, utan det här); den inbyggda är reserv utan nät.
+{
+  const egna = new Set(MORE.map((m) => m.id));
+  const ikoner = (l) => { for (const m of l) { if (G.moreIcons[m.id]) continue; const im = new Image(), lokal = `img/more/${m.id}.jpg`; im.onload = () => { G.moreIcons[m.id] = im; }; im.onerror = () => { if (egna.has(String(m.id)) && !im.src.endsWith(lokal)) im.src = lokal; }; im.src = /^https:/.test(m.ikon || '') ? m.ikon.replace(/\/\d+x\d+bb\./, '/120x120bb.') : lokal; } };
+  const reserv = MORE.filter((m) => !m.only || m.only === LANG).map((m) => ({ id: m.id, bundle: '', namn: m[LANG] || m.en, ikon: '', url: moreUrl(m.id) }));
+  G.moreList = reserv;
+  const hamta = window.flerspel8?.hamta({ app: STATS_APP, bundle: BUNDLE, reserv });
+  if (hamta) hamta.then((l) => { if (Array.isArray(l) && l.length) G.moreList = l.filter((m) => m && m.id && m.url && String(m.id) !== APP_STORE_ID); ikoner(G.moreList); }, () => ikoner(reserv));
+  else ikoner(reserv);
+}
 tickHints();
 loadAssets().then(() => {
   // första starten går rakt in i spelet (ingen meny, ingen fråga): bana 1 med fru Fernsbys genomgång

@@ -230,6 +230,9 @@ async function openCtx(browser, size, query, port, label) {
   page.on('response', (r) => { if (r.status() < 400) return; if (/\/audio\//.test(r.url())) noAudio.add(r.url().split('/audio/')[1]); else t.errors.push(r.status() + ': ' + r.url()); });
   await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 404, body: '' }));
+  // «Fler spel»: listan från appar.8bitcat.io (sju påhittade spel) och Apples ikoner (en lokal bild)
+  await page.route('**/appar.8bitcat.io/**', (r) => { const u = new URL(r.request().url()); t.flerspel = u.search; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ appar: [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: '99000000' + i, bundle: 'io.eightbitcat.prov' + i, namn: 'Provspel ' + i, genre: 'Puzzle', ikon: `https://is1-ssl.mzstatic.com/image/thumb/prov${i}/512x512bb.jpg`, url: `https://apps.apple.com/se/app/id99000000${i}?pt=129555837&ct=greenhouse-flerspel&mt=8` })) }) }); });
+  await page.route('**/*.mzstatic.com/**', (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(path.join(ROOT, 'img', 'more', '6818844405.jpg')) }));
   await page.route('**/greenhouse.8bitcat.io/**', (r) => {
     const p = new URL(r.request().url()).pathname; let d = {};
     try { d = JSON.parse(r.request().postData() || '{}'); } catch { /* tomt */ }
@@ -685,6 +688,7 @@ async function del5(t) {
       await clickBtn(t, b, nb - 3, 'Dela');
       await page.waitForFunction(() => !!window.__gh.shared);
       const sh = await page.evaluate(() => window.__gh.shared);
+      t.check(sh.endsWith('\nhttps://apps.apple.com/app/id6846836410'), `delningen slutar inte med App Store-länken: ${sh}`);
       t.check(sh.includes('#' + (day0 + 1)) && sh.includes('⭐⭐⭐') && sh.split('\n').slice(2, -1).every((l) => /^(🟨|🟦|💧|🪵|🪨)+$/u.test(l)) && sh.split('\n').length === 3 + s.play.h, `delningstexten är fel: ${sh}`);
       b = await btns(t);
       await clickBtn(t, b, nb - 2, 'Vänner');
@@ -833,6 +837,7 @@ async function del7(t) {
   await clickBtn(t, b, -1, 'Bjud in');
   await page.waitForFunction(() => String(window.__gh.shared || '').includes('KLM4PQ'), null, { timeout: 5000 }).catch(() => {});
   t.check(String(await page.evaluate(() => window.__gh.shared)).includes('KLM4PQ'), 'inbjudan innehåller inte vänkoden');
+  t.check(/KLM4PQ\nhttps:\/\/apps\.apple\.com\/app\/id6846836410$/.test(String(await page.evaluate(() => window.__gh.shared))), 'inbjudan slutar inte med App Store-länken');
   await clickBtn(t, b, -2, 'Lägg till');
   await step(page, 2); await checkRegs(t, 'vänkoden');
   b = await btns(t);
@@ -881,8 +886,10 @@ async function del7(t) {
   await step(page, 2); await checkRegs(t, 'fler spel');
   b = await btns(t);
   t.check(b.length >= 5, `fler spel visar ${b.length - 1} spel`);
+  t.check(/app=greenhouse/.test(t.flerspel || '') && /utan=io\.eightbitcat\.greenhouse/.test(t.flerspel || ''), `listan hämtas inte från appar.8bitcat.io med rätt app och utan (${t.flerspel})`);
+  t.check(await page.evaluate(() => window.__gh.G.moreList.length === 7 && window.__gh.G.moreList[0].namn === 'Provspel 1' && Object.keys(window.__gh.G.moreIcons).length === 7), 'fler spel visar inte listan från appar.8bitcat.io med ikoner');
   await clickBtn(t, b, 1, 'första spelet');
-  t.check((await snd()).opened.some((u) => u.includes('apps.apple.com/app/id') && u.includes('ct=greenhouse')), 'ett spel i listan öppnar inte App Store');
+  t.check((await snd()).opened.some((u) => /apps\.apple\.com\/(\w\w\/)?app\/id\d+/.test(u) && u.includes('ct=greenhouse')), 'ett spel i listan öppnar inte App Store');
   const [wx, wy] = await toScreen(page, b[2].px, b[2].py);
   await page.mouse.move(wx, wy); await page.mouse.wheel(0, 400); await frames(page, 3);
   const scr = await page.evaluate(() => { const sc = window.__m.ui.ui.getScroll('more'); return sc ? [sc.y, sc.max] : null; });
