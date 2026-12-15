@@ -1,15 +1,16 @@
 // Spelprov för Greenhouse Grid Logic (Playwright):
-//   node tools/prov.mjs [--size iphone,mini,ipad] [--del 0,1,2,3,4,5,6,7] [--bilder]
+//   node tools/prov.mjs [--size iphone,mini,ipad] [--del 0,1,2,3,4,5,6,7,8] [--bilder]
 // Exit 0 = allt gick. Annars skrivs en lista över felen. Utan --size körs alla tre storlekarna (samtidigt).
 //   del 0  logiken (utan webbläsare): alla banor har exakt en lösning enligt REGLERNA (egen sökning, inte spelets
 //          lösare), vinst avgörs av reglerna och inte av likhet med facit, tipsen leder alltid fram
 //   del 1  första start: handledningen, bana 1–3 lösta med riktiga tryck, vinstpanelen, «Nästa», notisfrågan, kartan
 //   del 2  fel, ångra, spade, märkpinne, automatisk kryssning, tips och väntetid, «Tipsen är slut»
-//   del 3  alla 240 banor + 30 av dagens via krokarna (?las): stjärnor, rum, kaktuslåset, layouten för varje bana
+//   del 3  alla 876 banor + 30 av dagens via krokarna (?las): stjärnor, rum, kaktuslåset, layouten för varje bana
 //   del 4  växthuset: nya föremål ställs ut ett i taget, trösklarna, alla rum fulla, låst rum
 //   del 5  dagens gåva, sviten, frysskyddet, milstolparna, dagens rabatt och delningen
 //   del 6  pågående bana sparas över en omladdning
 //   del 7  menyerna: paus, regler, butik, inställningar, språk, fler spel, vänner, «Börja om från början»
+//   del 8  nytt i 1.2: «Hoppa över», händelsen, samlingarna, Odlarpaketet (?testkop), språkmenyn, «Visa guiden igen»
 // Tiden styrs av provet: bildrutorna stegas fram (window.__step) och datumet förskjuts (window.__addOff).
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -27,10 +28,10 @@ const SIZES = {
   ipad: { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
 };
 const sizes = (arg('size') || 'iphone,mini,ipad').split(',');
-const parts = (arg('del') || '0,1,2,3,4,5,6,7').split(',').map(Number);
+const parts = (arg('del') || '0,1,2,3,4,5,6,7,8').split(',').map(Number);
 const BILDER = process.argv.includes('--bilder');
 const DAY = 864e5;
-const ROOM_NEED = { pond: 60, orchid: 180, meadow: 300, nursery: 450, winter: 650, palm: 880, rooftop: 1120 };          // samma som ROOMS i state.js, men skrivet här för sig
+const ROOM_NEED = { pond: 60, rockery: 120, orchid: 180, meadow: 300, patch: 400, nursery: 450, winter: 650, maze: 800, palm: 880, rooftop: 1120 };          // samma som ROOMS i state.js, men skrivet här för sig
 const threshold = (g) => Math.round(2 + g * 3 + g * g * 0.12);
 
 const fails = [], noAudio = new Set();
@@ -65,6 +66,8 @@ function countByRules(P, max = 2) {
       if (k === 'M' && c !== 'p' && N4[i].some((j) => t[j] === 'l')) o.push(k);
       if (k === 'C' && c === 's' && !N8[i].some((j) => t[j] === 'p')) o.push(k);
       if (k === 'T' && c !== 'p') o.push(k);
+      if (k === 'I' && c !== 'p' && N4[i].some((j) => t[j] === 'x')) o.push(k);
+      if (k === 'P' && c !== 'p') o.push(k);
     }
     if (P.given[i]) { if (!o.includes(P.given[i])) return { n: 0 }; opts.push([P.given[i]]); } else opts.push(o);
   }
@@ -89,6 +92,9 @@ function countByRules(P, max = 2) {
         if (k === 'O') { let d = false; for (let j = y * w; j < i; j++) if (cells[j] === 'O') d = true; for (let j = x; j < i; j += w) if (cells[j] === 'O') d = true; if (d) continue; }
         if (k === 'C' && N4[i].some((j) => j < i && cells[j] !== '.')) continue;
         if (k !== 'C' && N4[i].some((j) => j < i && cells[j] === 'C')) continue;
+        if (k === 'I' && N4[i].some((j) => j < i && cells[j] === 'I')) continue;
+        const ND = N8[i].filter((j) => j < i && !N4[i].includes(j));   // rutorna snett emot som redan är satta
+        if (k === 'P' ? ND.some((j) => cells[j] !== '.') : ND.some((j) => cells[j] === 'P')) continue;
       }
       cells[i] = k; if (k !== '.') { rowC[y]++; colC[x]++; kc[k]++; }
       let ok = !(x === w - 1 && rowC[y] !== P.rows[y]) && colC[x] + (h - 1 - y) >= P.cols[x] && rowC[y] + (w - 1 - x) >= P.rows[y];
@@ -114,7 +120,7 @@ function del0() {
     t.check(P.rows.reduce((a, b) => a + b, 0) === plants && P.cols.reduce((a, b) => a + b, 0) === plants, `${nm}: ledtrådarnas summa stämmer inte med facit`);
     t.check(P.kinds.every((k) => P.count[k] === sol.filter((c) => c === k).length && P.count[k] > 0), `${nm}: frölådans antal stämmer inte`);
     t.check(Object.entries(P.given).every(([i, k]) => sol[+i] === k), `${nm}: en given växt står inte som i facit`);
-    t.check(P.w <= 7 && P.h <= 8 && P.kinds.length <= 7, `${nm}: större än 7×8 eller fler än sju växter`);
+    t.check(P.w <= 7 && P.h <= 8 && P.kinds.length <= 9, `${nm}: större än 7×8 eller fler än nio växter`);
     // exakt en lösning enligt reglerna (egen sökning)
     const c = countByRules(P);
     if (!t.check(c.n === 1 && c.sol === P.sol, `${nm}: ${c.n} lösningar enligt reglerna (facit ${P.sol}, hittade ${c.sol})`)) multi++;
@@ -206,7 +212,7 @@ async function ready(page) {
   await page.waitForFunction(() => window.__gh?.ready);
   await page.evaluate(async () => {
     const m = {};
-    for (const n of ['state', 'house', 'kop', 'gavor', 'puzzle', 'notify', 'vanner', 'ui', 'texts', 'i18n', 'assets', 'banor', 'shop', 'more']) m[n] = await import('/js/' + n + '.js');
+    for (const n of ['state', 'house', 'kop', 'gavor', 'puzzle', 'notify', 'vanner', 'ui', 'texts', 'i18n', 'assets', 'banor', 'shop', 'more', 'samling', 'diplom', 'handelse', 'erbjudande']) m[n] = await import('/js/' + n + '.js');
     window.__m = m;
     // alla träffytor som spelet registrerar, även de som hamnar utanför skärmen
     const ui = m.ui.ui; let depth = 0, cur = []; window.__raw = [];
@@ -229,7 +235,7 @@ async function openCtx(browser, size, query, port, label) {
   // ljudfilerna görs för sig (grafikkortets kö): en saknad ljudfil är en anmärkning, inte ett fel (spelet har syntljud i reserv)
   page.on('response', (r) => { if (r.status() < 400) return; if (/\/audio\//.test(r.url())) noAudio.add(r.url().split('/audio/')[1]); else t.errors.push(r.status() + ': ' + r.url()); });
   await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-  await page.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route('**/8bitcat.github.io/**', (r) => (/handelse\.json/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ id: 'provslut', start: '2000-01-01', end: '2000-01-02' }) }) : r.fulfill({ status: 404, body: '' })));
   // «Fler spel»: listan från appar.8bitcat.io (sju påhittade spel) och Apples ikoner (en lokal bild)
   await page.route('**/appar.8bitcat.io/**', (r) => { const u = new URL(r.request().url()); t.flerspel = u.search; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ appar: [1, 2, 3, 4, 5, 6, 7].map((i) => ({ id: '99000000' + i, bundle: 'io.eightbitcat.prov' + i, namn: 'Provspel ' + i, genre: 'Puzzle', ikon: `https://is1-ssl.mzstatic.com/image/thumb/prov${i}/512x512bb.jpg`, url: `https://apps.apple.com/se/app/id99000000${i}?pt=129555837&ct=greenhouse-flerspel&mt=8` })) }) }); });
   await page.route('**/*.mzstatic.com/**', (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(path.join(ROOT, 'img', 'more', '6818844405.jpg')) }));
@@ -259,9 +265,11 @@ const snap = (page) => page.evaluate(() => {
   const g = window.__gh, G = g.G, sc = G.scene, T = sc?._t, ui = g.ui, a = G.menus._.arg;
   return {
     scene: G.sceneName, menu: G.menus.open, spec: sc?.spec || null,
+    // tips som diplomen (2 var) och herbariekorten (1 var, 10 för fullt herbarium) har gett: dras av i provets tipsräkning
+    bonus: window.__m ? 2 * window.__m.diplom.dipCount() + window.__m.samling.herbCards() + (window.__m.samling.herbFull() ? 10 : 0) : 0,
     marg: a && typeof a === 'object' ? { title: a.title, text: a.text, stars: a.stars, daily: a.daily, gained: a.gained, sprite: a.sprite } : a,
     save: JSON.parse(JSON.stringify(g.save)), ui: { W: ui.W, H: ui.H, S: ui.S, safeT: ui.safeT, safeB: ui.safeB },
-    play: T ? { cells: T.cells.join(''), tool: T.tool, solved: T.solved, tut: T.tut ? { i: T.tut.i, n: T.tut.steps.length, key: T.tut.key } : null, L: { ...T.L }, bad: [...T.bad.keys()], hintsUsed: T.hintsUsed,
+    play: T ? { cells: T.cells.join(''), tool: T.tool, solved: T.solved, tut: T.tut ? { i: T.tut.i, n: T.tut.steps.length, key: T.tut.key, at: T.tut.steps[T.tut.i]?.at || null } : null, L: { ...T.L }, bad: [...T.bad.keys()], hintsUsed: T.hintsUsed,
       w: sc.P.w, h: sc.P.h, sol: sc.P.sol, kinds: sc.P.kinds, given: Object.keys(sc.P.given).map(Number), t: sc.P.t, count: sc.P.count, rows: sc.P.rows, cols: sc.P.cols, xy: [...sc.P.sol].map((_, i) => T.cellXY(i)) } : null,
   };
 });
@@ -295,13 +303,15 @@ async function checkRegs(t, where) {
 // runda knappar (24 + träffmarginal) och kartans banknappar: storleken får ändras lite utan att provet går sönder
 const isRound = (r) => r.w === r.h && r.w >= 24 && r.w <= 32;
 const isLevel = (r) => r.w === 30 && r.h >= 26 && r.h <= 34;
-const START = { svit: 0, karta: 1, spela: 2, dagens: 3, hus: 4, gava: 5, butik: 6, vanner: 7, inst: 8 };
+const START = { svit: 0, karta: 1, spela: 2, dagens: 3, hus: 4, gava: 5, album: 6, butik: 7, vanner: 8, inst: 9 };
 async function startBtn(t, name, how = 'mouse') {
   const s = await snap(t.page);
   if (s.scene !== 'start' || s.menu) { await t.page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); G.goto('start'); for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); }); }
   const b = await btns(t);
-  t.check(b.length === 9, `startskärmen har ${b.length} knappar, väntade 9`);
-  return clickBtn(t, b, START[name], 'start/' + name, how);
+  // under en händelse ligger händelseknappen ovanför «Spela» (plats 2)
+  const fest = await t.page.evaluate(() => window.__m.handelse.evOn());
+  t.check(b.length === 10 + (fest ? 1 : 0), `startskärmen har ${b.length} knappar, väntade ${10 + (fest ? 1 : 0)}`);
+  return clickBtn(t, b, name === 'fest' ? 2 : START[name] + (fest && START[name] >= 2 ? 1 : 0), 'start/' + name, how);
 }
 const hudX = (s, name) => ({ pause: 16, book: s.ui.W - 68, undo: s.ui.W - 42, hint: s.ui.W - 16 })[name];
 const hud = async (t, name, how = 'mouse') => { const s = await snap(t.page); await tapG(t, hudX(s, name), s.play.L.top + 12, how); };
@@ -318,18 +328,48 @@ async function pickTool(t, k, how = 'mouse') {
   t.check(s2.play.tool === k && !s2.menu, `fröbrickan: «${k}» blev inte vald med ett tryck (vald: ${s2.play.tool}, meny: ${s2.menu})`);
 }
 const tapCell = async (t, s, i, how = 'mouse') => tapG(t, s.play.xy[i][0] + 12, s.play.xy[i][1] + 12, how);
+// ett steg i guiden med ett riktigt tryck: pekar steget på frölådan, märkpinnen eller vattendroppen går det bara vidare
+// med ett tryck på just den (grundregel 1c), annars räcker ett tryck var som helst
+async function tutStep(t, how = 'mouse') {
+  const q = await snap(t.page), at = q.play?.tut?.at;
+  if (!q.play?.tut) return q;
+  if (at === 'tray') { const [x, y] = trayPos(q)[q.play.kinds[0]]; await tapG(t, x, y, how); }
+  else if (at === 'marker') { const [x, y] = trayPos(q).x; await tapG(t, x, y, how); }
+  else if (at === 'drop') await tapG(t, hudX(q, 'hint'), q.play.L.top + 12, how);
+  else await tapG(t, q.ui.W >> 1, q.ui.H >> 1, how);
+  return snap(t.page);
+}
+async function passTut(t, how = 'mouse') { let q = await snap(t.page); for (let g = 0; q.play?.tut && g < 10; g++) q = await tutStep(t, how); return q; }
+// belöningsrutorna som står på kö: tryck på knappen i var och en (ett diplom eller ett kort öppnar samlingarna, som stängs)
+async function passRewards(t, how = 'mouse') {
+  const out = [];
+  for (let k = 0; k < 8; k++) {
+    let s = await snap(t.page); if (s.menu !== 'reward') break;
+    out.push(s.marg.title + (s.marg.sprite ? ' [' + s.marg.sprite + ']' : ''));
+    await step(t.page, 5); await checkRegs(t, 'belöningsrutan');
+    let b = await btns(t); t.check(b.length === 1, `belöningsrutan har ${b.length} knappar, väntade 1`);
+    await clickBtn(t, b, -1, 'Fint!/Visa', how);
+    s = await snap(t.page);
+    if (s.menu === 'album') { await step(t.page, 3); await checkRegs(t, 'samlingarna från belöningsrutan'); b = await btns(t); await clickBtn(t, b, 0, 'stäng samlingar', how); }
+  }
+  return out;
+}
+const hideOne = (page) => page.evaluate(() => { window.__gh.G.menus.hide(); });
+// rullar en lista (ui.scroll) till en andel av sin längd
+const scrollTo = async (page, id, f) => { await page.evaluate(([i, fr]) => { const sc = window.__m.ui.ui.getScroll(i); if (sc) sc.y = Math.round(sc.max * fr); }, [id, f]); await frames(page, 3); };
 // löser banan med riktiga tryck på fröbrickan och rutorna
 async function solveReal(t, how = 'mouse') {
   const s = await snap(t.page);
   for (const k of s.play.kinds) {
-    const todo = [...s.play.sol].map((c, i) => [c, i]).filter(([c, i]) => c === k && !s.play.given.includes(i)).map(([, i]) => i);
+    const nu = (await snap(t.page)).play.cells;   // guidens gratistips kan redan ha satt en växt
+    const todo = [...s.play.sol].map((c, i) => [c, i]).filter(([c, i]) => c === k && !s.play.given.includes(i) && nu[i] !== k).map(([, i]) => i);
     if (!todo.length) continue;
     await pickTool(t, k, how);
     for (const i of todo) {
       await tapCell(t, s, i, how);
       // guiderna som kommer första gången (pinnarna, det röda märket): bläddra igenom dem med riktiga tryck
       let q = await snap(t.page);
-      for (let g = 0; q.play?.tut && g < 8; g++) { if (BILDER && !(t.guides ||= new Set()).has(q.play.tut.key)) await t.page.screenshot({ path: path.join(ROOT, 'shots', `prov-${t.label.replace('/', '-')}-guide_${q.play.tut.key.replace('*', '')}.png`) }); (t.guides ||= new Set()).add(q.play.tut.key); await tapG(t, q.ui.W >> 1, q.ui.H >> 1, how); q = await snap(t.page); }
+      for (let g = 0; q.play?.tut && g < 8; g++) { if (BILDER && !(t.guides ||= new Set()).has(q.play.tut.key)) await t.page.screenshot({ path: path.join(ROOT, 'shots', `prov-${t.label.replace('/', '-')}-guide_${q.play.tut.key.replace('*', '')}.png`) }); (t.guides ||= new Set()).add(q.play.tut.key); q = await tutStep(t, how); }
     }
   }
   const e = await snap(t.page);
@@ -356,10 +396,19 @@ async function del1(t) {
   t.check(s.play?.tut?.n === 4 && s.play.tut.i === 0, 'handledningen i bana 1 visas inte');
   t.check(s.save.hints === 3 && s.save.wins === 0, 'ny sparfil: 3 tips och 0 vinster');
   await checkRegs(t, 'bana 1 handledning');
-  // under handledningen planteras ingenting, ett tryck bläddrar
-  for (let k = 0; k < 4; k++) { await tapCell(t, s, 0, k % 2 ? 'touch' : 'mouse'); const q = await snap(page); t.check((q.play.tut?.i ?? 4) === k + 1 && q.play.cells === s.play.cells, `handledningen: tryck ${k + 1} bläddrade inte ett steg (steg ${q.play.tut?.i}, rutor ${q.play.cells})`); }
+  // under handledningen planteras ingenting. Steg 1, 3 och 4 förklarar: ett tryck var som helst bläddrar. Steg 2 pekar på
+  // frölådan: där går det bara vidare med ett tryck på frölådan (grundregel 1c)
+  let q0 = await snap(page);
+  await tapCell(t, s, 0, 'mouse'); q0 = await snap(page);
+  t.check(q0.play.tut?.i === 1 && q0.play.tut.at === 'tray' && q0.play.cells === s.play.cells, `handledningen: tryck 1 bläddrade inte ett steg (steg ${q0.play.tut?.i}, rutor ${q0.play.cells})`);
+  await tapCell(t, s, 0, 'touch'); await tapG(t, s.ui.W >> 1, s.play.L.top + 60, 'mouse'); q0 = await snap(page);
+  t.check(q0.play.tut?.i === 1 && q0.play.cells === s.play.cells && !q0.menu, `handledningen: steget som pekar på frölådan gick vidare med ett tryck bredvid (steg ${q0.play.tut?.i}, rutor ${q0.play.cells})`);
+  await checkRegs(t, 'bana 1 handledning frölådan');
+  q0 = await tutStep(t, 'touch');
+  t.check(q0.play.tut?.i === 2 && q0.play.tool === 'S' && !q0.menu && q0.play.cells === s.play.cells, `handledningen: trycket på frölådan gick inte vidare (steg ${q0.play.tut?.i}, verktyg ${q0.play.tool}, meny ${q0.menu})`);
+  for (let k = 2; k < 4; k++) { await tapCell(t, s, 0, k % 2 ? 'touch' : 'mouse'); const q = await snap(page); t.check((q.play.tut?.i ?? 4) === k + 1 && q.play.cells === s.play.cells, `handledningen: tryck ${k + 1} bläddrade inte ett steg (steg ${q.play.tut?.i}, rutor ${q.play.cells})`); }
   s = await snap(page);
-  t.check(!s.play.tut && s.save.tut['orangery:0'] === 1, 'handledningen stängs inte efter fyra tryck');
+  t.check(!s.play.tut && s.save.tut['orangery:0'] === 1, 'handledningen stängs inte efter fyra steg');
   await checkRegs(t, 'bana 1');
   await solveReal(t, 'mouse');
   t.check(await stepUntilMenu(page, 'win'), 'bana 1: vinstpanelen kom inte');
@@ -371,13 +420,24 @@ async function del1(t) {
   let b = await btns(t);
   t.check(b.length === 3, `vinstpanelen efter bana 1 har ${b.length} knappar, väntade 3 (nytt i växthuset, tillbaka, nästa)`);
   await clickBtn(t, b, -1, 'Nästa bana');
+  // första vinsten ger diplomet «Första blomman» (2 tips): rutan kommer efter vinstpanelen
+  t.eq(await passRewards(t), ['Första blomman'], 'efter första vinsten: diplomrutan');
   s = await snap(page);
+  t.check(s.save.dip?.first_bloom === 1 && s.save.hints === 5, `diplomet «Första blomman» ska ge 2 tips (tips ${s.save.hints}, diplom ${JSON.stringify(s.save.dip)})`);
   t.check(s.scene === 'play' && s.spec?.index === 1 && !s.menu && s.play?.tut?.n === 2, `«Nästa bana» gick inte till bana 2 med handledning (scen ${s.scene}, bana ${s.spec?.index}, meny ${s.menu})`);
-  for (let k = 0; k < 2; k++) await tapG(t, s.ui.W >> 1, s.ui.H >> 1, 'touch');
-  t.check(!(await snap(page)).play.tut, 'bana 2: handledningen stängs inte med fingertryck');
+  // bana 2: steget om märkpinnen går vidare med ett tryck på märkpinnen, steget om vattendroppen med ett tryck på droppen
+  // (det tipset är gratis: inga tips dras och stjärnorna sänks inte)
+  await tapG(t, s.ui.W >> 1, s.ui.H >> 1, 'touch');
+  t.check((await snap(page)).play.tut?.i === 0, 'bana 2: steget om märkpinnen gick vidare med ett tryck bredvid');
+  s = await tutStep(t, 'touch');
+  t.check(s.play.tut?.i === 1 && s.play.tut.at === 'drop' && s.play.tool === 'x', `bana 2: trycket på märkpinnen gick inte vidare (steg ${s.play.tut?.i}, verktyg ${s.play.tool})`);
+  s = await tutStep(t, 'touch');
+  t.check(!s.play.tut && s.save.tut['orangery:1'] === 1, 'bana 2: handledningen stängs inte med ett tryck på vattendroppen');
+  t.check(s.save.hints === 5 && s.play.hintsUsed === 0 && s.play.tool !== 'x' && [...s.play.cells].some((c, i) => c !== '.' && !s.play.given.includes(i)), `bana 2: guidens tips ska vara gratis och visa en ruta (tips ${s.save.hints}, använda ${s.play.hintsUsed}, verktyg ${s.play.tool}, rutor ${s.play.cells})`);
   await solveReal(t, 'touch');
   t.check(await stepUntilMenu(page, 'win'), 'bana 2: vinstpanelen kom inte');
   await step(page, 12);
+  t.check((await snap(page)).save.stars.orangery?.[1] === 3, 'bana 2: guidens gratistips sänkte stjärnorna');
   b = await btns(t);
   await clickBtn(t, b, -1, 'Nästa bana', 'touch');
   s = await snap(page);
@@ -413,7 +473,7 @@ async function del1(t) {
 // ---------- del 2 ----------
 async function del2(t) {
   const { page } = t;
-  await page.evaluate(() => { const G = window.__gh.G; G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; G.goto('play', { room: 'orangery', index: 3 }); });
+  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; window.__gh.save.hints = 3; window.__gh.save.hintT = 0; G.goto('play', { room: 'orangery', index: 3 }); });
   await frames(page, 2);
   let s = await snap(page);
   const P = s.play, n = P.w * P.h, start = P.cells;
@@ -430,7 +490,7 @@ async function del2(t) {
   // första regelbrottet: fru Fernsby förklarar det röda märket (tre bubblor), och inget planteras under tiden
   t.check(s.play.tut?.key === '*err' && s.play.tut.n === 3 && s.play.tut.i === 0, `guiden om det röda märket visades inte (${JSON.stringify(s.play.tut)})`);
   if (BILDER) await page.screenshot({ path: path.join(ROOT, 'shots', `prov-${t.label.replace('/', '-')}-guide_rött_märke.png`) });
-  for (let k = 0; k < 3 && s.play.tut; k++) { await tapG(t, s.ui.W >> 1, s.ui.H >> 1, k % 2 ? 'touch' : 'mouse'); const q = await snap(page); t.check(q.play.cells === s.play.cells, 'ett tryck under guiden ändrade rabatten'); s = q; }
+  for (let k = 0; k < 3 && s.play.tut; k++) { const q = await tutStep(t, k % 2 ? 'touch' : 'mouse'); t.check(q.play.cells === s.play.cells, 'ett tryck under guiden ändrade rabatten'); s = q; }
   t.check(!s.play.tut && s.save.tut['*err'] === 1, 'guiden om det röda märket stängs inte efter tre tryck');
   t.check(s.save.cur?.key === 'orangery:3' && s.save.cur.cells === s.play.cells, 'pågående bana sparas inte i save.cur');
   await step(page, 8); await checkRegs(t, 'fel i banan');

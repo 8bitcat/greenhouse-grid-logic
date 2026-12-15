@@ -19,6 +19,13 @@ import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
 import { MORE, moreUrl } from './more.js';
 import { fmtTime } from './ui.js';
+import { KIND_ID } from './puzzle.js';
+import { RULES } from './texts.js';
+import { addHerb, initHerb, PINS } from './samling.js';
+import { checkDiplom, resendGC, DIPLOM_TIPS } from './diplom.js';
+import { evWin, hamtaHandelse } from './handelse.js';
+import { offerStart } from './erbjudande.js';
+import { startGC, gcReady } from './gamecenter.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -68,6 +75,8 @@ const G = {
     else if (name === 'house') G.scene = makeHouse(G, arg);
     else G.scene = makeStart(G);
     window.__gh.scene = name;
+    // startpaketet: en gång, tidigast i tredje sessionen och efter första lösta rabatten
+    if (name === 'start' && !G.menus?.open && offerStart()) G.menus.show('offer');
   },
   // nästa olösta bana: första öppna rummet som har en
   nextSpec() {
@@ -84,6 +93,16 @@ const G = {
   onWin(r) {
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_banor');
+    // 1.2: herbariet, händelsens uppdrag och diplomen
+    if (r.daily && r.secs < 60) save.fast = 1;
+    evWin(r, [...r.P.sol].filter((ch) => ch !== '.').length);
+    for (const x of addHerb(r.P.sol)) {
+      if (x.typ === 'card') G.menus.reward({ sprite: 'icon_' + KIND_ID[x.k], title: t('Herbariekort: {0}', t(RULES[x.k].name)), text: t('Kortet sitter i herbariet. Du får ett tips.'), go: () => G.menus.show('album', 0) });
+      else if (x.typ === 'pin') G.menus.reward({ sprite: 'mark_' + x.id, title: t(PINS.find((p) => p.id === x.id).name), text: t('En ny märkpinne! Byt pinne under Samlingar.'), go: () => G.menus.show('album', 2) });
+      else G.menus.reward({ icon: 'album', title: t('Herbariet är fullt!'), text: t('Du får guldpinnen, 10 tips och 15 tillväxt.') });
+    }
+    persist();
+    G.diplomKoll();
     if (r.daily) { G.st8Once('dagens_lost'); sendDaily(r.spec.daily, r.secs, r.hints, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
     // nya rum som öppnades av stjärnorna
     const opened = (save.opened ||= { orangery: 1 });
@@ -97,7 +116,9 @@ const G = {
     if (save.wins >= 2 && canAsk()) { G.menus.show('notis'); return; }
     if (r.stars === 3 && (save.wins === 8 || save.wins % 25 === 0 || r.daily)) happyMoment(r.daily ? 'dagens' : 'bana', save.days.length);
   },
-  onBought(k) { if (k === 'cactus' || k === 'key') G.menus.reward({ icon: 'key', title: t('Tack!'), text: k === 'key' ? t('Alla rum är öppna, tipsen tar aldrig slut och växthuset växer dubbelt så fort.') : t('Kaktushörnan är öppen: 60 nya banor.'), go: () => G.goto('map', 'cactus') }); else if (k === 'can') G.menus.reward({ icon: 'can', title: t('Vattenkannan är full'), text: t('Du fick 15 tips.') }); },
+  // diplom som blev klara nu: en ruta var (och till Game Center, tyst)
+  diplomKoll() { for (const d of checkDiplom()) G.menus.reward({ icon: 'medal', title: t(d.name), text: t(d.desc) + '. ' + t('Du får {0} extra tips.', DIPLOM_TIPS), go: () => G.menus.show('album', 1) }); },
+  onBought(k) { if (k === 'garden') G.menus.reward({ icon: 'pumpkin_i', title: t('Tack!'), text: t('De tre nya rummen är öppna. 10 tips och pumpapinnen är dina.'), go: () => G.goto('map', 'rockery') }); else if (k === 'start') G.menus.reward({ sprite: 'mark_flamingo', title: t('Tack!'), text: t('12 tips och flamingopinnen är dina.') }); else if (k === 'cactus' || k === 'key') G.menus.reward({ icon: 'key', title: t('Tack!'), text: k === 'key' ? t('Alla rum är öppna, tipsen tar aldrig slut och växthuset växer dubbelt så fort.') : t('Kaktushörnan är öppen: 60 nya banor.'), go: () => G.goto('map', 'cactus') }); else if (k === 'can') G.menus.reward({ icon: 'can', title: t('Vattenkannan är full'), text: t('Du fick 15 tips.') }); },
   // delningstexten för dagens rabatt: tid, tips och stjärnor, men bara sol och skugga av rabatten (ingen lösning)
   shareDaily(r) {
     const P = r.P; let grid = '';
@@ -193,6 +214,15 @@ window.addEventListener('pagehide', () => persist());
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startNotify(G);
 startShop((k) => { if (k) G.onBought(k); });
+// 1.2: sessionerna räknas (startpaketet), det redan lösta räknas in i herbariet och diplomen (tyst), Game Center
+// loggar in tyst och händelsens datum hämtas
+save.sess = (save.sess | 0) + 1;
+initHerb();
+if (!save.dipInit) { save.dipInit = 1; checkDiplom(true); }
+persist();
+startGC();
+setTimeout(() => { if (gcReady()) resendGC(); }, 9000);
+hamtaHandelse();
 // «Fler spel»: listan från appar.8bitcat.io (våra spel som är ute, utan det här); den inbyggda är reserv utan nät.
 {
   const egna = new Set(MORE.map((m) => m.id));

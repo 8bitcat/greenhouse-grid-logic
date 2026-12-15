@@ -12,6 +12,8 @@ export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
+// nya produkter (nytt: true) visas i appen först när StoreKit har gett ett pris, alltså när Apple godkänt dem
+export const productLive = (k) => !PRODUCTS[k]?.nytt || !!prices[k] || TEST || !plug();
 export const priceText = (k) => prices[k] || '';      // Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris)
 
 function book(tx) {

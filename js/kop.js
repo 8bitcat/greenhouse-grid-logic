@@ -7,11 +7,15 @@ export const KOP_KEY = 'greenhouse.kop';
 
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
-  key: { once: true, usd: '$7.99', gives: ['cactus'], name: 'Trädgårdsmästarens nyckel', desc: 'Alla rum, nu och framöver. Tips utan väntan och dubbel tillväxt i växthuset', icon: 'key' },
+  key: { once: true, usd: '$7.99', gives: ['cactus', 'garden'], best: true, name: 'Trädgårdsmästarens nyckel', desc: 'Alla rum, nu och framöver. Tips utan väntan och dubbel tillväxt i växthuset', icon: 'key' },
   cactus: { once: true, usd: '$2.99', name: 'Kaktushörnan', desc: '60 nya banor med kaktusen, som vill stå ifred i solen', icon: 'pot' },
   can: { usd: '$1.99', hints: 15, name: 'Vattenkanna', desc: '15 tips som visar en säker ruta', icon: 'can' },
+  // 1.2: paketet för de tre nya rummen och startpaketet (visas en gång, i 72 timmar, se js/erbjudande.js).
+  // nytt = produkten finns först när Apple godkänt den: i appen visas den bara när StoreKit har gett ett pris.
+  garden: { once: true, usd: '$2.99', hints: 10, pin: 'pumpkin', nytt: true, name: 'Odlarpaketet', desc: 'Stenpartiet, Pumpalandet och Labyrinten öppnas direkt. 10 tips och pumpapinnen följer med', icon: 'pumpkin_i' },
+  start: { once: true, usd: '$0.99', hints: 12, pin: 'flamingo', nytt: true, offer: true, name: 'Startpaketet', desc: '12 tips och flamingopinnen. Bara nu, för nya trädgårdsmästare', icon: 'gift' },
 };
-export const ORDER = ['key', 'cactus', 'can'];
+export const ORDER = ['start', 'key', 'garden', 'cactus', 'can'];
 
 function read() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = read();
@@ -29,7 +33,9 @@ export function grantProduct(k) {
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
   if (p.once) kop.own[k] = true;
-  if (p.hints) { save.hints += p.hints; persist(); }
+  if (p.hints) save.hints += p.hints;
+  if (p.pin && !(save.pins ||= ['x']).includes(p.pin)) { save.pins.push(p.pin); save.pin = p.pin; }
+  if (p.hints || p.pin) persist();
   persistKop();
   return true;
 }

@@ -11,14 +11,19 @@ export const ROOMS = [
   { id: 'cactus', name: 'Kaktushörnan', need: 0, plants: 'C', paid: 'cactus' },
   // 1.1: fem nya rum med 84 banor i varje. De har ingen egen sal i växthuset (map: true = bara på kartan) och öppnas
   // med stjärnor, eller direkt med Trädgårdsmästarens nyckel («alla rum, nu och framöver»).
-  { id: 'meadow', name: 'Tulpanängen', need: 300, plants: 'T', map: true, isNew: true },
-  { id: 'nursery', name: 'Plantskolan', need: 450, plants: '', map: true, isNew: true },
-  { id: 'winter', name: 'Vinterträdgården', need: 650, plants: 'C', map: true, isNew: true },
-  { id: 'palm', name: 'Palmhuset', need: 880, plants: '', map: true, isNew: true },
-  { id: 'rooftop', name: 'Takterrassen', need: 1120, plants: '', map: true, isNew: true },
+  { id: 'meadow', name: 'Tulpanängen', need: 300, plants: 'T', map: true },
+  { id: 'nursery', name: 'Plantskolan', need: 450, plants: '', map: true },
+  { id: 'winter', name: 'Vinterträdgården', need: 650, plants: 'C', map: true },
+  { id: 'palm', name: 'Palmhuset', need: 880, plants: '', map: true },
+  { id: 'rooftop', name: 'Takterrassen', need: 1120, plants: '', map: true },
+  // 1.2: tre rum till med 72 banor i varje och två nya växter. De öppnas tidigt (120, 400 och 800 stjärnor), så att
+  // även den som är mitt i spelet får något nytt, eller direkt med Odlarpaketet (pack) eller nyckeln.
+  { id: 'rockery', name: 'Stenpartiet', need: 120, plants: 'I', map: true, isNew: true, pack: 'garden' },
+  { id: 'patch', name: 'Pumpalandet', need: 400, plants: 'P', map: true, isNew: true, pack: 'garden' },
+  { id: 'maze', name: 'Labyrinten', need: 800, plants: '', map: true, isNew: true, pack: 'garden' },
 ];
 export const HINT_MAX = 3, HINT_MS = 30 * 60000;
-const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoX: true, wins: 0, cur: null, shared: 0 });
+const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoX: true, wins: 0, cur: null, shared: 0, herb: {}, pins: ['x'], pin: 'x', dip: {}, ev: {}, sess: 0 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }

@@ -14,6 +14,10 @@ export const RULES = {
     rule: ['Vill stå i sol, och aldrig runt en damm.', 'Vill stå ifred: ingen växt precis intill.'] },
   T: { name: 'Tulpan', short: 'Växer i par', icons: ['near'], where: 'Tulpanen kan stå i sol och skugga.',
     rule: ['Trivs i både sol och skugga.', 'Växer i par: precis en annan tulpan intill.'] },
+  I: { name: 'Murgröna', short: 'Intill en sten, inte intill en murgröna', icons: ['s_stone', 'no_same'], where: 'Murgrönan vill klättra på en sten.',
+    rule: ['Vill stå precis intill en sten (inte snett).', 'Två murgrönor får inte stå precis intill varandra.'] },
+  P: { name: 'Pumpa', short: 'Svängrum: ingen växt snett intill', icons: ['diag'], where: 'Pumpan kan stå i sol och skugga.',
+    rule: ['Trivs i både sol och skugga.', 'Behöver svängrum: ingen växt får stå snett intill.'] },
 };
 
 // «rum:bana» (0-baserat) → pratbubblor innan banan börjar
@@ -69,6 +73,17 @@ export const TUTORIAL = {
   ],
   'rooftop:0': [
     { s: 'Takterrassen! Här växer snart alla sju sorterna tillsammans. Det här är mitt mästarprov.', face: 'wow' },
+  ],
+  'rockery:0': [
+    { s: 'Stenpartiet! Murgrönan klättrar på stenarna: den vill stå precis intill en sten.', face: 'wow' },
+    { s: 'Men två murgrönor får aldrig stå precis intill varandra.' },
+  ],
+  'patch:0': [
+    { s: 'Pumpalandet! Pumpan trivs i både sol och skugga, men den breder ut sig.', face: 'happy' },
+    { s: 'Den behöver svängrum: ingen växt får stå snett intill en pumpa.', face: 'think' },
+  ],
+  'maze:0': [
+    { s: 'Labyrinten. Här möts murgrönan och pumpan med alla de gamla sorterna. Ta det lugnt och läs skyltarna.', face: 'wow' },
   ],
   'cactus:0': [
     { s: 'Kaktusen vill ha sol och torka. Aldrig runt en damm!', face: 'happy' },

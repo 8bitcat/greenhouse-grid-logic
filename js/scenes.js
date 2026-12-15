@@ -7,11 +7,15 @@ import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, 
 import { giftReady, streakNow, gv } from './gavor.js';
 import { roomOpen, pendingItems, nextUnlock } from './house.js';
 import { VERSION } from './config.js';
+import { evOn, evClaimable, EV_NAME } from './handelse.js';
+import { offerOn } from './erbjudande.js';
+import { productLive } from './shop.js';
 
 export function makeStart(G) {
   let time = 0;
   music('meny');
   const flies = [0, 1].map((i) => ({ ph: i * 2.4, s: i ? 'butterfly_a' : 'butterfly_b' }));
+  const snow = Array.from({ length: 26 }, (_, i) => ({ x: (i * 53) % 264, ph: i * 1.7, v: 9 + (i % 5) * 3 }));
   return {
     name: 'start',
     draw(c, dt) {
@@ -20,6 +24,9 @@ export function makeStart(G) {
       c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
       if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
       for (const f of flies) draw(c, f.s, W / 2 + Math.sin(time * 0.4 + f.ph) * 70, H * 0.62 + Math.sin(time * 1.1 + f.ph) * 16, Math.floor(time * 8));
+      // händelsen: det snöar utanför växthuset
+      const fest = evOn();
+      if (fest) for (const f of snow) { const yy = ((time * f.v + f.ph * 40) % (H + 8)) - 4, xx = (f.x + Math.sin(time * 0.7 + f.ph) * 6) % W; draw(c, 'fx_snow', xx, yy, Math.floor(f.ph) % 2) || (c.fillStyle = C.paper, c.fillRect(Math.round(xx), Math.round(yy), 2, 2)); }
       // logotypen
       const lg = spr('logo'), ly = ui.safeT + 12 + Math.round(Math.sin(time * 1.2) * 1.5);
       if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'GREENHOUSE', W / 2, ly + 10, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); text(c, 'GRID LOGIC', W / 2, ly + 28, { align: 'center', color: C.cream, outline: C.ink }); }
@@ -30,9 +37,10 @@ export function makeStart(G) {
       const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, by = H - ui.safeB - 122;
       const nx = G.nextSpec();
       button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { icon: 'play', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1) : null });
+      if (fest) button(c, bx + 8, by - 28, bw - 16, 22, t(EV_NAME), () => G.menus.show('event'), { color: 'blue', icon: 'event', font: 'med', dot: evClaimable(), sound: 'open' });
       const dd = dailyDone();
       button(c, bx, by + 36, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
-      const icons = [['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['shop', () => G.menus.show('shop'), false], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
+      const icons = [['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['album', () => G.menus.show('album', 0), false], ['shop', () => G.menus.show('shop', offerOn() ? 'start' : null), offerOn()], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
       const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
       nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
@@ -89,9 +97,10 @@ export function makeMap(G, startRoom = null) {
         else if (room.map) {   // de nya rummen: stjärnor, eller nyckeln som öppnar alla rum
           nine(c, 'panel_paper', px, gy, pw, 126);
           icon(c, 'lock', W / 2 - 8, gy + 10);
-          para(c, t('Öppnas vid {0} stjärnor, eller direkt med Trädgårdsmästarens nyckel. Du har {1}.', room.need, totalStars()), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink });
+          const pk = room.pack && productLive(room.pack) ? room.pack : null;   // 1.2-rummen: paketet öppnar dem också (när det finns i butiken)
+          para(c, pk ? t('Öppnas vid {0} stjärnor, eller direkt med Odlarpaketet. Du har {1}.', room.need, totalStars()) : t('Öppnas vid {0} stjärnor, eller direkt med Trädgårdsmästarens nyckel. Du har {1}.', room.need, totalStars()), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink });
           bar(c, px + 20, gy + 78, pw - 40, totalStars() / room.need);
-          button(c, W / 2 - 62, gy + 94, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', 'key'), { color: 'yellow', icon: 'key', font: 'med' });
+          button(c, W / 2 - 62, gy + 94, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', pk || 'key'), { color: 'yellow', icon: pk ? 'shop' : 'key', font: 'med' });
         }
         else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
         return;

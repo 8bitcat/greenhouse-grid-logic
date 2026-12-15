@@ -42,6 +42,8 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 
 // ---------- köpen (1.0, betalplanen i KONCEPT.md; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.greenhouse.';
+const BILD11 = path.join(STORE, 'iap', 'granskning-11.jpg');   // butiken med de nya paketen (node tools/prov-12.mjs --iap)
+const NOT11 = "New in app version 1.1. Open the shop with the basket button on the start screen. Grower's Pack (non-consumable) opens the three new rooms right away (the Rockery, the Pumpkin Patch and the Maze: the last three rooms on the level map, right arrow) and gives 10 hints and the pumpkin marker stick; without it the rooms open with 120, 400 and 800 stars earned by playing. Starter Pack (non-consumable) is an offer for new players: from the third session, after the first solved puzzle, it is shown once and then stays at the top of the shop for 72 hours; it gives 12 hints and the flamingo marker stick (cosmetic, chosen under Collections, the album button, tab Sticks). Both can be restored with Restore purchases in the shop. Everything can be played without buying anything. No account needed.";
 const PRODUKTER = [
   { sku: PFX + 'key', typ: 'NON_CONSUMABLE', usd: 7.99, loc: {
     'en-US': ["Gardener's Key", 'All rooms, no hint wait, double growth'], sv: ['Trädgårdsmästarens nyckel', 'Alla rum, tips utan väntan, dubbel tillväxt'] } },
@@ -49,6 +51,25 @@ const PRODUKTER = [
     'en-US': ['Cactus Corner', '60 new puzzles with the cactus'], sv: ['Kaktushörnan', '60 nya banor med kaktusen'] } },
   { sku: PFX + 'can', typ: 'CONSUMABLE', usd: 1.99, loc: {
     'en-US': ['Watering Can', '15 hints that show a safe square'], sv: ['Vattenkanna', '15 tips som visar en säker ruta'] } },
+  // 1.1 (spelet 1.2): skickas med appversionen 1.1 i samma reviewSubmission. Namnen är spelets egna (js/i18n/<id>.js).
+  { sku: PFX + 'garden', typ: 'NON_CONSUMABLE', usd: 2.99, note: NOT11, bild: BILD11, loc: {
+    'en-US': ["Grower's Pack", 'Three new rooms now, plus 10 hints'], sv: ['Odlarpaketet', 'Tre nya rum direkt och 10 tips'],
+    'de-DE': ['Gärtnerpaket', 'Drei neue Räume sofort und 10 Tipps'], 'fr-FR': ['Pack du planteur', 'Trois nouvelles salles et 10 indices'],
+    'es-ES': ['Kit del cultivador', 'Tres salas nuevas ya y 10 pistas'], it: ['Kit Coltivatore', 'Tre nuove stanze subito e 10 aiuti'],
+    'pt-BR': ['Kit do cultivador', 'Três salas novas já e 10 dicas'], 'nl-NL': ['Kwekerspakket', 'Drie nieuwe kamers meteen en 10 tips'],
+    no: ['Dyrkerpakken', 'Tre nye rom med en gang og 10 tips'], da: ['Dyrkerpakken', 'Tre nye rum med det samme og 10 tips'],
+    fi: ['Viljelijän paketti', 'Kolme uutta huonetta heti ja 10 vihjettä'], pl: ['Pakiet hodowcy', 'Trzy nowe sale od razu i 10 wskazówek'],
+    tr: ['Yetiştirici Paketi', 'Üç yeni oda hemen ve 10 ipucu'], id: ['Paket Pekebun', 'Tiga ruangan baru langsung dan 10 petunjuk'],
+    cs: ['Balíček pěstitele', 'Tři nové místnosti hned a 10 nápověd'] } },
+  { sku: PFX + 'start', typ: 'NON_CONSUMABLE', usd: 0.99, note: NOT11, bild: BILD11, loc: {
+    'en-US': ['Starter Pack', '12 hints and the flamingo marker stick'], sv: ['Startpaketet', '12 tips och flamingopinnen'],
+    'de-DE': ['Startpaket', '12 Tipps und der Flamingostab'], 'fr-FR': ['Pack de départ', '12 indices et le piquet flamant'],
+    'es-ES': ['Kit de inicio', '12 pistas y la estaca flamenco'], it: ['Kit iniziale', '12 aiuti e il paletto fenicottero'],
+    'pt-BR': ['Kit inicial', '12 dicas e a estaca flamingo'], 'nl-NL': ['Startpakket', '12 tips en het flamingostokje'],
+    no: ['Startpakken', '12 tips og flamingopinnen'], da: ['Startpakken', '12 tips og flamingopinden'],
+    fi: ['Aloituspaketti', '12 vihjettä ja flamingotikku'], pl: ['Pakiet startowy', '12 wskazówek i flamingowy patyczek'],
+    tr: ['Başlangıç Paketi', '12 ipucu ve flamingo çubuğu'], id: ['Paket Pemula', '12 petunjuk dan patok flamingo'],
+    cs: ['Startovní balíček', '12 nápověd a kolík s plameňákem'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
@@ -130,7 +151,7 @@ if (cmd === 'allt') {
   for (const P of PRODUKTER) {
     let iap = list.find((x) => x.attributes.productId === P.sku);
     if (!iap) {
-      const attributes = { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, ...(REVIEW ? { reviewNote: REVIEW } : {}) };
+      const attributes = { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, reviewNote: P.note || REVIEW };
       iap = (await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
       console.log(`+ skapad: ${P.sku} (${iap.id}, ${P.typ})`);
     } else console.log(`✓ finns: ${P.sku} (${iap.id})`);
@@ -155,9 +176,9 @@ if (cmd === 'allt') {
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));
     if (!avail?.data) { await call('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t.id })) } } } }); console.log(`  + ${terr.length} länder (inte Kina)`); }
     // granskningsbilden, när den finns
-    if (fs.existsSync(BILD)) {
+    if (fs.existsSync(P.bild || BILD)) {
       const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, BILD));
+      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, P.bild || BILD));
     }
   }
   console.log('--- läget nu:');

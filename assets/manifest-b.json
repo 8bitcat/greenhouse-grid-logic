@@ -511,6 +511,147 @@
    "h": 8,
    "frames": 4,
    "fps": 10
+  },
+  "plant_ivy": {
+   "file": "plants/plant_ivy.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_ivy": {
+   "file": "plants/icon_ivy.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_ivy": {
+   "file": "plants/seedbag_ivy.png",
+   "w": 20,
+   "h": 24
+  },
+  "plant_pumpkin": {
+   "file": "plants/plant_pumpkin.png",
+   "w": 24,
+   "h": 32,
+   "frames": 16,
+   "anims": {
+    "grow": [
+     0,
+     5,
+     10
+    ],
+    "idle": [
+     5,
+     4,
+     4
+    ],
+    "happy": [
+     9,
+     4,
+     8
+    ],
+    "sad": [
+     13,
+     2,
+     3
+    ],
+    "sleep": [
+     15,
+     1,
+     1
+    ]
+   }
+  },
+  "icon_pumpkin": {
+   "file": "plants/icon_pumpkin.png",
+   "w": 16,
+   "h": 16
+  },
+  "seedbag_pumpkin": {
+   "file": "plants/seedbag_pumpkin.png",
+   "w": 20,
+   "h": 24
+  },
+  "mark_bamboo": {
+   "file": "board/mark_bamboo.png",
+   "w": 24,
+   "h": 24
+  },
+  "mark_gold": {
+   "file": "board/mark_gold.png",
+   "w": 24,
+   "h": 24
+  },
+  "mark_pumpkin": {
+   "file": "board/mark_pumpkin.png",
+   "w": 24,
+   "h": 24
+  },
+  "mark_flamingo": {
+   "file": "board/mark_flamingo.png",
+   "w": 24,
+   "h": 24
+  },
+  "cat_morris": {
+   "file": "chars/cat_morris.png",
+   "w": 26,
+   "h": 22,
+   "frames": 4,
+   "anims": {
+    "sleep": [
+     0,
+     2,
+     1
+    ],
+    "sit": [
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "herb_card": {
+   "file": "board/herb_card.png",
+   "w": 30,
+   "h": 38
+  },
+  "herb_card_empty": {
+   "file": "board/herb_card_empty.png",
+   "w": 30,
+   "h": 38
+  },
+  "fx_snow": {
+   "file": "fx/fx_snow.png",
+   "w": 4,
+   "h": 4,
+   "frames": 2,
+   "fps": 2
   }
  }
 }

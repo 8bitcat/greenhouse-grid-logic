@@ -656,6 +656,21 @@
    "file": "rooms/thumb_rooftop.png",
    "w": 72,
    "h": 44
+  },
+  "thumb_rockery": {
+   "file": "rooms/thumb_rockery.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_patch": {
+   "file": "rooms/thumb_patch.png",
+   "w": 72,
+   "h": 44
+  },
+  "thumb_maze": {
+   "file": "rooms/thumb_maze.png",
+   "w": 72,
+   "h": 44
   }
  },
  "rooms": {

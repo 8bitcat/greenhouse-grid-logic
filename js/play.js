@@ -31,8 +31,8 @@ export function makePlay(G, spec) {
   let noEvent = false;
   function eventTut(k) { if (noEvent || tut || save.tut[k] || solvedAt >= 0 || !TUTORIAL[k]) return false; tut = { steps: TUTORIAL[k], i: 0, key: k }; drag = null; play('open'); return true; }
   // varför en växt inte trivs (visas när det röda märket kommer)
-  const whyText = (i) => { const w = bad.get(i), k = cells[i]; return w === 'same' ? (k === 'L' ? t('Två näckrosor ligger precis intill varandra.') : t('Två solrosor står för nära varandra.')) : w === 'line' ? t('Två orkidéer står i samma rad eller kolumn.') : w === 'crowd' ? t('Kaktusen vill stå ifred: ingen växt precis intill.') : w === 'lonely' ? t('Ormbunken får inget sällskap där.') : w === 'pair' ? t('Tulpaner växer i par: precis en tulpan intill.') : null; };
-  let fern = { anim: 'idle', t0: 0 };
+  const whyText = (i) => { const w = bad.get(i), k = cells[i]; return w === 'same' ? (k === 'L' ? t('Två näckrosor ligger precis intill varandra.') : k === 'I' ? t('Två murgrönor står precis intill varandra.') : t('Två solrosor står för nära varandra.')) : w === 'diag' ? t('Pumpan behöver svängrum: ingen växt snett intill.') : w === 'line' ? t('Två orkidéer står i samma rad eller kolumn.') : w === 'crowd' ? t('Kaktusen vill stå ifred: ingen växt precis intill.') : w === 'lonely' ? t('Ormbunken får inget sällskap där.') : w === 'pair' ? t('Tulpaner växer i par: precis en tulpan intill.') : null; };
+  let fern = { anim: 'idle', t0: 0 }, tutTool = null;
   let drag = null;
   const L = {};                                       // layouten (räknas om varje bildruta)
 
@@ -107,18 +107,19 @@ export function makePlay(G, spec) {
     for (let k = rec.length - 1; k >= 0; k--) cells[rec[k][0]] = rec[k][1];
     play('dig'); refresh(false);
   }
-  function useHint() {
-    if (solvedAt >= 0 || tut) return;
+  // gratis = guidens tips: kostar ingen droppe och sänker inte stjärnorna
+  function useHint(gratis = false) {
+    if (solvedAt >= 0 || (tut && !gratis)) return;
     tickHints();
-    if (!hasKey() && save.hints <= 0) { play('fel'); G.menus.show('nohints'); return; }
+    if (!gratis && !hasKey() && save.hints <= 0) { play('fel'); G.menus.show('nohints'); return; }
     const h = findHint(P, cells);
     if (!h) return;
     const rec = [];
     setCell(h.i, h.v === '.' ? 'x' : h.v, rec);
     if (isPlant(cells[h.i])) autoMark(rec);
     history.push(rec);
-    glow[h.i] = time; hintsUsed++;
-    if (!hasKey()) { save.hints--; if (!save.hintT && save.hints < 3) save.hintT = Date.now(); }
+    glow[h.i] = time; if (!gratis) hintsUsed++;
+    if (!gratis && !hasKey()) { save.hints--; if (!save.hintT && save.hints < 3) save.hintT = Date.now(); }
     play('hint'); setFern('water');
     const [x, y] = cellXY(h.i);
     for (let k = 0; k < 4; k++) parts.push({ s: 'fx_drop', x: x + 4 + k * 4, y: y - 14 - k * 3, vx: 0, vy: 50, life: 0.35, fps: 8 });
@@ -206,7 +207,7 @@ export function makePlay(G, spec) {
       if (time - glow[i] < 3 && solvedAt < 0) draw(c, 'hint_glow', x - 2, y - 2, Math.floor(time * 6));
       if (tr === 'l') drawFoot(c, hash(i, 7) % 2 ? 'log_a' : 'log_b', x + 12, y + T) || (c.fillStyle = C.warm, c.fillRect(x + 3, y + 8, 18, 12));
       else if (tr === 'x') drawFoot(c, 'stone', x + 12, y + T) || (c.fillStyle = '#8d877b', c.fillRect(x + 3, y + 6, 18, 14));
-      else if (cv === 'x') draw(c, 'mark_x', x, y) || text(c, '×', x + 12, y + 8, { align: 'center', color: C.warm });
+      else if (cv === 'x') draw(c, 'mark_' + (save.pin || 'x'), x, y) || draw(c, 'mark_x', x, y) || text(c, '×', x + 12, y + 8, { align: 'center', color: C.warm });
       else if (isPlant(cv)) {
         const nm = 'plant_' + KIND_ID[cv], age = time - born[i];
         let fr;
@@ -214,7 +215,7 @@ export function makePlay(G, spec) {
         else if (age < animLen(nm, 'grow')) fr = animFrame(nm, 'grow', age, true);
         else if (bad.has(i)) fr = animFrame(nm, 'sad', time + i * 0.2);
         else fr = animFrame(nm, 'idle', time + i * 0.37);
-        if (!draw(c, nm, x + sh, y - 8, fr)) { c.fillStyle = { S: C.sun, F: C.green, M: C.red, L: '#f2a0c0', O: '#9a7fd6', C: C.green3, T: C.terra }[cv]; c.fillRect(x + 5, y + 3, 14, 16); text(c, cv, x + 12, y + 7, { align: 'center', color: C.paper }); }
+        if (!draw(c, nm, x + sh, y - 8, fr)) { c.fillStyle = { S: C.sun, F: C.green, M: C.red, L: '#f2a0c0', O: '#9a7fd6', C: C.green3, T: C.terra, I: '#2d5a3d', P: '#d99a2b' }[cv]; c.fillRect(x + 5, y + 3, 14, 16); text(c, cv, x + 12, y + 7, { align: 'center', color: C.paper }); }
         if (P.given[i]) draw(c, 's_lock', x + 14, y + 14);
         if (bad.has(i) && solvedAt < 0 && age > 0.5) draw(c, 'err', x, y, Math.floor(time * 3));
       }
@@ -273,7 +274,7 @@ export function makePlay(G, spec) {
     tickHints();
     const pulse = nudged && Math.floor(time * 2) % 2 === 0;
     L.drop = [W - 28, y, 24, 24];
-    roundButton(c, W - 28, y - (pulse ? 1 : 0), 'drop', useHint, { sound: false, badge: hasKey() ? '★' : save.hints, badgeColor: save.hints > 0 || hasKey() ? C.blue2 : C.red });
+    roundButton(c, W - 28, y - (pulse ? 1 : 0), 'drop', () => useHint() /* inte useHint direkt: knappen skickar tryckpunkten, som då lästes som «gratis» */, { sound: false, badge: hasKey() ? '★' : save.hints, badgeColor: save.hints > 0 || hasKey() ? C.blue2 : C.red });
   }
   function tutorial(c) {
     if (!tut) return;
@@ -282,18 +283,40 @@ export function makePlay(G, spec) {
     // bubblan ligger ovanför fröbrickan; täcker den då rabatten läggs den högst upp i stället
     let y = L.ruleY - 4 - h;
     if (y < L.by + L.bh + 6 && L.by - 34 - (L.top + 28) >= h) y = L.top + 28;
-    c.fillStyle = 'rgba(22,40,31,0.25)'; c.fillRect(0, 0, W, ui.H);
     // det bubblan pratar om ringas in med en blinkande ram
     const cellR = (i) => { const [cx, cy] = cellXY(i); return [cx, cy, T, T]; };
     const at = s.at, rects = !at ? [] : at === 'tray' ? P.kinds.map((k) => L.slots?.[k]) : at === 'marker' ? [L.slots?.x] : at === 'rule' ? [L.rule] : at === 'drop' ? [L.drop]
       : at === 'clues' ? [[L.bx, L.by - 23, L.bw, 21], [L.bx - 23, L.by, 21, L.bh]] : at === 'marks' ? cells.map((v, i) => (v === 'x' ? cellR(i) : null)) : at === 'bad' ? [...bad.keys()].map(cellR) : [];
+    // steg som pekar på en knapp (frölådan, märkpinnen, vattendroppen): spelaren trycker på just den för att gå vidare
+    const gor = at === 'tray' || at === 'marker' || at === 'drop', mal = rects.filter(Boolean);
+    const nasta = () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) klar(); };
+    const klar = () => { const k = tut.key; save.tut[k] = 1; persist(); tut = null; setFern('idle'); if (tool === 'x' && P.kinds[0]) tool = tutTool || P.kinds[0]; if (k === 'orangery:0') G.st8Once?.('intro_klar'); };
+    if (gor && mal.length) {
+      // allt utom det utpekade tonas ner
+      const x0 = Math.min(...mal.map((r) => r[0])) - 3, y0 = Math.min(...mal.map((r) => r[1])) - 3, x1 = Math.max(...mal.map((r) => r[0] + r[2])) + 3, y1 = Math.max(...mal.map((r) => r[1] + r[3])) + 3;
+      c.fillStyle = 'rgba(22,40,31,0.55)'; c.fillRect(0, 0, W, y0); c.fillRect(0, y1, W, ui.H - y1); c.fillRect(0, y0, x0, y1 - y0); c.fillRect(x1, y0, W - x1, y1 - y0);
+      // en pil som studsar mot knappen
+      const px0 = Math.round((x0 + x1) / 2), up = y0 > ui.H / 2, py0 = (up ? y0 - 9 : y1 + 3) + Math.round(Math.sin(time * 6) * 2);
+      c.fillStyle = C.sun; for (let k = 0; k < 5; k++) c.fillRect(px0 - (up ? 4 - k : k), py0 + k, (up ? 4 - k : k) * 2 + 1, 1);
+    } else { c.fillStyle = 'rgba(22,40,31,0.25)'; c.fillRect(0, 0, W, ui.H); }
     const blink = Math.floor(time * 3) % 2;
     for (const r of rects) { if (!r) continue; c.fillStyle = blink ? C.sun : C.paper; c.fillRect(r[0] - 2, r[1] - 2, r[2] + 4, 2); c.fillRect(r[0] - 2, r[1] + r[3], r[2] + 4, 2); c.fillRect(r[0] - 2, r[1], 2, r[3]); c.fillRect(r[0] + r[2], r[1], 2, r[3]); }
     nine(c, 'bubble', x, y, bw, h);
     draw(c, 'fernsby_face_' + (s.face || 'neutral'), x + 5, y + ((h - 40) >> 1)) || (c.fillStyle = C.green, c.fillRect(x + 6, y + 6, 36, 36));
     lines.forEach((l, i) => text(c, l, x + 50, y + 9 + i * lineH(), { color: C.ink }));
-    if (Math.floor(time * 2) % 2) text(c, '→', x + bw - 14, y + h - 13, { color: C.terra2 });
-    ui.block(0, 0, W, ui.H, () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) { const k = tut.key; save.tut[k] = 1; persist(); tut = null; setFern('idle'); if (k === 'orangery:0') G.st8Once?.('intro_klar'); } });
+    if (gor && mal.length) {
+      ui.block(0, 0, W, ui.H, () => play('fel'));
+      if (at === 'drop') ui.hit(L.drop[0] - 2, L.drop[1] - 2, 28, 28, () => { nasta(); useHint(true); }, { sound: false });
+      else for (const k of (at === 'marker' ? ['x'] : P.kinds)) { const r = L.slots?.[k]; if (r) ui.hit(r[0], r[1], r[2], r[3], () => { if (at === 'marker' && tool !== 'x') tutTool = tool; tool = k; nasta(); }, { sound: 'click' }); }
+    } else {
+      if (Math.floor(time * 2) % 2) text(c, '→', x + bw - 14, y + h - 13, { color: C.terra2 });
+      ui.block(0, 0, W, ui.H, nasta);
+    }
+    // «Hoppa över» finns alltid
+    const sk = t('Hoppa över'), skw = tw(sk, 'small') + 10;
+    nine(c, 'panel_dark', x + bw - skw, y - 13, skw, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
+    text(c, sk, x + bw - skw / 2, y - 10, { font: 'small', align: 'center', color: C.cream });
+    ui.hit(x + bw - skw - 4, y - 18, skw + 8, 20, () => { play('close'); klar(); }, { sound: false });
   }
 
   const scene = {

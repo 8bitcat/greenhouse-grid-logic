@@ -62,7 +62,8 @@ export function plan(now = Date.now()) {
   if (!todayTaken && n >= 2 && new Date(now).getHours() < 19) out.push({ id: IDS.streak, prio: 0, t: at(0, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck i växthuset räddar den!', n) });
   out.push({ id: IDS.tomorrow, prio: 1, t: at(1, usualHour()), body: pick(0) });
   if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 0, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck i växthuset räddar den!', n) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: pick(1) });
+  // 1.2: den som inte kommit tillbaka på tre dagar får veta att det finns nya rum (visas högst tre gånger)
+  out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: (N.nytt12 | 0) < 3 ? t('Nya rum har öppnat i växthuset: Stenpartiet med murgrönan och Pumpalandet väntar på dig.') : pick(1), nytt: (N.nytt12 | 0) < 3 });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Fru Fernsby undrar var du är. Ditt växthus och en gåva väntar.') });
   for (const x of out) { x.t = allowed(x.t); x.title = 'Greenhouse Grid Logic'; }
   const perDay = new Map(), keep = [];
@@ -76,7 +77,7 @@ async function schedule() {
   try {
     await ln.cancel({ notifications: Object.values(IDS).map((id) => ({ id })) }).catch(() => {});
     const list = plan();
-    N.rot = (N.rot + 2) % DAILY_TEXTS.length; persistN();
+    N.rot = (N.rot + 2) % DAILY_TEXTS.length; if (list.some((x) => x.nytt)) N.nytt12 = (N.nytt12 | 0) + 1; persistN();
     if (list.length) await ln.schedule({ notifications: list.map((x) => ({ id: x.id, title: x.title, body: x.body, extra: { open: x.id === IDS.streak ? 'gava' : 'dagens' }, schedule: { at: new Date(x.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }

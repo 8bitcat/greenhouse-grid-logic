@@ -5,9 +5,10 @@ import { assets, draw, drawFoot, animFrame, spr } from './assets.js';
 import { play, music } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist, ROOMS, totalStars } from './state.js';
-import { roomOwned, hasKey } from './kop.js';
+import { roomOwned, hasKey, owns } from './kop.js';
+import { catHome } from './samling.js';
 
-export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need || !!(r.map && hasKey()));
+export const roomOpen = (r) => (r.paid ? roomOwned(r.paid) : totalStars() >= r.need || !!(r.map && hasKey()) || !!(r.pack && owns(r.pack)));
 // rummen som har en egen sal i växthuset (de nya rummen i 1.1 finns bara på kartan)
 export const HOUSE = ROOMS.filter((r) => !r.map);
 // sak nummer g (0, 1, 2 … genom alla rum) låses upp vid så här mycket tillväxt
@@ -67,8 +68,11 @@ export function makeHouse(G, startRoom = null) {
         else if (time - fern.t0 > (fern.mode === 'water' ? 1.6 : 2.5)) { fern.mode = 'walk'; fern.t0 = time; }
         list.push({ y: rh - 4, fern: true });
       }
+      // växthuskatten Morris flyttar in när herbariet har tre kort: han sover i orangeriet och sitter vaken ibland
+      if (open && room.id === 'orangery' && catHome() && spr('cat_morris')) list.push({ y: rh - 8, cat: true });
       // sakerna ritas i manifestets ordning (tecknarens lagerordning), inte sorterade på y
       for (const o of list) {
+        if (o.cat) { const mode = Math.floor(time / 9) % 3 === 2 ? 'sit' : 'sleep', cx = ox + rw - 52; drawFoot(c, 'cat_morris', cx, top + o.y, animFrame('cat_morris', mode, time)); ui.hit(cx - 14, top + o.y - 22, 28, 24, () => say(t('Morris, växthuskatten')), { sound: 'click' }); continue; }
         if (o.fern) { drawFoot(c, 'fernsby', ox + Math.round(fern.x), top + o.y, animFrame('fernsby', fern.mode, time - fern.t0), fern.dir < 0); continue; }
         const s = spr(o.s); if (!s) continue;
         const dr = drops.get(o.it?.key), el = dr !== undefined ? time - dr : 9;

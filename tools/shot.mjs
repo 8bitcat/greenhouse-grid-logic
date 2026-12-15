@@ -13,7 +13,7 @@ const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
 const PORT = 8982;
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
-let only = arg('only'); const lang = process.argv.includes('--en') ? 'en' : 'sv';
+let only = arg('only'); const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv');
 const SIZES = {
   iphone: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
   mini: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
@@ -22,7 +22,10 @@ const SIZES = {
   iap: { viewport: { width: 414, height: 736 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },   // 1242×2208, köpens granskningsbild
   iphone65: { viewport: { width: 414, height: 896 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
 };
-const BUTIK = process.argv.includes('--butik') ? ['pussel', 'damm', 'lost', 'vaxthus_damm', 'pussel_stor', 'karta'] : null;
+// 1.1: tre av sex bilder visar det nya (Stenpartiet, herbariet, Labyrinten). --butik b = samma bilder i en annan ordning
+// (det nya först) till Product Page Optimization-provet → app/store/skarmbilder/<språk>-b/.
+const BUTIK = !process.argv.includes('--butik') ? null : arg('butik') === 'b' ? ['labyrint', 'herbarium', 'sten', 'pussel', 'lost', 'vaxthus_damm'] : ['pussel', 'sten', 'lost', 'herbarium', 'labyrint', 'vaxthus_damm'];
+const BUTIKMAPP = arg('butik') === 'b' ? lang + '-b' : lang;
 const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ipad'] : ['iphone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -30,6 +33,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const seed = (page, js) => page.evaluate(async (src) => { const m = await import('/js/state.js'); new Function('save', 'm', src)(m.save, m); m.persist(); }, js);
 const PROGRESS = `save.stars.orangery = Array.from({length: 22}, (_, i) => (i % 4 === 2 ? 2 : 3)); save.wins = 22; save.growth = 63; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1}; save.days = ['a','b','c','d']; save.placed = null; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
 const FAR = `save.stars.orangery = Array.from({length: 60}, () => 3); save.stars.pond = Array.from({length: 40}, () => 3); save.stars.orchid = Array.from({length: 12}, () => 3); save.wins = 112; save.growth = 336; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1}; save.rare=[1,4]; save.opened = {orangery:1,pond:1,orchid:1,cactus:1};`;
+const ALLT = FAR + `for (const r of ['orchid','cactus','meadow','nursery','winter','palm','rooftop']) save.stars[r] = Array.from({length: 60}, () => 3); save.stars.rockery = Array.from({length: 40}, () => 3); save.stars.patch = Array.from({length: 30}, () => 3); save.stars.maze = Array.from({length: 20}, () => 3); save.wins = 570; save.herb = {}; save.herbInit = 0; save.tut = {'orangery:0':1,'orangery:1':1,'orangery:5':1,'orangery:13':1,'pond:0':1,'orchid:0':1,'rockery:0':1,'patch:0':1,'maze:0':1,'*marks':1,'*err':1}; save.opened = Object.fromEntries(['orangery','pond','orchid','cactus','meadow','nursery','winter','palm','rooftop','rockery','patch','maze'].map((r) => [r, 1]));`;
 async function solveSome(page, frac) {
   await page.evaluate((f) => {
     const sc = window.__gh.G.scene, P = sc.P, T = sc._t; T.skipTut();
@@ -49,6 +53,10 @@ const SCENES = {
   async lost(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('play', { room: 'orangery', index: 22 })); await wait(300); await solveSome(page, 1); await wait(1400); },
   async lost2(page) { await wait(2600); },
   async tak(page) { await seed(page, FAR); await page.evaluate(() => window.__gh.G.goto('play', { room: 'rooftop', index: 83 })); await wait(300); await solveSome(page, 0.5); await wait(1500); },
+  async sten(page) { await seed(page, ALLT); await page.evaluate(() => window.__gh.G.goto('play', { room: 'rockery', index: 40 })); await wait(300); await solveSome(page, 0.6); await wait(1500); },
+  async labyrint(page) { await seed(page, ALLT); await page.evaluate(() => window.__gh.G.goto('play', { room: 'maze', index: 70 })); await wait(300); await solveSome(page, 0.55); await wait(1500); },
+  async herbarium(page) { await seed(page, ALLT); await page.evaluate(async () => { const m = await import('/js/samling.js'); m.initHerb(); window.__gh.G.goto('start'); window.__gh.G.menus.show('album', 0); }); await wait(600); },
+  async butik11(page) { await seed(page, PROGRESS); await page.evaluate(() => { window.__gh.G.goto('start'); window.__gh.G.menus.show('shop', 'garden'); }); await wait(500); },
   async karta(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('map')); await wait(400); },
   async vaxthus(page) { await seed(page, PROGRESS); await page.evaluate(() => window.__gh.G.goto('house')); await wait(9000); },
   async vaxthus_damm(page) { await seed(page, FAR + 'save.placed = Object.fromEntries(Array.from({length:60},(_, i)=>["x"+i,1]));'); await page.evaluate(async () => { const h = await import('/js/house.js'); const m = await import('/js/state.js'); m.save.placed = Object.fromEntries(h.allItems().map((it) => [it.key, 1])); window.__gh.G.goto('house', 'pond'); }); await wait(1200); },
@@ -71,11 +79,12 @@ for (const sz of sizes) {
   page.on('response', (r) => { if (r.status() >= 400) errors.push(r.status() + ': ' + r.url()); });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+  await page.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/greenhouse.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, kod: 'KLM4PQ', namn: { a: 0, v: 0, n: 42 }, vanner: [{ kod: 'ABC234', namn: { a: 2, v: 1, n: 17 }, inne: true, dagens: { t: 102, h: 0, s: 3 }, svit: 9 }, { kod: 'XYZ789', namn: { a: 5, v: 4, n: 63 }, inne: false, dagens: null, svit: 0 }] }) }));
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=${lang}${sz === 'ipad' ? '' : '&safe=1'}`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=${lang}&handelse=0${sz === 'ipad' ? '' : '&safe=1'}`);
   await page.waitForFunction(() => window.__gh?.ready);
   if (BUTIK) {
-    const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', lang); fs.mkdirSync(dir, { recursive: true });
+    const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', BUTIKMAPP); fs.mkdirSync(dir, { recursive: true });
     let n = 0;
     for (const name of BUTIK) { await SCENES[name](page); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
     await ctx.close(); continue;
