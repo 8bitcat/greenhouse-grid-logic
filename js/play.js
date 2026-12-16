@@ -1,7 +1,7 @@
 // Pusselscenen: rabatten, frölådan, tipsen och blomningen när rabatten är löst.
 import { ui, C, text, tw, nine, roundButton, wrap, lineH, fmtTime, icon } from './ui.js';
 import { draw, drawFoot, animFrame, animLen, spr } from './assets.js';
-import { play, music } from './sound.js';
+import { play, ambience } from './sound.js';
 import { t } from './i18n.js';
 import { KIND_ID, violations, lineState, isSolved, hint as findHint, canStand } from './puzzle.js';
 import { save, persist, getLevel, getDaily, tickHints, recordWin, ROOMS } from './state.js';
@@ -364,6 +364,6 @@ export function makePlay(G, spec) {
     _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { noEvent = true; if (tut) { save.tut[tut.key] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
   };
   refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
-  music(daily || (spec.index % 2) ? 'pussel2' : 'pussel');
+  ambience();
   return scene;
 }

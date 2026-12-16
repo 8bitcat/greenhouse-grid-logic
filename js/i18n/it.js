@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': "È sulla mensola dell'Aranciera.",
     'Kom tillbaka i morgon för nästa kort!': 'Torna domani per la prossima carta!',
     'Musik': 'Musica',
+    'Miljöljud': 'Ambiente',
     'Ljud': 'Suoni',
     'Notiser': 'Notifiche',
     'Märk färdiga rader': 'Segna righe complete',

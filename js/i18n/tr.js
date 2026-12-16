@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': "Limonluk'taki rafta duruyor.",
     'Kom tillbaka i morgon för nästa kort!': 'Sonraki kart için yarın yine gel!',
     'Musik': 'Müzik',
+    'Miljöljud': 'Ortam sesi',
     'Ljud': 'Ses',
     'Notiser': 'Bildirimler',
     'Märk färdiga rader': 'Biten satırı işaretle',

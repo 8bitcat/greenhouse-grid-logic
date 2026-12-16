@@ -201,6 +201,7 @@ export const EN = {
 
   // ---------- inställningar (menus.js) ----------
   'Musik': 'Music',
+  'Miljöljud': 'Ambience',
   'Ljud': 'Sound',
   'Notiser': 'Notifications',
   'Märk färdiga rader': 'Mark finished rows',

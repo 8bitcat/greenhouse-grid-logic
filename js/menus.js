@@ -2,7 +2,7 @@
 // fler spel, frågan om notiser och belöningsrutan. Allt ritat i växthusets eget formspråk (ui.js).
 import { ui, C, text, tw, nine, button, roundButton, panel, bar, stars, dim, para, paraH, wrap, lineH, icon, fmtTime, fit } from './ui.js';
 import { draw, animFrame, spr } from './assets.js';
-import { play, isMuted, setMuted, isMusicOff, setMusicOff } from './sound.js';
+import { play, isMuted, setMuted, isMusicOff, setMusicOff, isAmbOff, setAmbOff } from './sound.js';
 import { t, LANG, LANGS, setLang } from './i18n.js';
 import { KIND_ID, KINDS } from './puzzle.js';
 import { save, persist, resetSave, hintWait, ROOMS, totalStars, dayNo, dailyDone, HINT_MAX } from './state.js';
@@ -317,6 +317,7 @@ export function makeMenus(G) {
       dim(c);
       const rows = [
         [t('Musik'), !isMusicOff(), () => setMusicOff(!isMusicOff()), 'music'],
+        [t('Miljöljud'), !isAmbOff(), () => setAmbOff(!isAmbOff()), 'sun'],
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
         [t('Märk färdiga rader'), save.autoX, () => { save.autoX = !save.autoX; persist(); }, 'marker'],

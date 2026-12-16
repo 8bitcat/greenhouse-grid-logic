@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': 'Ada di rak di Rumah Jeruk.',
     'Kom tillbaka i morgon för nästa kort!': 'Kembali besok untuk kartu berikutnya!',
     'Musik': 'Musik',
+    'Miljöljud': 'Suasana',
     'Ljud': 'Suara',
     'Notiser': 'Notifikasi',
     'Märk färdiga rader': 'Tandai baris selesai',

@@ -1,39 +1,48 @@
-// Ljud och musik: filer gjorda med vår lokala AI (Stable Audio Open för effekterna, ACE-Step för musiken, se
-// audio/README.md), spelade med WebAudio. Filerna laddas i bakgrunden efter första trycket. Tills en fil finns, eller
+// Ljud och musik: filer gjorda med vår lokala AI (Stable Audio Open för effekterna, ACE-Step för menymusiken, se
+// audio/README.md), spelade med WebAudio. I pusslet spelas miljöljud i stället för musik: två inspelade ängsslingor
+// (audio/miljo/, fältinspelningar med CC0, godkända av Carl 16 dec) med eget reglage i inställningarna. Filerna laddas i bakgrunden efter första trycket. Tills en fil finns, eller
 // om den inte går att ladda, spelas det gamla syntljudet som reserv. Inga köpta ljud, inget från molnet.
-let ac = null, master = null, sfxBus = null, musicBus = null, muted = false;
+let ac = null, master = null, sfxBus = null, musicBus = null, ambBus = null, muted = false;
 const MASTER = 0.9;
 // ljud och musik av/på var för sig (inställningarna) – sparas i telefonen
-const LJUD_KEY = 'greenhouse.ljud', MUSIK_KEY = 'greenhouse.musik';
-let musicOff = false;
-try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.getItem(MUSIK_KEY) === 'av'; } catch { /* ingen lagring */ }
+const LJUD_KEY = 'greenhouse.ljud', MUSIK_KEY = 'greenhouse.musik', MILJO_KEY = 'greenhouse.miljo';
+let musicOff = false, ambOff = false;
+try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.getItem(MUSIK_KEY) === 'av'; ambOff = localStorage.getItem(MILJO_KEY) === 'av'; } catch { /* ingen lagring */ }
 
 // ---------- tabellerna ----------
 // spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
+// plantera, gräva, pinne, vattna, sida och stäng är svaga filer: de höjdes 16 dec så att de hörs över ängsslingan (prov-mix)
 const SFX = {
   click: { f: 'klick', v: 0.5, j: 0.05 },         // knappar och val
   open: { f: 'oppna', v: 0.45, j: 0.03 },         // en ruta öppnas (fröpåse)
-  close: { f: 'stang', v: 0.4, j: 0.03 },
-  plant: { f: 'plantera', v: 0.6, j: 0.08 },      // ett frö trycks ner
-  dig: { f: 'sudda', v: 0.5, j: 0.06 },           // en växt tas upp
-  mark: { f: 'kryss', v: 0.45, j: 0.08 },         // märkpinnen
+  close: { f: 'stang', v: 0.85, j: 0.03 },
+  plant: { f: 'plantera', v: 1.1, j: 0.08 },      // ett frö trycks ner
+  dig: { f: 'sudda', v: 0.95, j: 0.06 },           // en växt tas upp
+  mark: { f: 'kryss', v: 1.3, j: 0.08 },         // märkpinnen
   fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte / regeln bryts
   rule: { f: 'regel', v: 0.4, j: 0.0 },           // en rad eller kolumn stämmer
   bloom: { f: 'blom', v: 0.5, j: 0.12 },          // en växt slår ut
   solved: { f: 'lost', v: 0.6, j: 0 },            // rabatten är löst
   star: { f: 'stjarna', v: 0.5, j: 0.04 },
   hint: { f: 'tips', v: 0.55, j: 0.04 },
-  water: { f: 'vattna', v: 0.5, j: 0.03 },
+  water: { f: 'vattna', v: 1.0, j: 0.03 },
   gift: { f: 'gava', v: 0.55, j: 0 },
   pot: { f: 'kruka', v: 0.55, j: 0.05 },          // något nytt i växthuset
   room: { f: 'rum', v: 0.55, j: 0 },              // nytt rum
   buy: { f: 'kop', v: 0.55, j: 0 },
-  page: { f: 'sida', v: 0.45, j: 0.05 },
+  page: { f: 'sida', v: 0.9, j: 0.05 },
   bird: { f: 'fagel', v: 0.3, j: 0.1 },
   drip: { f: 'droppe', v: 0.35, j: 0.15 },
 };
 const LOOPS = { amb: { f: 'vaxthus', v: 0.22 } };
-const MUSIC = { meny: { f: 'meny', v: 0.3 }, pussel: { f: 'pussel', v: 0.26 }, pussel2: { f: 'pussel2', v: 0.26 } };
+// Miljöljudet ligger i bakgrunden: tydligt när inget annat låter, men klart under effekterna (mätt med
+// tools/prov-mix.mjs, nivån står i BESLUT.md). amb: slingan går till miljöbussen och startar på ett slumpat ställe.
+const AMB_V = 0.3;
+const MUSIC = {
+  meny: { f: 'meny', v: 0.3 },
+  ang1: { f: 'ang-humlor-1', v: AMB_V, amb: true },
+  ang2: { f: 'ang-humlor-2', v: AMB_V, amb: true },
+};
 
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
@@ -51,13 +60,18 @@ function load(key, path) {
 }
 const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);
-const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/music/${MUSIC[n].f}.m4a`);
+const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/${MUSIC[n].amb ? 'miljo' : 'music'}/${MUSIC[n].f}.m4a`);
+// en ängsslinga är nästan fyra minuter (cirka 85 MB avkodad): bara en i taget ligger i minnet
+function freeAmb(keep) {
+  for (const n in MUSIC) if (MUSIC[n].amb && n !== keep && n !== curName) { const k = musKey(MUSIC[n].f); delete buf[k]; delete pending[k]; }
+}
 function preload() {
-  // önskad låt och ångans slinga först, sedan effekterna en i taget, sist den andra låten; inget blockerar spelet
+  // önskad låt och växthusets slinga först, sedan effekterna en i taget, sist menymusiken och nästa ängsslinga
   const first = want && MUSIC[want] ? loadMusic(want) : Promise.resolve();
   first.then(() => Promise.all(Object.values(LOOPS).map((l) => loadSfx(l.f))))
     .then(() => [...new Set(Object.values(SFX).map((s) => s.f))].reduce((p, f) => p.then(() => loadSfx(f)), Promise.resolve()))
-    .then(() => Promise.all(Object.keys(MUSIC).map(loadMusic)));
+    .then(() => Promise.all(Object.keys(MUSIC).filter((n) => !MUSIC[n].amb).map(loadMusic)))
+    .then(() => { if (!ambOff && !MUSIC[curName]?.amb) loadMusic(ambNext); });
 }
 
 // ---------- grund ----------
@@ -70,6 +84,7 @@ export function unlockAudio() {
       master = ac.createGain(); master.gain.value = muted ? 0 : MASTER; master.connect(ac.destination);
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.36; sfxBus.connect(master);   // som förut (0,32) med volymtabellen
       musicBus = ac.createGain(); musicBus.gain.value = musicOff ? 0 : 1; musicBus.connect(master);
+      ambBus = ac.createGain(); ambBus.gain.value = ambOff ? 0 : 1; ambBus.connect(master);
       preload();
       if (want) { const w = want; want = null; curName = null; music(w); }
     }
@@ -88,6 +103,13 @@ export function setMusicOff(m) {
   if (musicBus) musicBus.gain.setTargetAtTime(musicOff ? 0 : 1, ac.currentTime, 0.05);
 }
 export const isMusicOff = () => musicOff;
+export function setAmbOff(m) {
+  ambOff = !!m;
+  try { localStorage.setItem(MILJO_KEY, ambOff ? 'av' : 'pa'); } catch { /* ingen lagring */ }
+  if (ambBus) ambBus.gain.setTargetAtTime(ambOff ? 0 : 1, ac.currentTime, 0.05);
+  if (ac && !ambOff && MUSIC[curName]?.amb && !cur) { const n = curName; curName = null; music(n); }   // slogs på mitt i en bana
+}
+export const isAmbOff = () => ambOff;
 // i bakgrunden (appen lämnad, skärmen släckt) ska inget låta
 document.addEventListener('visibilitychange', () => {
   if (!ac) return;
@@ -205,23 +227,41 @@ export function music(name) {
     const o = cur; o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(o.g.gain.value, t); o.g.gain.linearRampToValueAtTime(0, t + FADE);
     try { o.src.stop(t + FADE + 0.05); } catch { /* ok */ }
     cur = null;
+    // den gamla ängsslingan släpps ur minnet när den tonat ut, och nästa laddas i förväg
+    if (o.amb) setTimeout(() => { freeAmb(ambNext); if (!ambOff && !MUSIC[curName]?.amb) loadMusic(ambNext); }, (FADE + 0.3) * 1000);
   }
   if (!name) return;
+  const M = MUSIC[name];
+  if (M.amb && ambOff) return;   // avstängt miljöljud laddas inte; setAmbOff startar det
   loadMusic(name).then((b) => {
     if (!b || my !== token) return;
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(MUSIC[name].v, t0 + FADE);
-    src.connect(g); g.connect(musicBus); src.start(t0, trimLoop(src, b)); cur = { src, g };
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(M.v, t0 + FADE);
+    src.connect(g); g.connect(M.amb ? ambBus : musicBus);
+    let off = trimLoop(src, b);
+    if (M.amb) off += Math.random() * ((src.loopEnd || b.duration) - off);   // inte samma första sekunder varje gång
+    src.start(t0, off); cur = { src, g, amb: !!M.amb };
   });
+}
+// Miljöljudet i pusslet: en ängsslinga som fortsätter över banorna. Varje gång man kommer in från menyerna
+// växlar den till den andra slingan (den första slumpas).
+let ambNext = Math.random() < 0.5 ? 'ang1' : 'ang2';
+export function ambience() {
+  if (MUSIC[ac ? curName : want]?.amb) return;
+  const n = ambNext; ambNext = n === 'ang1' ? 'ang2' : 'ang1';
+  music(n);
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
 window.__ghSound = {
   status: () => ({
-    ctx: !!ac, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
+    ctx: !!ac, muted, musicOff, ambOff, music: curName, playing: !!cur, ambV: AMB_V, master: master ? master.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),
     loops: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.lv || 0])),
     loopSynth: Object.fromEntries(Object.entries(loops).map(([n, L]) => [n, L.synth])),
   }),
+  nodes: () => ({ ac, master, sfxBus, musicBus, ambBus }),   // tools/prov-mix.mjs mäter mixen här
+  play: (n) => play(n),
+  amb: (n) => music(n),
 };

@@ -30,15 +30,25 @@ ljudeffekterna med Stable Audio Open 1.0 och musiken med ACE-Step. Skripten ligg
 | `fagel.m4a` | fågelkvitter, två–tre drillar |
 | `vaxthus.m4a` | **slinga**, 20 s sömlös växthusatmosfär (spela med `loop`) |
 
-`audio\music\` (m4a/AAC 112 kbit/s stereo, klippta så att de kan slingas, 2 tagningar per låt och den bästa väljs):
+`audio\music\` (m4a/AAC 112 kbit/s stereo, klippt så att den kan slingas, 2 tagningar och den bästa väljs):
 
 | Fil | Vad |
 |---|---|
-| `meny.m4a` | mjuk lo-fi, kalimba + piano, ~75 bpm, ~60–100 s |
-| `pussel.m4a` | lugnare lo-fi för koncentration, piano + kalimba + vinylbrus, ~70 bpm, ~75–130 s |
-| `pussel2.m4a` | samma stil med akustisk gitarr + kalimba, ~72 bpm, ~75–130 s |
+| `meny.m4a` | mjuk lo-fi, kalimba + piano, ~75 bpm, ~60–100 s (menyerna, kartan och växthuset) |
 
-Längden på musiken beror på var den bästa sömmen hittas (slingan slutar någonstans i låtens sista 45 %).
+`audio\miljo\` – **miljöljud i pusslet i stället för musik** (Carl 16 dec: «öppet fält, äng, humlor som surrar en
+sommardag»). Riktiga fältinspelningar från freesound.org, bara CC0, inte AI. Filerna är kopior ur det gemensamma
+biblioteket `D:\GamesProjects\miljoljud\inspelat\` (källorna står i `KALLOR-ute.md` där). Carl godkände båda 16 dec.
+
+| Fil | Vad |
+|---|---|
+| `ang-humlor-1.m4a` | öppen sommaräng: insekter och syrsor i högt gräs, fåglar, humlor som surrar förbi (227,5 s, −26,4 LUFS) |
+| `ang-humlor-2.m4a` | äng mitt på dagen: gräshoppor, fåglar, bin och humlor nära (222,5 s, −26,7 LUFS) |
+
+Pusselmusiken `pussel.m4a` och `pussel2.m4a` togs bort 16 dec. I koden (`js/sound.js`): `ambience()` startar en slinga
+på ett slumpat ställe, den fortsätter över banorna och växlar till den andra varje gång man kommer in från menyerna.
+Bara en slinga i taget ligger i minnet. Nivå `AMB_V` 0,3 på egen buss med reglaget «Miljöljud» i inställningarna.
+Mixen mäts med `node tools/prov-mix.mjs --slinga ang1|ang2` (effekterna ska ligga 8–16 dB över slingan).
 
 ## Kedjan
 

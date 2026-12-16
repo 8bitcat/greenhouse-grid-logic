@@ -939,15 +939,15 @@ async function del7(t) {
   b = await btns(t);
   // listan rullar när den inte får plats (iPad): då syns inte de nedersta knapparna förrän man rullat
   const helt = await page.evaluate(() => (window.__m.ui.ui.getScroll('settings')?.max || 0) === 0);
-  t.check(helt ? b.length === 12 : b.length >= 10 && b.length <= 12, `inställningarna har ${b.length} knappar, väntade 12 (stäng, fyra reglage, språk, guiden, fler spel, betyg, återställ köp, integritet, börja om)`);
+  t.check(helt ? b.length === 13 : b.length >= 11 && b.length <= 13, `inställningarna har ${b.length} knappar, väntade 13 (stäng, fem reglage, språk, guiden, fler spel, betyg, återställ köp, integritet, börja om)`);
   const snd = () => page.evaluate(() => ({ ...window.__ghSound.status(), notis: window.__m.notify.notisOn(), autoX: window.__gh.save.autoX, mus: localStorage.getItem('greenhouse.musik') ?? localStorage.getItem('greenhouse.music'), opened: window.__opened.slice() }));
   const a0 = await snd();
-  await clickBtn(t, b, 1, 'Musik'); await clickBtn(t, b, 2, 'Ljud'); await clickBtn(t, b, 3, 'Notiser'); await clickBtn(t, b, 4, 'Märk färdiga rader');
+  await clickBtn(t, b, 1, 'Musik'); await clickBtn(t, b, 2, 'Miljöljud'); await clickBtn(t, b, 3, 'Ljud'); await clickBtn(t, b, 4, 'Notiser'); await clickBtn(t, b, 5, 'Märk färdiga rader');
   let a1 = await snd();
-  t.check(a1.musicOff === !a0.musicOff && a1.muted === !a0.muted && a1.notis === !a0.notis && a1.autoX === !a0.autoX, `reglagen slår inte om (${JSON.stringify([a0.musicOff, a1.musicOff, a0.muted, a1.muted, a0.notis, a1.notis, a0.autoX, a1.autoX])})`);
-  await clickBtn(t, b, 1, 'Musik', 'touch'); await clickBtn(t, b, 2, 'Ljud', 'touch'); await clickBtn(t, b, 3, 'Notiser', 'touch'); await clickBtn(t, b, 4, 'Märk färdiga rader', 'touch');
+  t.check(a1.musicOff === !a0.musicOff && a1.ambOff === !a0.ambOff && a1.muted === !a0.muted && a1.notis === !a0.notis && a1.autoX === !a0.autoX, `reglagen slår inte om (${JSON.stringify([a0.musicOff, a1.musicOff, a0.muted, a1.muted, a0.notis, a1.notis, a0.autoX, a1.autoX])})`);
+  await clickBtn(t, b, 1, 'Musik', 'touch'); await clickBtn(t, b, 2, 'Miljöljud', 'touch'); await clickBtn(t, b, 3, 'Ljud', 'touch'); await clickBtn(t, b, 4, 'Notiser', 'touch'); await clickBtn(t, b, 5, 'Märk färdiga rader', 'touch');
   a1 = await snd();
-  t.check(a1.musicOff === a0.musicOff && a1.muted === a0.muted && a1.notis === a0.notis && a1.autoX === a0.autoX, 'reglagen slår inte tillbaka');
+  t.check(a1.musicOff === a0.musicOff && a1.ambOff === a0.ambOff && a1.muted === a0.muted && a1.notis === a0.notis && a1.autoX === a0.autoX, 'reglagen slår inte tillbaka');
   await scrollTo(page, 'settings', 1); b = await btns(t);
   t.check(helt || (await page.evaluate(() => window.__m.ui.ui.getScroll('settings').y > 0)), 'inställningarna går inte att rulla');
   await clickBtn(t, b, -4, 'Betygsätt'); await clickBtn(t, b, -3, 'Återställ köp'); await frames(page, 4); await clickBtn(t, b, -2, 'Integritet');
@@ -972,7 +972,7 @@ async function del7(t) {
   // språkmenyn (1.2, 15 språk): engelska överst, tjeckiska sist (listan rullar på små skärmar), och tillbaka till svenska
   for (const lang of ['en', 'cs', 'sv']) {
     await startBtn(t, 'inst'); await scrollTo(page, 'settings', 0); b = await btns(t);
-    await clickBtn(t, b, 5, 'språkknappen');
+    await clickBtn(t, b, 6, 'språkknappen');
     t.check((await snap(page)).menu === 'lang', 'språkknappen öppnar inte språkmenyn');
     await step(page, 2); await checkRegs(t, 'språkmenyn');
     if (lang === 'cs') await scrollTo(page, 'lang', 1);
@@ -1279,7 +1279,7 @@ async function del8(t) {
   }
   // «Visa guiden igen» i inställningarna
   await startBtn(t, 'inst'); await scrollTo(page, 'settings', 0); b = await btns(t);
-  await clickBtn(t, b, 6, 'Visa guiden igen');
+  await clickBtn(t, b, 7, 'Visa guiden igen');
   s = await snap(page);
   t.check(s.scene === 'play' && s.spec?.room === 'orangery' && s.spec.index === 0 && s.play?.tut?.i === 0 && !s.menu, `«Visa guiden igen» startar inte guiden i bana 1 (scen ${s.scene}, meny ${s.menu})`);
   s = await passTut(t, 'touch');

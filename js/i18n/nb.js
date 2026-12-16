@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': 'Den står på hylla i Orangeriet.',
     'Kom tillbaka i morgon för nästa kort!': 'Kom tilbake i morgen for neste kort!',
     'Musik': 'Musikk',
+    'Miljöljud': 'Miljølyd',
     'Ljud': 'Lyd',
     'Notiser': 'Varsler',
     'Märk färdiga rader': 'Merk ferdige rader',

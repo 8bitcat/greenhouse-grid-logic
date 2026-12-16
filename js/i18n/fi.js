@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': 'Se on hyllyllä Orangeriassa.',
     'Kom tillbaka i morgon för nästa kort!': 'Tule huomenna hakemaan seuraava kortti!',
     'Musik': 'Musiikki',
+    'Miljöljud': 'Taustaäänet',
     'Ljud': 'Äänet',
     'Notiser': 'Ilmoitukset',
     'Märk färdiga rader': 'Merkitse valmiit rivit',

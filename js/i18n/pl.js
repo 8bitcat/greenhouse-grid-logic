@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': 'Stoi na półce w Oranżerii.',
     'Kom tillbaka i morgon för nästa kort!': 'Wróć jutro po następną kartę!',
     'Musik': 'Muzyka',
+    'Miljöljud': 'Odgłosy łąki',
     'Ljud': 'Dźwięk',
     'Notiser': 'Powiadomienia',
     'Märk färdiga rader': 'Oznacz gotowe rzędy',

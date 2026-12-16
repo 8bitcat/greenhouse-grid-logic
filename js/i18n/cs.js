@@ -178,6 +178,7 @@ export default {
     'Den står på hyllan i orangeriet.': 'Stojí na polici v Oranžerii.',
     'Kom tillbaka i morgon för nästa kort!': 'Přijď zítra pro další kartu!',
     'Musik': 'Hudba',
+    'Miljöljud': 'Zvuky louky',
     'Ljud': 'Zvuk',
     'Notiser': 'Oznámení',
     'Märk färdiga rader': 'Značit hotové řady',
