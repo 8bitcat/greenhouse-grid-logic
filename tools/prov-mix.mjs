@@ -1,4 +1,4 @@
-// Mäter mixen i en bana: node tools/prov-mix.mjs [--sek 60] [--slinga ang1|ang2]
+// Mäter mixen i en bana: node tools/prov-mix.mjs [--sek 60] [--slinga ang1|ang2|sjo|djungel|hus] [--min 8 --max 16]
 // Spelar en minut i en bana med de vanliga effekterna (klick, plantera, pinne, regel, blomma, tips, fel, löst …) och
 // mäter miljöbussen (ängsslingan) och effektbussen var för sig, efter bussarnas egna volymer, med ungefärlig
 // K-vägning (högpass 38 Hz + hylla +4 dB från 1,5 kHz, som i LUFS) i fönster om cirka 43 ms.
@@ -7,7 +7,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const SEK = +arg('sek', 60), SLINGA = arg('slinga', ''), PORT = 8987;
+const SEK = +arg('sek', 60), SLINGA = arg('slinga', ''), PORT = 8987, MIN = +arg('min', 8), MAX = +arg('max', 16);
 const srv = await startServer(PORT);
 let browser; try { browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] }); } catch { browser = await chromium.launch({ channel: 'msedge' }); }
 const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, bypassCSP: true });
@@ -18,7 +18,7 @@ await page.waitForFunction(() => window.__gh?.ready, null, { timeout: 20000 });
 await page.touchscreen.tap(200, 300); await page.mouse.click(200, 300);
 await page.evaluate((n) => { window.__gh.G.goto('play', { room: 'orangery', index: 5 }); if (n) window.__ghSound.amb(n); }, SLINGA);
 // vänta tills alla effekter och slingan är laddade och slingan har tonat in
-await page.waitForFunction(() => { const s = window.__ghSound.status(); return s.loaded.length >= 23 && s.playing; }, null, { timeout: 60000 });
+await page.waitForFunction(() => { const s = window.__ghSound.status(); return s.loaded.length >= 23 && s.ambPlaying; }, null, { timeout: 60000 });
 await page.waitForTimeout(4000);
 
 const ut = await page.evaluate(async (SEK) => {
@@ -59,11 +59,11 @@ for (const [n, t] of ut.slag) {
   if (w.length) (per[n] ||= []).push(db(Math.max(...w)));
 }
 const rad = Object.entries(per).map(([n, v]) => [n, med(v)]).sort((a, b) => b[1] - a[1]);
-console.log(`slinga ${ut.status.music}, AMB_V ${ut.status.ambV}, ${ut.A.length} fönster på ${SEK} s (${ut.sr} Hz)`);
+console.log(`slinga ${ut.status.amb}, gain ${ut.status.ambV}, ${ut.A.length} fönster på ${SEK} s (${ut.sr} Hz)`);
 console.log(`miljöbussen:  medel ${ambMedel.toFixed(1)} dB · 10 % ${amb10.toFixed(1)} · 90 % ${amb90.toFixed(1)}`);
 console.log(`effektbussen: grund (växthusets sus) ${grund.toFixed(1)} dB`);
 for (const [n, v] of rad) console.log(`  ${n.padEnd(8)} ${v.toFixed(1)} dB   ${(v - ambMedel >= 0 ? '+' : '') + (v - ambMedel).toFixed(1)} dB över slingan`);
 const diff = med(rad.map((r) => r[1])) - ambMedel, lagst = Math.min(...rad.map((r) => r[1])) - ambMedel;
-const ok = ambP.length > 500 && ambMedel > -70 && diff >= 8 && diff <= 16 && lagst >= 5;
-console.log((ok ? '✓ ' : '✗ ') + `medianeffekten ligger ${diff.toFixed(1)} dB över slingan, den svagaste ${lagst.toFixed(1)} dB (krav: 8–16 dB och minst 5 dB)`);
+const ok = ambP.length > 500 && ambMedel > -70 && diff >= MIN && diff <= MAX && lagst >= 5;
+console.log((ok ? '✓ ' : '✗ ') + `medianeffekten ligger ${diff.toFixed(1)} dB över slingan, den svagaste ${lagst.toFixed(1)} dB (krav: ${MIN}–${MAX} dB och minst 5 dB)`);
 process.exit(ok ? 0 : 1);

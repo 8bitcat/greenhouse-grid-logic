@@ -49,7 +49,9 @@ const WWW = path.join(APP, 'www');
 const alla = [];
 (function ga(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) ga(p); else alla.push(p); } })(WWW);
 alla.sort();
-const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
+// Slingorna med Sonniss-licens får inte spridas som lösa filer: de ligger bara i App Store-bygget (js/sound.js: bygge)
+const BARA_BYGGE = /^audio\/miljo\/(sjo_klucks|djungel_morgon)\.m4a$/;
+const files = alla.filter((p) => !BARA_BYGGE.test(path.relative(WWW, p).split(path.sep).join('/'))).map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
 if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet är inte ${V}`);

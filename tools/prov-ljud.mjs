@@ -4,7 +4,7 @@
 // Bara en ängsslinga i taget laddas (de är långa); provet öppnar sedan en bana och ser att slingan spelas.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
-const PORT = 8986;
+const PORT = 8986, UTAN = process.argv.includes('--utan');   // --utan: som på webben, utan slingorna som bara ligger i bygget
 const srv = await startServer(PORT);
 let browser; try { browser = await chromium.launch({ channel: 'chrome' }); } catch { browser = await chromium.launch({ channel: 'msedge' }); }
 const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, bypassCSP: true });
@@ -28,6 +28,7 @@ await ctx.addInitScript(() => {
 });
 const page = await ctx.newPage();
 for (const u of ['**/stats.8bitcat.io/**', '**/greenhouse.8bitcat.io/**', '**/appar.8bitcat.io/**', '**/8bitcat.github.io/**']) await page.route(u, (r) => r.fulfill({ status: 204, body: '' }));
+if (UTAN) await page.route(/audio\/miljo\/(sjo_klucks|djungel_morgon)\.m4a/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=sv`);
 await page.waitForFunction(() => window.__gh?.ready, null, { timeout: 20000 });
 await page.touchscreen.tap(200, 300); await page.mouse.click(200, 300);
@@ -40,9 +41,25 @@ const iBana = await page.evaluate(() => window.__ghSound.status());
 await page.evaluate(() => window.__gh.G.goto('start'));
 await page.waitForTimeout(4000);
 const iMeny = await page.evaluate(() => window.__ghSound.status());
+// rummens egna slingor: sjö i Dammrummet, djungel i Orkidéloftet, växthusslingan i husvyn (under menymusiken, i
+// stället för det gjorda suset) – och bara en miljöslinga i taget i minnet
+const rum = {};
+for (const r of ['pond', 'orchid']) {
+  await page.evaluate((r) => window.__gh.G.goto('play', { room: r, index: 0 }), r);
+  await page.waitForTimeout(1600); await page.waitForFunction(() => window.__ghSound.status().ambPlaying, null, { timeout: 15000 });
+  rum[r] = await page.evaluate(() => window.__ghSound.status().amb);
+}
+await page.evaluate(() => window.__gh.G.goto('house'));
+await page.waitForFunction(() => window.__ghSound.status().ambPlaying, null, { timeout: 15000 });
+await page.mouse.click(200, 12); await page.waitForTimeout(3000);
+let st = await page.evaluate(() => window.__ghSound.status());
+rum.house = st.amb; rum.husMusik = st.music; rum.husSus = st.loops.amb; rum.miljo = st.loaded.filter((k) => /ang-humlor|sjo_|djungel_|vaxthus_inne/.test(k));
+await page.evaluate(() => window.__gh.G.goto('start'));
+await page.waitForTimeout(600); await page.mouse.click(200, 12); await page.waitForTimeout(300);
+rum.susEfter = (await page.evaluate(() => window.__ghSound.status())).loops.amb;
 s = await page.evaluate(() => window.__ljud);
-console.log(JSON.stringify(s), iBana.music, iBana.playing, iMeny.music, iMeny.loaded.filter((k) => /ang/.test(k)));
+console.log(JSON.stringify(s), iBana.amb, iBana.ambPlaying, iMeny.music, JSON.stringify(rum), iMeny.loaded.filter((k) => /ang/.test(k)));
 const angar = iMeny.loaded.filter((k) => /ang-humlor/.test(k));
-const ok = s.hamtade === 24 && s.avkodade === 24 && s.fel === 0 && s.spelade >= 3 && /^ang[12]$/.test(iBana.music) && iBana.playing && iMeny.music === 'meny' && angar.length === 1 && !angar[0].endsWith(iBana.music.slice(-1));
+const ok = s.hamtade === s.avkodade && s.avkodade >= (UTAN ? 24 : 27) && s.fel === 0 && s.spelade >= 3 && /^ang[12]$/.test(iBana.amb) && iBana.ambPlaying && iBana.music === null && iMeny.music === 'meny' && iMeny.amb === null && angar.length === 1 && !angar[0].endsWith(iBana.amb.slice(-1)) && (UTAN ? /^ang/.test(rum.pond) && /^ang/.test(rum.orchid) : rum.pond === 'sjo' && rum.orchid === 'djungel') && rum.house === 'hus' && rum.husMusik === 'meny' && rum.husSus === 0 && rum.susEfter > 0 && rum.miljo.length === 1;
 console.log((ok ? '✓ ' : '✗ ') + `status 0: ${s.avkodade} av ${s.hamtade} ljudfiler avkodade (${Math.round(s.sek)} s ljud), ${s.spelade} filljud startade (musiken)`);
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 5000))]); srv.close(); process.exit(ok ? 0 : 1);

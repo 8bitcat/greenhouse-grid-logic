@@ -45,10 +45,26 @@ biblioteket `D:\GamesProjects\miljoljud\inspelat\` (källorna står i `KALLOR-ut
 | `ang-humlor-1.m4a` | öppen sommaräng: insekter och syrsor i högt gräs, fåglar, humlor som surrar förbi (227,5 s, −26,4 LUFS) |
 | `ang-humlor-2.m4a` | äng mitt på dagen: gräshoppor, fåglar, bin och humlor nära (222,5 s, −26,7 LUFS) |
 
-Pusselmusiken `pussel.m4a` och `pussel2.m4a` togs bort 16 dec. I koden (`js/sound.js`): `ambience()` startar en slinga
+**Slingor ur ljudbiblioteket** (`D:\GamesProjects\ljudbibliotek\slingor\`, Carls ja på «Slingor att godkänna» 16 dec):
+
+| Fil | Var | Nivå | Licens |
+|---|---|---|---|
+| `vaxthus_inne.m4a` | växthuset (husvyn), under menymusiken, i stället för det gjorda suset `vaxthus.m4a` | gain 0,09: 12,5 dB under medianeffekten | CC0 1.0 (WhiteNoiseSleeper, freesound 725603) |
+| `sjo_klucks.m4a` | banorna i Dammrummet, i stället för ängen | gain 0,096: 14,1 dB under | Sonniss GameAudioGDC (Soundrangers) – **bara i App Store-bygget** |
+| `djungel_morgon.m4a` | banorna i Orkidéloftet, i stället för ängen | gain 0,076: 16,0 dB under | Sonniss GameAudioGDC (Soundrangers) – **bara i App Store-bygget** |
+
+**Sonniss-filerna får inte spridas som lösa filer** (regel från App Store-läget 17 dec). De står därför i `.gitignore`
+(repot och GitHub Pages är publika) och `app/paket.mjs` tar inte med dem i självuppdateringens paket. De ligger bara
+i den här mappen på byggdatorn och följer med i App Store-bygget. Saknas en av dem (webben, självuppdaterad app, ny
+klon) spelas ängen i stället (`bygge: true` i `js/sound.js`). Hämta dem igen ur ljudbiblioteket vid en ny klon.
+Ingen av de tre kräver erkännande. Prov: `node tools/prov-ljud.mjs` (med filerna) och `--utan` (som på webben).
+
+Pusselmusiken `pussel.m4a` och `pussel2.m4a` togs bort 16 dec. I koden (`js/sound.js`): `ambience(rum)` startar rummets slinga
 på ett slumpat ställe, den fortsätter över banorna och växlar till den andra varje gång man kommer in från menyerna.
 Bara en slinga i taget ligger i minnet. Nivå `AMB_V` 0,3 på egen buss med reglaget «Miljöljud» i inställningarna.
-Mixen mäts med `node tools/prov-mix.mjs --slinga ang1|ang2` (effekterna ska ligga 8–16 dB över slingan).
+Miljöljudet har en egen kanal skild från musiken, så växthusslingan kan ligga under menymusiken.
+Mixen mäts med `node tools/prov-mix.mjs --slinga ang1|ang2|sjo|djungel|hus` (effekterna ska ligga 8–16 dB över slingan;
+djungeln ligger med flit på 16).
 
 ## Kedjan
 

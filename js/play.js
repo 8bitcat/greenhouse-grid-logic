@@ -364,6 +364,6 @@ export function makePlay(G, spec) {
     _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { noEvent = true; if (tut) { save.tut[tut.key] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
   };
   refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
-  ambience();
+  ambience(daily ? 'daily' : spec.room);   // rummets miljöljud: sjö i Dammrummet, djungel i Orkidéloftet, annars ängen
   return scene;
 }

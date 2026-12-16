@@ -2,7 +2,7 @@
 // som är upplåst (rum, saker, växter), som menyerna och kartan använder.
 import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para } from './ui.js';
 import { assets, draw, drawFoot, animFrame, spr } from './assets.js';
-import { play, music } from './sound.js';
+import { play, music, ambience } from './sound.js';
 import { t } from './i18n.js';
 import { save, persist, ROOMS, totalStars } from './state.js';
 import { roomOwned, hasKey, owns } from './kop.js';
@@ -39,7 +39,7 @@ export function makeHouse(G, startRoom = null) {
   const fern = { x: 90, dir: 1, mode: 'walk', t0: 0 };
   const flies = [0, 1, 2].map((i) => ({ x: 40 + i * 70, y: 60 + i * 20, ph: i * 2.1, s: i % 2 ? 'butterfly_a' : 'butterfly_b' }));
   const say = (s) => { toast = { s, life: 2.4 }; };
-  music('meny');
+  music('meny'); ambience('house');   // den inspelade växthusslingan under musiken
 
   return {
     name: 'house',

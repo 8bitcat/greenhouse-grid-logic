@@ -1,7 +1,7 @@
 // Startskärmen och växthuskartan (rummen och deras banor).
 import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, stars } from './ui.js';
 import { draw, drawFoot, animFrame, spr } from './assets.js';
-import { play, music } from './sound.js';
+import { play, music, ambience } from './sound.js';
 import { t } from './i18n.js';
 import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
 import { giftReady, streakNow, gv } from './gavor.js';
@@ -13,7 +13,7 @@ import { productLive } from './shop.js';
 
 export function makeStart(G) {
   let time = 0;
-  music('meny');
+  music('meny'); ambience(null);
   const flies = [0, 1].map((i) => ({ ph: i * 2.4, s: i ? 'butterfly_a' : 'butterfly_b' }));
   const snow = Array.from({ length: 26 }, (_, i) => ({ x: (i * 53) % 264, ph: i * 1.7, v: 9 + (i % 5) * 3 }));
   return {
@@ -60,7 +60,7 @@ export function makeStart(G) {
 export function makeMap(G, startRoom = null) {
   let time = 0;
   let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || save.lastRoom || 'orangery')));
-  music('meny');
+  music('meny'); ambience(null);
   return {
     name: 'map',
     draw(c, dt) {

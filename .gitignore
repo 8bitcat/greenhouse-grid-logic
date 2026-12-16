@@ -9,3 +9,7 @@ __pycache__/
 bygg-*.log
 .vscode/
 app/store/*.mp4
+
+# Slingor med Sonniss-licens: får inte ligga som lösa filer i ett publikt repo (bara i App Store-bygget, se audio/README.md)
+audio/miljo/sjo_klucks.m4a
+audio/miljo/djungel_morgon.m4a
