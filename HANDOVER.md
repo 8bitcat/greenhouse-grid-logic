@@ -19,3 +19,9 @@
 - Push till GitHub kräver 8bitcat-kontots token per kommando (byt inte aktivt gh-konto).
 - Prov: `node tools/prov-ljud.mjs` (ljudfilerna med status 0 som på iPhone, 27 av 27 ska avkodas, rätt slinga i varje rum; `--utan` provar som på webben utan Sonniss-filerna), `node tools/prov-mix.mjs [--slinga sjo|djungel|hus]` (mixen, effekterna 8–16 dB över slingan), `node tools/prov.mjs` (hela, cirka 30 min), `node tools/prov-12.mjs [--lang de]` (det nya), `node tools/i18n-sprak.mjs`.
 - Butiksbilder: `node tools/shot.mjs --lang en --butik a|b`. Beslut står i BESLUT.md.
+
+## Inför nästa App Store-bygge: Sonniss-slingorna (App Store-läget 2026-12-17)
+
+En självuppdatering byter hela spelpaketet, så Sonniss-filer som ligger inbäddade i paketet försvinner vid nästa självuppdatering.
+Rekommenderat val tills Carl säger annat: lägg sjo_klucks och djungel_morgon i en egen mapp i app-skalet, utanför självuppdateringens
+paket. Spelet laddar dem därifrån och faller tillbaka på ängen (CC0) om de saknas. Filerna får inte hamna på GitHub Pages.
