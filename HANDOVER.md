@@ -25,3 +25,4 @@
 En självuppdatering byter hela spelpaketet, så Sonniss-filer som ligger inbäddade i paketet försvinner vid nästa självuppdatering.
 Rekommenderat val tills Carl säger annat: lägg sjo_klucks och djungel_morgon i en egen mapp i app-skalet, utanför självuppdateringens
 paket. Spelet laddar dem därifrån och faller tillbaka på ängen (CC0) om de saknas. Filerna får inte hamna på GitHub Pages.
+Färdigt recept att kopiera: hollowmere-motel-night-desk HANDOVER.md «Inför nästa bygge» (commit d83ef27): res/miljo via forbered.sh + xtool.yml, tillägget MiljoPlugin, laddning via Capacitor.convertFileSrc.
