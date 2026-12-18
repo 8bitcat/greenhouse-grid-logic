@@ -5,10 +5,10 @@ import { draw, animFrame, spr } from './assets.js';
 import { play, isMuted, setMuted, isMusicOff, setMusicOff, isAmbOff, setAmbOff } from './sound.js';
 import { t, LANG, LANGS, setLang } from './i18n.js';
 import { KIND_ID, KINDS } from './puzzle.js';
-import { save, persist, resetSave, hintWait, ROOMS, totalStars, dayNo, dailyDone, HINT_MAX } from './state.js';
+import { save, persist, resetSave, hintWait, ROOMS, totalStars, dayNo, dailyDone, HINT_MAX, levelCount } from './state.js';
 import { PRODUCTS, ORDER, owns, hasKey } from './kop.js';
 import { buy, restore, priceText, canBuy, productLive } from './shop.js';
-import { offerOn, offerLeft } from './erbjudande.js';
+import { offerOn, offerLeft, offerBand } from './erbjudande.js';
 import { HERB_NEED, herbCount, herbHas, herbCards, PINS, hasPin, setPin } from './samling.js';
 import { DIPLOM, dipHas, dipProgress, dipCount } from './diplom.js';
 import { EV_NAME, EV_STEG, evDaysLeft, evProgress, evClaim } from './handelse.js';
@@ -84,7 +84,8 @@ export function makeMenus(G) {
 
     win(c) {
       const r = arg, el = time - t0, w = PW(), nu = nextUnlock();
-      const h = 178 + (r.daily ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
+      const band = !r.daily && offerBand();
+      const h = 178 + (r.daily ? 26 : 0) + (band ? 26 : 0), [x, y0] = center(w, h), y = y0 + Math.round(Math.max(0, 1 - el * 4) * 40);
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
       nine(c, 'ribbon', x + 18, y - 8, w - 36, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
@@ -114,6 +115,8 @@ export function makeMenus(G) {
       yy += 34;
       const news = G.pendingItems();
       if (news) { const forst = G.pendingFirst?.(); button(c, p.x + 4, yy, p.w - 8, 22, forst ? fit(t('Nytt: {0}', t(forst.sv)), p.w - 40) : t('Nytt i växthuset!'), () => { M.hide(); G.goto('house'); }, { color: 'yellow', icon: 'home', dot: true }); yy += 26; }
+      // startpaketet som ett band: priset står på knappen och köpet görs här, utan att lämna rutan
+      if (band) { button(c, p.x + 4, yy, p.w - 8, 22, fit(t('Startpaketet') + ' · ' + (priceText('start') || t('Köp')), p.w - 40), () => { G.st8Once?.('erbjudande_band_tryck'); doBuy('start'); }, { color: 'yellow', icon: 'gift', font: 'med' }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
         button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });   // vänlistan över startskärmen: annars står man kvar på den lösta rabatten när listan stängs
@@ -158,7 +161,11 @@ export function makeMenus(G) {
       dim(c);
       // nya produkter visas först när App Store har gett ett pris, startpaketet bara medan erbjudandet gäller
       const list = ORDER.filter((k) => productLive(k) && (!PRODUCTS[k].offer || offerOn()));
-      const w = PW(), RH = (k) => Math.max(k === 'key' ? 64 : 50, 30 + paraH(t(PRODUCTS[k].desc), w - 108, 'small', 8)), total = list.reduce((a, k) => a + RH(k), 0);
+      // vad köpet ger, i siffror och bilder: rummen och banorna som öppnas och växterna som finns där
+      const rumFor = (k) => (k === 'key' ? ROOMS.filter((r) => r.paid || r.map) : k === 'garden' ? ROOMS.filter((r) => r.pack === 'garden') : k === 'cactus' ? ROOMS.filter((r) => r.paid === 'cactus') : []);
+      const siffror = (k) => { const rr = rumFor(k); return rr.length > 1 ? t('{0} rum · {1} banor', rr.length, rr.reduce((a, r) => a + levelCount(r.id), 0)) : ''; };
+      const vaxter = (k) => { let v = ''; for (const r of rumFor(k)) for (const ch of r.plants) if (!v.includes(ch)) v += ch; return [...v]; };
+      const w = PW(), RH = (k) => Math.max(k === 'key' ? 64 : 50, 30 + paraH(t(PRODUCTS[k].desc), w - 108, 'small', 8) + (siffror(k) ? 10 : 0) + (vaxter(k).length ? 18 : 0)), total = list.reduce((a, k) => a + RH(k), 0);
       const listH = Math.min(total, ui.H - ui.safeT - ui.safeB - 126), h = 58 + listH + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
       const sc = ui.scroll('shop', p.x, p.y + 2, p.w, listH, total);
       if (hopp !== t0) { hopp = t0; let o = 0; for (const k of list) { if (k === arg) break; o += RH(k); } sc.y = list.includes(arg) ? Math.max(0, Math.min(sc.max, o - 8)) : 0; }
@@ -171,7 +178,10 @@ export function makeMenus(G) {
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 6, yy + 6);
         text(c, t(pr.name), p.x + 26, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
-        para(c, t(pr.desc), p.x + 26, yy + 18, Math.min(p.w - 90, w - 108), { font: 'small', color: big ? C.cream : C.green3, lh: 8 });
+        const sf = siffror(k), vx = vaxter(k);
+        if (sf) text(c, sf, p.x + 26, yy + 18, { font: 'small', color: big ? C.sun : C.terra2 });
+        para(c, t(pr.desc), p.x + 26, yy + (sf ? 28 : 18), Math.min(p.w - 90, w - 108), { font: 'small', color: big ? C.cream : C.green3, lh: 8 });
+        vx.forEach((ch, i) => draw(c, 'icon_' + KIND_ID[ch], p.x + 26 + i * 20, yy + rowH - 26));
         const bw = 54;
         if (own) { icon(c, 'check', p.x + p.w - 36, yy + rowH - 30); }
         else {

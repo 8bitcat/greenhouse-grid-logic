@@ -411,5 +411,6 @@ export const EN = {
   'Lös 1 bana till först': 'Solve 1 more level first',
   'Lös {0} banor till först': 'Solve {0} more levels first',
   'Prova en bana': 'Try a level',
+  '{0} rum · {1} banor': '{0} rooms · {1} levels',
   'Provbanan är löst': 'Trial level solved',
 };
