@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Nuevo: tres salas con hiedra y calabazas, herbario, 15 diplomas y la Fiesta de i
 
 **Description**
 ```
-Greenhouse Grid Logic es un tranquilo juego de lógica en pixel art. Cada puzle es un parterre, y cada planta tiene su propio deseo. Los carteles que rodean el parterre indican cuántas plantas hay en cada fila y en cada columna. Nunca tendrás que adivinar: cada parterre tiene una única solución.
+Plant Logic es un tranquilo juego de lógica en pixel art. Cada puzle es un parterre, y cada planta tiene su propio deseo. Los carteles que rodean el parterre indican cuántas plantas hay en cada fila y en cada columna. Nunca tendrás que adivinar: cada parterre tiene una única solución.
 
 CADA PLANTA TIENE UN DESEO
 El girasol quiere sol y ningún otro girasol a su alrededor. El helecho quiere sombra y compañía. La seta crece junto a un tronco. El nenúfar flota en el estanque, la orquídea quiere toda su fila para ella sola, el cactus quiere que lo dejen tranquilo al sol y los tulipanes siempre crecen en pareja. La hiedra trepa junto a una piedra, y la calabaza quiere espacio incluso en diagonal.
@@ -42,13 +42,12 @@ Creado por 8bitcat.
 
 **What's New**
 ```
-La mayor actualización hasta ahora:
-• Tres salas nuevas: La Rocalla, El Calabazar y El Laberinto – 216 parterres nuevos
-• Dos plantas nuevas: la hiedra, que trepa junto a las piedras, y la calabaza, que quiere espacio
-• El herbario: colecciona una carta de cada planta y conoce al gato Morris
-• 15 diplomas, estacas nuevas y clasificaciones en Game Center
-• La Fiesta de invierno: una tarea al día y un regalo de la señora Fernsby
-• Ahora en 15 idiomas
+Greenhouse Grid Logic tiene nuevo nombre: Plant Logic. El mismo jardín, con más que hacer:
+• Jardín de la semana: resuelve los siete parterres del día y gana una maceta rara
+• 120 parterres maestros: diez parterres muy difíciles en cada sala
+• Parterre exprés: ¿cuántos parterres resuelves en 3 minutos?
+• Mover cosas: ordena tu invernadero a tu gusto
+• Prueba un nivel en cada sala cerrada
 ```
 
 **Keywords**

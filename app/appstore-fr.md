@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Nouveau : trois salles avec lierre et potirons, un herbier, 15 diplômes et la F
 
 **Description**
 ```
-Greenhouse Grid Logic est un jeu de logique paisible en pixel art. Chaque puzzle est un parterre, et chaque plante a son propre souhait. Les panneaux autour du parterre indiquent combien de plantes compte chaque ligne et chaque colonne. Jamais besoin de deviner – chaque parterre n'a qu'une seule solution.
+Plant Logic est un jeu de logique paisible en pixel art. Chaque puzzle est un parterre, et chaque plante a son propre souhait. Les panneaux autour du parterre indiquent combien de plantes compte chaque ligne et chaque colonne. Jamais besoin de deviner – chaque parterre n'a qu'une seule solution.
 
 CHAQUE PLANTE A UN SOUHAIT
 Le tournesol veut du soleil et aucun autre tournesol autour de lui. La fougère veut de l'ombre et de la compagnie. L'amanite pousse à côté d'une bûche. Le nénuphar flotte dans la mare, l'orchidée veut toute sa ligne pour elle seule, le cactus veut rester tranquille au soleil et les tulipes poussent toujours par deux. Le lierre grimpe à côté d'une pierre, et le potiron veut de la place, même en diagonale.
@@ -42,13 +42,12 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-La plus grande mise à jour à ce jour :
-• Trois nouvelles salles : la Rocaille, le Champ de potirons et le Labyrinthe – 216 nouveaux parterres
-• Deux nouvelles plantes : le lierre, qui grimpe près des pierres, et le potiron, qui veut de la place
-• L'herbier : collectionne une carte pour chaque plante et rencontre le chat Morris
-• 15 diplômes, de nouveaux piquets et des classements Game Center
-• La Fête d'hiver : une mission par jour et un cadeau de Mme Fernsby
-• Désormais en 15 langues
+Greenhouse Grid Logic change de nom : Plant Logic. Le même jardin, avec plus à faire :
+• Jardin de la semaine : résous les sept parterres du jour et gagne un pot rare
+• 120 parterres de maître : dix parterres très corsés dans chaque salle
+• Parterre éclair : combien de parterres en 3 minutes ?
+• Déplacer les objets : aménage ta serre comme tu veux
+• Essaie un niveau dans chaque salle fermée
 ```
 
 **Keywords**

@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Novità: tre sale con edera e zucche, un erbario, 15 diplomi e la Festa d'invern
 
 **Description**
 ```
-Greenhouse Grid Logic è un tranquillo gioco di logica in pixel art. Ogni rompicapo è un'aiuola, e ogni pianta ha il suo desiderio. I cartelli intorno all'aiuola dicono quante piante ci sono in ogni riga e in ogni colonna. Non devi mai tirare a indovinare: ogni aiuola ha una sola soluzione.
+Plant Logic è un tranquillo gioco di logica in pixel art. Ogni rompicapo è un'aiuola, e ogni pianta ha il suo desiderio. I cartelli intorno all'aiuola dicono quante piante ci sono in ogni riga e in ogni colonna. Non devi mai tirare a indovinare: ogni aiuola ha una sola soluzione.
 
 OGNI PIANTA HA UN DESIDERIO
 Il girasole vuole il sole e nessun altro girasole intorno. La felce vuole ombra e compagnia. Il fungo cresce accanto a un ceppo. La ninfea galleggia nello stagno, l'orchidea vuole tutta la riga per sé, il cactus vuole starsene in pace al sole e i tulipani crescono sempre in coppia. L'edera si arrampica accanto a una pietra, e la zucca vuole spazio anche in diagonale.
@@ -42,13 +42,12 @@ Creato da 8bitcat.
 
 **What's New**
 ```
-L'aggiornamento più grande finora:
-• Tre nuove sale: il Giardino roccioso, l'Orto delle zucche e il Labirinto – 216 nuove aiuole
-• Due nuove piante: l'edera, che si arrampica accanto alle pietre, e la zucca, che vuole spazio
-• L'erbario: colleziona una carta per ogni pianta e incontra il gatto Morris
-• 15 diplomi, nuovi paletti e classifiche in Game Center
-• La Festa d'inverno: una missione al giorno e un regalo della signora Fernsby
-• Ora in 15 lingue
+Greenhouse Grid Logic ha un nuovo nome: Plant Logic. Lo stesso giardino, con più cose da fare:
+• Giardino della settimana: risolvi le sette aiuole del giorno e vinci un vaso raro
+• 120 aiuole da maestro: dieci aiuole molto difficili in ogni stanza
+• Aiuola lampo: quante aiuole risolvi in 3 minuti?
+• Sposta le cose: sistema la serra come piace a te
+• Prova un livello in ogni stanza chiusa
 ```
 
 **Keywords**

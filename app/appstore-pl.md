@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Nowość: trzy pokoje z bluszczem i dyniami, zielnik, 15 dyplomów i Zimowy fest
 
 **Description**
 ```
-Greenhouse Grid Logic to spokojna gra logiczna w stylu pixel art. Każda łamigłówka to grządka, a każda roślina ma własne życzenie. Tabliczki wokół grządki mówią, ile roślin ma rosnąć w każdym rzędzie i każdej kolumnie. Nigdy nie musisz zgadywać – każda grządka ma dokładnie jedno rozwiązanie.
+Plant Logic to spokojna gra logiczna w stylu pixel art. Każda łamigłówka to grządka, a każda roślina ma własne życzenie. Tabliczki wokół grządki mówią, ile roślin ma rosnąć w każdym rzędzie i każdej kolumnie. Nigdy nie musisz zgadywać – każda grządka ma dokładnie jedno rozwiązanie.
 
 KAŻDA ROŚLINA MA ŻYCZENIE
 Słonecznik chce słońca i żadnego innego słonecznika wokół siebie. Paproć chce cienia i towarzystwa. Muchomor rośnie obok kłody. Lilia wodna unosi się na stawie, storczyk chce mieć cały rząd dla siebie, kaktus chce mieć spokój w słońcu, a tulipany zawsze rosną parami. Bluszcz pnie się obok kamienia, a dynia chce mieć miejsce także na ukos.
@@ -42,13 +42,12 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Największa aktualizacja do tej pory:
-• Trzy nowe pokoje: Skalniak, Dyniowe poletko i Labirynt – 216 nowych grządek
-• Dwie nowe rośliny: bluszcz, który pnie się przy kamieniach, i dynia, która chce mieć miejsce
-• Zielnik: zbierz kartę każdej rośliny i poznaj kota Morrisa
-• 15 dyplomów, nowe patyczki i rankingi w Game Center
-• Zimowy festiwal: codzienne zadanie i prezent od pani Fernsby
-• Teraz w 15 językach
+Greenhouse Grid Logic ma nową nazwę: Plant Logic. Ten sam ogród, więcej do zrobienia:
+• Ogród tygodnia: rozwiąż siedem grządek dnia i wygraj rzadką doniczkę
+• 120 grządek mistrza: dziesięć bardzo trudnych grządek w każdym pokoju
+• Szybka grządka: ile grządek rozwiążesz w 3 minuty?
+• Przestaw rzeczy: urządź szklarnię po swojemu
+• Wypróbuj poziom w każdym zamkniętym pokoju
 ```
 
 **Keywords**

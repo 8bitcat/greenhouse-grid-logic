@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Nytt: tre rom med eføy og gresskar, et herbarium å fylle, 15 diplomer og Vinte
 
 **Description**
 ```
-Greenhouse Grid Logic er et rolig logikkspill i pikselstil. Hver oppgave er et bed, og hver plante har sitt eget ønske. Skiltene rundt bedet forteller hvor mange planter hver rad og kolonne skal ha. Du trenger aldri å gjette – hvert bed har nøyaktig én løsning.
+Plant Logic er et rolig logikkspill i pikselstil. Hver oppgave er et bed, og hver plante har sitt eget ønske. Skiltene rundt bedet forteller hvor mange planter hver rad og kolonne skal ha. Du trenger aldri å gjette – hvert bed har nøyaktig én løsning.
 
 HVER PLANTE HAR ET ØNSKE
 Solsikken vil ha sol og ingen andre solsikker rundt seg. Bregnen vil ha skygge og selskap. Fluesoppen vokser inntil en trestokk. Vannliljen flyter i dammen, orkideen vil ha hele raden for seg selv, kaktusen vil stå i fred i solen, og tulipanene vokser alltid i par. Eføyen klatrer inntil en stein, og gresskaret vil ha plass også på skrå.
@@ -42,13 +42,12 @@ Laget av 8bitcat.
 
 **What's New**
 ```
-Den største oppdateringen hittil:
-• Tre nye rom: Steinbedet, Gresskaråkeren og Labyrinten – 216 nye bed
-• To nye planter: eføyen som klatrer ved steinene, og gresskaret som vil ha plass
-• Herbariet: samle ett kort for hver plante og møt katten Morris
-• 15 diplomer, nye pinner og topplister i Game Center
-• Vinterfesten: ett oppdrag om dagen og en gave fra fru Fernsby
-• Nå på 15 språk
+Greenhouse Grid Logic har fått nytt navn: Plant Logic. Samme hage, mer å gjøre:
+• Ukens hage: løs alle sju dagens bed og vinn en sjelden potte
+• 120 mesterbed: ti ekstra vriene bed i hvert rom
+• Lynbedet: hvor mange bed rekker du på 3 minutter?
+• Flytt ting: innred drivhuset slik du vil ha det
+• Prøv et brett i hvert låste rom
 ```
 
 **Keywords**

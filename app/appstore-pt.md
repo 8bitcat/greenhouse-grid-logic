@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Novidade: três salas com hera e abóboras, um herbário, 15 diplomas e a Festa 
 
 **Description**
 ```
-Greenhouse Grid Logic é um jogo de lógica tranquilo em pixel art. Cada puzzle é um canteiro, e cada planta tem o seu próprio desejo. As placas à volta do canteiro dizem quantas plantas há em cada linha e em cada coluna. Nunca é preciso adivinhar – cada canteiro tem uma única solução.
+Plant Logic é um jogo de lógica tranquilo em pixel art. Cada puzzle é um canteiro, e cada planta tem o seu próprio desejo. As placas à volta do canteiro dizem quantas plantas há em cada linha e em cada coluna. Nunca é preciso adivinhar – cada canteiro tem uma única solução.
 
 CADA PLANTA TEM UM DESEJO
 O girassol quer sol e nenhum outro girassol à sua volta. A samambaia quer sombra e companhia. O cogumelo cresce junto a um tronco. O nenúfar flutua no lago, a orquídea quer a linha inteira só para si, o cacto quer ficar sossegado ao sol e as tulipas crescem sempre aos pares. A hera trepa junto a uma pedra, e a abóbora quer espaço até na diagonal.
@@ -42,13 +42,12 @@ Criado por 8bitcat.
 
 **What's New**
 ```
-A maior atualização até agora:
-• Três salas novas: o Jardim de pedras, a Horta das abóboras e o Labirinto – 216 canteiros novos
-• Duas plantas novas: a hera, que trepa junto às pedras, e a abóbora, que quer espaço
-• O herbário: coleciona uma carta de cada planta e conhece o gato Morris
-• 15 diplomas, estacas novas e classificações no Game Center
-• A Festa de inverno: uma tarefa por dia e um presente da senhora Fernsby
-• Agora em 15 idiomas
+Greenhouse Grid Logic tem um novo nome: Plant Logic. O mesmo jardim, com mais para fazer:
+• Jardim da semana: resolve os sete canteiros do dia e ganha um vaso raro
+• 120 canteiros de mestre: dez canteiros bem difíceis em cada sala
+• Canteiro relâmpago: quantos canteiros resolves em 3 minutos?
+• Mover coisas: arruma a estufa como quiseres
+• Testa um nível em cada sala fechada
 ```
 
 **Keywords**

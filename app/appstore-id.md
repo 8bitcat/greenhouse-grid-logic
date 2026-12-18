@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Baru: tiga ruangan dengan ivy dan labu, herbarium, 15 piagam, dan Pesta Musim Di
 
 **Description**
 ```
-Greenhouse Grid Logic adalah teka-teki logika yang tenang bergaya pixel art. Setiap teka-teki adalah satu petak bunga, dan setiap tanaman punya keinginannya sendiri. Papan di sekeliling petak memberi tahu berapa banyak tanaman di tiap baris dan kolom. Tak perlu menebak – setiap petak hanya punya satu solusi.
+Plant Logic adalah teka-teki logika yang tenang bergaya pixel art. Setiap teka-teki adalah satu petak bunga, dan setiap tanaman punya keinginannya sendiri. Papan di sekeliling petak memberi tahu berapa banyak tanaman di tiap baris dan kolom. Tak perlu menebak – setiap petak hanya punya satu solusi.
 
 SETIAP TANAMAN PUNYA KEINGINAN
 Bunga matahari ingin sinar matahari dan tak mau ada bunga matahari lain di sekelilingnya. Pakis ingin tempat teduh dan teman. Jamur tumbuh di sebelah batang kayu. Teratai mengapung di kolam, anggrek ingin satu baris penuh untuk dirinya sendiri, kaktus ingin dibiarkan sendiri di bawah matahari, dan tulip selalu tumbuh berpasangan. Ivy merambat di sebelah batu, dan labu ingin ruang lega, bahkan secara diagonal.
@@ -42,13 +42,12 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Pembaruan terbesar sejauh ini:
-• Tiga ruangan baru: Taman Batu, Kebun Labu, dan Labirin – 216 petak baru
-• Dua tanaman baru: ivy yang merambat di dekat batu dan labu yang ingin ruang lega
-• Herbarium: kumpulkan satu kartu untuk tiap tanaman dan temui Morris si kucing
-• 15 piagam, patok baru, dan papan peringkat Game Center
-• Pesta Musim Dingin: satu tugas sehari dan hadiah dari Bu Fernsby
-• Kini dalam 15 bahasa
+Greenhouse Grid Logic punya nama baru: Plant Logic. Taman yang sama, lebih banyak yang bisa dilakukan:
+• Taman minggu ini: selesaikan tujuh petak harian dan menangkan pot langka
+• 120 petak master: sepuluh petak yang sangat sulit di setiap ruangan
+• Petak Kilat: berapa petak yang bisa kamu selesaikan dalam 3 menit?
+• Pindahkan barang: tata rumah kacamu sesukamu
+• Coba satu level di setiap ruangan yang terkunci
 ```
 
 **Keywords**

@@ -23,7 +23,8 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "submitScore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "reportAchievement", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "show", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "miljo", returnType: CAPPluginReturnPromise)
     ]
 
     // allt nedan läses och skrivs bara på huvudtråden
@@ -42,6 +43,15 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         }
         if let e = senasteFel { r["error"] = e }
         return r
+    }
+
+    // 1.2: mappen miljo/ i appens egna filer (ios-linux/forbered.sh). Där ligger slingorna som bara får följa med
+    // App Store-bygget, utanför självuppdateringens paket, så att de finns kvar efter en självuppdatering (js/sound.js).
+    @objc func miljo(_ call: CAPPluginCall) {
+        let mapp = (Bundle.main.resourcePath ?? "") + "/miljo"
+        var filer: [String] = []
+        if let alla = try? FileManager.default.contentsOfDirectory(atPath: mapp) { filer = alla }
+        call.resolve(["path": mapp, "files": filer])
     }
 
     @objc func status(_ call: CAPPluginCall) {

@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Uutta: kolme huonetta, muratti ja kurpitsa, herbaario, 15 kunniakirjaa ja Talvij
 
 **Description**
 ```
-Greenhouse Grid Logic on rauhallinen logiikkapeli pikselityylillä. Jokainen pulma on kukkapenkki, ja jokaisella kasvilla on oma toiveensa. Penkin ympärillä olevat kyltit kertovat, montako kasvia kullekin riville ja sarakkeelle tulee. Arvata ei tarvitse koskaan – jokaisella penkillä on tasan yksi ratkaisu.
+Plant Logic on rauhallinen logiikkapeli pikselityylillä. Jokainen pulma on kukkapenkki, ja jokaisella kasvilla on oma toiveensa. Penkin ympärillä olevat kyltit kertovat, montako kasvia kullekin riville ja sarakkeelle tulee. Arvata ei tarvitse koskaan – jokaisella penkillä on tasan yksi ratkaisu.
 
 JOKAISELLA KASVILLA ON TOIVE
 Auringonkukka haluaa aurinkoa eikä yhtään toista auringonkukkaa ympärilleen. Saniainen haluaa varjoa ja seuraa. Kärpässieni kasvaa pölkyn vieressä. Lumme kelluu lammessa, orkidea haluaa koko rivin itselleen, kaktus haluaa olla rauhassa auringossa ja tulppaanit kasvavat aina pareittain. Muratti kiipeää kiven vieressä, ja kurpitsa haluaa tilaa vinottainkin.
@@ -42,13 +42,12 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Suurin päivitys tähän mennessä:
-• Kolme uutta huonetta: Kivikkotarha, Kurpitsamaa ja Labyrintti – 216 uutta penkkiä
-• Kaksi uutta kasvia: muratti, joka kiipeää kivien vieressä, ja kurpitsa, joka haluaa tilaa
-• Herbaario: kerää kortti jokaisesta kasvista ja tapaa Morris-kissa
-• 15 kunniakirjaa, uusia tikkuja ja Game Centerin tulostaulut
-• Talvijuhla: tehtävä päivässä ja lahja rouva Fernsbyltä
-• Nyt 15 kielellä
+Greenhouse Grid Logic on saanut uuden nimen: Plant Logic. Sama puutarha, enemmän tekemistä:
+• Viikon puutarha: ratkaise viikon seitsemän päivän penkkiä ja voita harvinainen ruukku
+• 120 mestaripenkkiä: kymmenen erityisen visaista penkkiä joka huoneessa
+• Pikapenkki: montako penkkiä ehdit ratkaista 3 minuutissa?
+• Siirrä tavaroita: sisusta kasvihuone mieleiseksesi
+• Kokeile tasoa jokaisessa lukitussa huoneessa
 ```
 
 **Keywords**

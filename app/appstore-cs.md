@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Novinka: tři místnosti s břečťanem a dýněmi, herbář, 15 diplomů a Zimn
 
 **Description**
 ```
-Greenhouse Grid Logic je klidná logická hra v pixel artu. Každý hlavolam je záhon a každá rostlina má své vlastní přání. Cedulky kolem záhonu říkají, kolik rostlin má být v každém řádku a sloupci. Nikdy nemusíš hádat – každý záhon má právě jedno řešení.
+Plant Logic je klidná logická hra v pixel artu. Každý hlavolam je záhon a každá rostlina má své vlastní přání. Cedulky kolem záhonu říkají, kolik rostlin má být v každém řádku a sloupci. Nikdy nemusíš hádat – každý záhon má právě jedno řešení.
 
 KAŽDÁ ROSTLINA MÁ PŘÁNÍ
 Slunečnice chce slunce a žádnou jinou slunečnici kolem sebe. Kapradina chce stín a společnost. Muchomůrka roste vedle polena. Leknín plave v jezírku, orchidej chce celý řádek jen pro sebe, kaktus chce mít na slunci svůj klid a tulipány rostou vždy ve dvojicích. Břečťan šplhá vedle kamene a dýně chce mít místo i šikmo.
@@ -42,13 +42,12 @@ Vytvořil 8bitcat.
 
 **What's New**
 ```
-Zatím největší aktualizace:
-• Tři nové místnosti: Skalka, Dýňová zahrádka a Bludiště – 216 nových záhonů
-• Dvě nové rostliny: břečťan, který šplhá u kamenů, a dýně, která chce mít místo
-• Herbář: nasbírej kartu každé rostliny a seznam se s kocourem Morrisem
-• 15 diplomů, nové kolíky a žebříčky v Game Center
-• Zimní slavnost: jeden úkol denně a dárek od paní Fernsbyové
-• Nově v 15 jazycích
+Greenhouse Grid Logic má nové jméno: Plant Logic. Stejná zahrada, víc zábavy:
+• Zahrada týdne: vyřeš všech sedm záhonů dne a vyhraj vzácný květináč
+• 120 mistrovských záhonů: deset obzvlášť těžkých záhonů v každé místnosti
+• Bleskový záhon: kolik záhonů stihneš za 3 minuty?
+• Přesunout věci: zařiď si skleník podle sebe
+• Vyzkoušej úroveň v každé zamčené místnosti
 ```
 
 **Keywords**

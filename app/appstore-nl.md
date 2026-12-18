@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Nieuw: drie kamers met klimop en pompoenen, een herbarium, 15 diploma's en het W
 
 **Description**
 ```
-Greenhouse Grid Logic is een rustige logische puzzel in pixelart. Elke puzzel is een perk, en elke plant heeft zijn eigen wens. De bordjes rond het perk vertellen hoeveel planten er in elke rij en kolom staan. Gokken hoeft nooit – elk perk heeft precies één oplossing.
+Plant Logic is een rustige logische puzzel in pixelart. Elke puzzel is een perk, en elke plant heeft zijn eigen wens. De bordjes rond het perk vertellen hoeveel planten er in elke rij en kolom staan. Gokken hoeft nooit – elk perk heeft precies één oplossing.
 
 ELKE PLANT HEEFT EEN WENS
 De zonnebloem wil zon en geen andere zonnebloem om zich heen. De varen wil schaduw en gezelschap. De vliegenzwam groeit naast een boomstam. De waterlelie drijft in de vijver, de orchidee wil de hele rij voor zichzelf, de cactus wil met rust gelaten worden in de zon en tulpen groeien altijd in paren. Klimop klimt naast een steen, en de pompoen wil ook schuin de ruimte.
@@ -42,13 +42,12 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-De grootste update tot nu toe:
-• Drie nieuwe kamers: De Rotstuin, Het Pompoenveld en Het Doolhof – 216 nieuwe perken
-• Twee nieuwe planten: klimop dat bij de stenen klimt en pompoenen die ruimte willen
-• Het herbarium: verzamel een kaart van elke plant en ontmoet kat Morris
-• 15 diploma's, nieuwe stokjes en ranglijsten in Game Center
-• Het Winterfeest: elke dag een opdracht en een cadeau van mevrouw Fernsby
-• Nu in 15 talen
+Greenhouse Grid Logic heeft een nieuwe naam: Plant Logic. Dezelfde tuin, meer te doen:
+• Tuin van de week: los alle zeven dagperken op en win een zeldzame pot
+• 120 meesterperken: tien extra lastige perken in elke kamer
+• Snelperk: hoeveel perken los je op in 3 minuten?
+• Dingen verplaatsen: richt je kas in zoals jij wilt
+• Probeer een level in elke gesloten kamer
 ```
 
 **Keywords**

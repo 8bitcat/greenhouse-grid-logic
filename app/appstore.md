@@ -1,10 +1,10 @@
-# Greenhouse Grid Logic – App Store-texter (svenska)
+# Plant Logic – App Store-texter (svenska)
 
 Läses av `node app/tools/asc-app.mjs info|version` (kodblocken under de feta rubrikerna).
 
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -19,7 +19,7 @@ Nytt: tre rum med murgröna och pumpor, ett herbarium att fylla, 15 diplom och V
 
 **Description**
 ```
-Greenhouse Grid Logic är ett lugnt logikpussel i pixelstil. Varje pussel är en rabatt, och varje växt har sin egen önskan. Skyltarna runt rabatten säger hur många växter varje rad och kolumn ska ha. Du behöver aldrig gissa – varje rabatt har exakt en lösning.
+Plant Logic är ett lugnt logikpussel i pixelstil. Varje pussel är en rabatt, och varje växt har sin egen önskan. Skyltarna runt rabatten säger hur många växter varje rad och kolumn ska ha. Du behöver aldrig gissa – varje rabatt har exakt en lösning.
 
 VARJE VÄXT HAR EN ÖNSKAN
 Solrosen vill ha sol och ingen annan solros runt sig. Ormbunken vill ha skugga och sällskap. Flugsvampen växer intill en vedstock. Näckrosen flyter i dammen, orkidén vill ha hela raden för sig själv, kaktusen vill stå ifred i solen och tulpanerna växer alltid i par. Murgrönan klättrar intill en sten, och pumpan vill ha fritt även snett emot.
@@ -46,13 +46,12 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Den största uppdateringen hittills:
-• Tre nya rum: Stenpartiet, Pumpalandet och Labyrinten – 216 nya rabatter
-• Två nya växter: murgrönan som klättrar vid stenarna och pumpan som vill ha plats
-• Herbariet: samla ett kort för varje växt och träffa katten Morris
-• 15 diplom, nya pinnar och topplistor i Game Center
-• Vinterfesten: ett uppdrag om dagen och en gåva av fru Fernsby
-• Nu på 15 språk
+Greenhouse Grid Logic har fått ett nytt namn: Plant Logic. Samma trädgård, mer att göra:
+• Veckans trädgård: lös veckans sju dagliga rabatter och vinn en sällsynt kruka
+• 120 mästarrabatter: tio extra kluriga rabatter i varje rum
+• Snabbrabatten: hur många rabatter hinner du på 3 minuter?
+• Flytta saker: möblera växthuset som du vill ha det
+• Prova en bana i varje låst rum
 ```
 
 **Keywords**

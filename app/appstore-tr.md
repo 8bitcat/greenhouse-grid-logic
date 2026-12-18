@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Yeni: sarmaşık ve balkabaklı üç oda, doldurulacak bir herbaryum, 15 diploma
 
 **Description**
 ```
-Greenhouse Grid Logic, piksel sanatıyla hazırlanmış sakin bir mantık bulmacasıdır. Her bulmaca bir tarh, her bitkinin de kendine göre bir isteği var. Tarhın çevresindeki tabelalar, her satırda ve sütunda kaç bitki olacağını söyler. Tahmin yürütmene hiç gerek yok – her tarhın tek bir çözümü var.
+Plant Logic, piksel sanatıyla hazırlanmış sakin bir mantık bulmacasıdır. Her bulmaca bir tarh, her bitkinin de kendine göre bir isteği var. Tarhın çevresindeki tabelalar, her satırda ve sütunda kaç bitki olacağını söyler. Tahmin yürütmene hiç gerek yok – her tarhın tek bir çözümü var.
 
 HER BİTKİNİN BİR İSTEĞİ VAR
 Ayçiçeği güneş ister, çevresinde başka ayçiçeği istemez. Eğrelti gölge ve arkadaş ister. Mantar bir kütüğün yanında büyür. Nilüfer gölette yüzer, orkide bütün satırı kendine ister, kaktüs güneşte rahat bırakılmak ister, laleler ise hep çift çift büyür. Sarmaşık bir taşın yanında tırmanır, balkabağı çaprazında bile yer ister.
@@ -42,13 +42,12 @@ Hesap gerekmez. İsteğe bağlı tek seferlik satın alımlar – on iki odanın
 
 **What's New**
 ```
-Şimdiye kadarki en büyük güncelleme:
-• Üç yeni oda: Kaya Bahçesi, Balkabağı Tarlası ve Labirent – 216 yeni tarh
-• İki yeni bitki: taşların yanında tırmanan sarmaşık ve yer isteyen balkabağı
-• Herbaryum: her bitki için bir kart topla ve kedi Morris ile tanış
-• 15 diploma, yeni çubuklar ve Game Center sıralamaları
-• Kış Şenliği: her gün bir görev ve Bayan Fernsby'den bir hediye
-• Artık 15 dilde
+Greenhouse Grid Logic'in yeni bir adı var: Plant Logic. Aynı bahçe, yapacak daha çok şey:
+• Haftanın bahçesi: haftanın yedi günlük tarhını çöz, nadir bir saksı kazan
+• 120 usta tarhı: her odada on tane çok zor tarh
+• Hızlı Tarh: 3 dakikada kaç tarh çözebilirsin?
+• Eşyaları taşı: seranı istediğin gibi düzenle
+• Her kilitli odada bir bölüm dene
 ```
 
 **Keywords**

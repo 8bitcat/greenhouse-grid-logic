@@ -1,15 +1,15 @@
-# Greenhouse Grid Logic – App Store texts (en-US, primary language)
+# Plant Logic – App Store texts (en-US, primary language)
 
 Read by `node app/tools/asc-app.mjs info|version|granskning` (the code blocks under the bold headings).
 
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
 ```
-Cozy pixel garden puzzles
+Cozy flower garden nonogram
 ```
 
 **Promotional Text**
@@ -19,7 +19,7 @@ New: three rooms with ivy and pumpkins, a herbarium to fill, 15 diplomas and the
 
 **Description**
 ```
-Greenhouse Grid Logic is a calm logic puzzle in pixel art. Every puzzle is a flower bed, and every plant has its own wish. The signs around the bed tell you how many plants each row and column holds. No guessing – every bed has exactly one solution.
+Plant Logic is a calm logic puzzle in pixel art. Every puzzle is a flower bed, and every plant has its own wish. The signs around the bed tell you how many plants each row and column holds. No guessing – every bed has exactly one solution.
 
 EVERY PLANT HAS A WISH
 The sunflower wants sun and no other sunflower around it. The fern wants shade and company. The toadstool grows next to a log. The water lily floats in the pond, the orchid wants its whole row to itself, the cactus wants to be left alone in the sun and tulips always grow in pairs. Ivy climbs next to a stone, and the pumpkin wants space even on the diagonal.
@@ -46,18 +46,17 @@ Made by 8bitcat.
 
 **What's New**
 ```
-The biggest update so far:
-• Three new rooms: the Rockery, the Pumpkin Patch and the Maze – 216 new beds
-• Two new plants: ivy that climbs by the stones and pumpkins that want space
-• The herbarium: collect a card for every plant, and meet Morris the cat
-• 15 diplomas, new marker sticks and Game Center leaderboards
-• The Winter Party: a daily task and a gift from Mrs Fernsby
-• Now in 15 languages
+Greenhouse Grid Logic has a new name: Plant Logic. Same garden, more to do:
+• Garden of the week: solve all seven daily beds and win a rare pot
+• 120 Master beds: ten extra-tricky beds in every room
+• Quick Beds: how many beds can you solve in 3 minutes?
+• Move things: arrange your greenhouse the way you like it
+• Try a level in every locked room
 ```
 
 **Keywords**
 ```
-logic,puzzle,garden,nonogram,sudoku,grid,brain,plants,flowers,pixel,cozy,relax,daily,deduction
+greenhouse,sudoku,brain,pixel,relax,daily,deduction,botanic,zen,offline,calm,teaser,herbs,bloom,tents
 ```
 
 **Support URL**

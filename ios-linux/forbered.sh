@@ -60,4 +60,12 @@ done
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# 1.2: slingorna med Sonniss-licens ligger i appens egna filer (miljo/), utanför spelpaketet, så att de finns kvar
+# efter en självuppdatering. Spelet hittar mappen via GameCenter.miljo() (js/sound.js) och spelar ängen om de saknas.
+rm -rf "$UT/res/miljo"; mkdir -p "$UT/res/miljo"
+for f in sjo_klucks djungel_morgon; do
+  [ -f "$REPO/audio/miljo/$f.m4a" ] || { echo "saknar audio/miljo/$f.m4a – kopiera ur D:/GamesProjects/ljudbibliotek/slingor/natur/"; exit 1; }
+  cp "$REPO/audio/miljo/$f.m4a" "$UT/res/miljo/"
+  rm -f "$UT/res/public/audio/miljo/$f.m4a"
+done
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

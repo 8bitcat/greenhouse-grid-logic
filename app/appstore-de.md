@@ -1,6 +1,6 @@
 **Name**
 ```
-Greenhouse Grid Logic
+Plant Logic: Grid Puzzles
 ```
 
 **Subtitle**
@@ -15,7 +15,7 @@ Neu: drei Räume mit Efeu und Kürbissen, ein Herbarium, 15 Urkunden und das Win
 
 **Description**
 ```
-Greenhouse Grid Logic ist ein ruhiges Logikrätsel in Pixel-Art. Jedes Rätsel ist ein Beet, und jede Pflanze hat ihren eigenen Wunsch. Die Schilder rund ums Beet verraten, wie viele Pflanzen in jeder Reihe und Spalte stehen. Raten musst du nie – jedes Beet hat genau eine Lösung.
+Plant Logic ist ein ruhiges Logikrätsel in Pixel-Art. Jedes Rätsel ist ein Beet, und jede Pflanze hat ihren eigenen Wunsch. Die Schilder rund ums Beet verraten, wie viele Pflanzen in jeder Reihe und Spalte stehen. Raten musst du nie – jedes Beet hat genau eine Lösung.
 
 JEDE PFLANZE HAT EINEN WUNSCH
 Die Sonnenblume will Sonne und keine andere Sonnenblume um sich herum. Der Farn will Schatten und Gesellschaft. Der Fliegenpilz wächst neben einem Baumstamm. Die Seerose schwimmt im Teich, die Orchidee will ihre ganze Reihe für sich allein, der Kaktus will in der Sonne seine Ruhe haben, und Tulpen wachsen immer zu zweit. Der Efeu klettert neben einem Stein, und der Kürbis will auch schräg Platz haben.
@@ -42,13 +42,12 @@ Von 8bitcat.
 
 **What's New**
 ```
-Das bisher größte Update:
-• Drei neue Räume: der Steingarten, das Kürbisfeld und das Labyrinth – 216 neue Beete
-• Zwei neue Pflanzen: Efeu, der an den Steinen klettert, und Kürbisse, die Platz wollen
-• Das Herbarium: Sammle eine Karte für jede Pflanze und triff Kater Morris
-• 15 Urkunden, neue Stäbe und Bestenlisten im Game Center
-• Das Winterfest: eine Aufgabe pro Tag und ein Geschenk von Frau Fernsby
-• Jetzt in 15 Sprachen
+Greenhouse Grid Logic hat einen neuen Namen: Plant Logic. Derselbe Garten, mehr zu tun:
+• Garten der Woche: Löse alle sieben Tagesbeete und gewinne einen seltenen Topf
+• 120 Meisterbeete: zehn besonders knifflige Beete in jedem Raum
+• Schnellbeet: Wie viele Beete schaffst du in 3 Minuten?
+• Dinge umstellen: Richte dein Gewächshaus so ein, wie es dir gefällt
+• Teste ein Level in jedem verschlossenen Raum
 ```
 
 **Keywords**
