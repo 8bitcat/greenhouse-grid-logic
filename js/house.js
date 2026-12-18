@@ -24,7 +24,7 @@ export function nextUnlock() {
   const nx = items.find((it) => !got(it));
   if (!nx) return null;
   const prev = items.filter((it) => it.th < nx.th).reduce((a, it) => Math.max(a, it.th), 0);
-  return { name: nx.sv, item: nx, left: nx.th - save.growth, frac: (save.growth - prev) / Math.max(1, nx.th - prev) };
+  return { name: nx.sv, item: nx, prev, left: nx.th - save.growth, frac: (save.growth - prev) / Math.max(1, nx.th - prev) };
 }
 const placedSet = () => (save.placed ||= {});
 export const pendingItems = () => allItems().filter((it) => got(it) && !placedSet()[it.key]).length;

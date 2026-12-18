@@ -121,11 +121,12 @@ export const ui = {
   W: 200, H: 435, S: 6, safeT: 0, safeB: 0, t: 0, ctx: null,
   begin() { regions = []; clipStack = []; },
   hit(x, y, w, h, f, opt = {}) {
+    if (ui.noHit) return;                              // en ruta som tonas ut ritas, men går inte att trycka på
     const cl = clipStack[clipStack.length - 1];
     if (cl) { const x0 = Math.max(x, cl[0]), y0 = Math.max(y, cl[1]), x1 = Math.min(x + w, cl[0] + cl[2]), y1 = Math.min(y + h, cl[1] + cl[3]); if (x1 <= x0 || y1 <= y0) return; x = x0; y = y0; w = x1 - x0; h = y1 - y0; }
     regions.push({ x, y, w, h, f, opt });
   },
-  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { regions.push({ x, y, w, h, f: f || (() => {}), opt: { sound: false, block: true } }); },
+  block(x = 0, y = 0, w = ui.W, h = ui.H, f = null) { if (ui.noHit) return; regions.push({ x, y, w, h, f: f || (() => {}), opt: { sound: false, block: true } }); },
   find(px, py) { for (let i = regions.length - 1; i >= 0; i--) { const r = regions[i]; if (px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h) return r; } return null; },
   pointerDown(px, py) { down = ui.find(px, py); return down; },
   tap(px, py) {

@@ -69,6 +69,7 @@ const G = {
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   goto(name, arg) {
     if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
+    if (G.scene) G.fadeT = 0.22;                          // den nya scenen tonas in (annars byts skärmen i ett hårt klipp)
     G.sceneName = name;
     if (name === 'play') { if (arg && arg.daily === undefined && arg.room && save.playRoom !== arg.room) { save.playRoom = arg.room; persist(); } G.scene = makePlay(G, arg); }
     else if (name === 'map') G.scene = makeMap(G, arg);
@@ -157,6 +158,7 @@ function frame(now) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   G.scene?.draw(ctx, dt);
+  if (G.fadeT > 0) { ctx.fillStyle = `rgba(22,40,31,${Math.min(1, G.fadeT / 0.22).toFixed(3)})`; ctx.fillRect(0, 0, ui.W, ui.H); G.fadeT -= dt; }
   G.menus.draw(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;

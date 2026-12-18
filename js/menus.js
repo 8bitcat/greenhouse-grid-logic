@@ -25,20 +25,36 @@ const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 export function makeMenus(G) {
   let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false, tab = 0, hopp = -1;
   const queue = [];
+  let ut = null;                                          // rutan som just stängdes: ritas en kort stund medan den tonas ut
   let after = null;                                       // det som ska hända när vinstrutans belöningar är visade (nästa bana, kartan)
   const M = {
     get open() { return cur; },
     show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') { G.st8Once?.('butik_oppnad'); hopp = -1; } if (name === 'album') { tab = a | 0; ui.resetScroll('diplom'); } },
-    hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else if (after) { const f = after; after = null; f(); } },
+    hide() { if (cur && cur !== 'win' && DRAW[cur]) ut = { name: cur, arg, t0, t: time }; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else if (after) { const f = after; after = null; f(); } },
     // stäng rutan, visa belöningarna som väntar och gå först därefter vidare: en belöning ska aldrig hamna över nästa banas guide
     leave(f) { after = f; M.hide(); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
-    draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); /* tryck bredvid rutan får inte nå knapparna under */ DRAW[cur](c); } },
+    draw(c, dt) {
+      time += dt;
+      if (ut && (cur || time - ut.t > 0.12)) ut = null;
+      if (ut) {                                           // den stängda rutan sjunker undan och tonas ut
+        const k = (time - ut.t) / 0.12, sa = arg, st = t0;
+        c.save(); c.globalAlpha = Math.max(0, 1 - k); c.translate(0, Math.round(k * 8)); ui.noHit = true; arg = ut.arg; t0 = ut.t0;
+        try { DRAW[ut.name](c); } catch { /* rutans innehåll finns inte längre */ }
+        arg = sa; t0 = st; ui.noHit = false; c.restore();
+      }
+      if (cur && DRAW[cur]) {
+        ui.block(); /* tryck bredvid rutan får inte nå knapparna under */
+        const k = cur === 'win' ? 1 : Math.min(1, (time - t0) / 0.14);   // vinstrutan har sin egen rörelse
+        if (k < 1) { c.save(); c.globalAlpha = k; c.translate(0, Math.round((1 - k) * (1 - k) * 14)); DRAW[cur](c); c.restore(); } else DRAW[cur](c);
+      }
+    },
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];
   const PW = () => Math.min(ui.W - 16, 216);   // stängkrysset sticker ut 7 px till höger om rutan och ska ligga innanför kanten
   const say = (s) => { msg = { s, t: time }; };
+  let gava = null;                                        // kortet som just togs emot: vänds, och belöningen hoppar ut
   let armed = null;                                       // vännen som ett första tryck på krysset har pekat ut
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.terra2, font: 'small' }); };
 
@@ -88,7 +104,11 @@ export function makeMenus(G) {
         const label = r.gained ? t('+{0} till växthuset', r.gained * (hasKey() ? 2 : 1)) : t('Mitt växthus');
         text(c, label, p.x + 2, yy, { font: 'small', color: C.ink });
         text(c, nu.left > 0 ? t('{0} kvar', nu.left) : t('Nytt!'), p.x + p.w - 2, yy, { font: 'small', align: 'right', color: C.terra2 });
-        bar(c, p.x + 2, yy + 8, p.w - 4, nu.frac);
+        // mätaren fylls på medan man ser på, och stjärnorna flyger dit
+        const fick = r.gained * (hasKey() ? 2 : 1), gammal = Math.max(0, Math.min(nu.frac, (save.growth - fick - nu.prev) / Math.max(1, nu.item.th - nu.prev)));
+        const fk = fick > 0 ? Math.max(0, Math.min(1, (el - 1.5) / 0.6)) : 1, visad = gammal + (nu.frac - gammal) * fk;
+        bar(c, p.x + 2, yy + 8, p.w - 4, visad);
+        if (fick > 0) for (let i = 0; i < r.stars; i++) { const q = (el - 1.2 - i * 0.12) / 0.4; if (q <= 0 || q >= 1) continue; const x0 = sx + i * 25 + 8, y0 = y + 32, x1 = p.x + 2 + (p.w - 4) * visad, y1 = yy + 8; draw(c, 's_star', Math.round(x0 + (x1 - x0) * q * q) - 4, Math.round(y0 + (y1 - y0) * q - Math.sin(q * Math.PI) * 10) - 4); }
         text(c, fit(t('Nästa: {0}', t(nu.name)), p.w - 4, 'small'), p.x + 2, yy + 19, { font: 'small', color: C.grey });
       }
       yy += 34;
@@ -282,7 +302,7 @@ export function makeMenus(G) {
       const ready = giftReady(), n = ready ? streakNow() : gv.streak;
       // sviten
       icon(c, 'streak', p.x + 2, p.y);
-      text(c, n === 1 ? t('1 dag i rad') : t('{0} dagar i rad', n), p.x + 21, p.y + 1, { color: C.ink });
+      text(c, n === 1 ? t('1 dag i rad') : t('{0} dagar i rad', n), p.x + 21, p.y + 1 - (gava && time - gava.t < 0.5 ? Math.round(Math.sin((time - gava.t) / 0.5 * Math.PI) * 3) : 0), { color: C.ink });
       const fz = freezes();
       for (let i = 0; i < fz; i++) icon(c, 'snow', p.x + p.w - 17 - i * 15, p.y - 2);
       const nm = nextMilestone(n);
@@ -293,6 +313,13 @@ export function makeMenus(G) {
         const row = i < 4 ? 0 : 1, col = i < 4 ? i : i - 4, bx = p.x + (row ? Math.round((p.w - 3 * cw - 2 * gap) / 2) : 0) + col * (cw + gap), by = p.y + 26 + row * 46;
         const taken = ready ? i < ix : i < ix || (ix === 0 && !ready), today = ready && i === ix;
         const lift = today ? Math.round(Math.sin(time * 4) * 1.5) : 0;
+        const ge = gava && gava.i === i ? time - gava.t : 9;
+        if (ge < 0.3) {   // kortet vänds: först framsidan, sedan den tagna sidan
+          const k = ge / 0.3, sxk = Math.abs(Math.cos(k * Math.PI));
+          c.save(); c.translate(bx + cw / 2, 0); c.scale(Math.max(0.08, sxk), 1);
+          draw(c, k < 0.5 ? 'card_today' : 'card_taken', -cw / 2, by - Math.round(Math.sin(k * Math.PI) * 4)) || (c.fillStyle = C.sun, c.fillRect(-cw / 2, by, cw, 40));
+          c.restore(); return;
+        }
         draw(c, taken ? 'card_taken' : today ? 'card_today' : cd.big ? 'card_big' : 'card', bx, by + lift) || (c.fillStyle = taken ? C.cream2 : today ? C.sun : C.cream, c.fillRect(bx, by, cw, 40));
         if (!taken) {
           const ic = cd.mystery ? 'gift' : cd.tips && cd.grow ? 'trophy' : cd.tips ? 'drop' : 'star';
@@ -301,9 +328,20 @@ export function makeMenus(G) {
         }
         text(c, String(i + 1), bx + 3, by + 3 + lift, { font: 'small', color: taken ? C.grey : C.green3 });
       });
+      // belöningen hoppar ut ur kortet med glitter
+      if (gava && time - gava.t > 0.15 && time - gava.t < 1.5) {
+        const e = time - gava.t - 0.15, row = gava.i < 4 ? 0 : 1, col = gava.i < 4 ? gava.i : gava.i - 4, gx = p.x + (row ? Math.round((p.w - 3 * cw - 2 * gap) / 2) : 0) + col * (cw + gap) + cw / 2, gy = p.y + 26 + row * 46 + 10 - Math.round(Math.min(1, e / 0.3) ** 0.5 * 12) + (e < 0.3 ? 0 : Math.round(Math.sin((e - 0.3) * 6) * 1.5));
+        c.globalAlpha = e > 1.1 ? Math.max(0, 1 - (e - 1.1) / 0.25) : 1;
+        for (let k2 = 0; k2 < 4; k2++) { const a = k2 * 1.57 + time * 2; draw(c, 'sparkle', gx + Math.cos(a) * 15 - 4, gy + Math.sin(a) * 11 - 2, Math.floor(time * 8 + k2)); }
+        icon(c, gava.ic, gx - 8, gy - 8);
+        if (gava.txt) text(c, gava.txt, gx, gy + 10, { align: 'center', color: C.ink, outline: C.paper });
+        c.globalAlpha = 1;
+      }
       const by = p.y + 26 + 92 + 6;
       if (ready) button(c, p.x + 14, by, p.w - 28, 26, t('Ta emot'), () => {
+        const i0 = gv.ix % 7, cd0 = CARDS[i0];
         const r = claim(); if (!r) return;
+        gava = { i: i0, t: time, ic: r.tips && r.grow ? 'trophy' : r.tips ? 'drop' : r.grow ? 'star' : 'gift', txt: r.tips ? '+' + r.tips : r.grow ? '+' + r.grow : '' };
         play('gift');
         const bits = [];
         if (r.tips) bits.push(t('{0} tips', r.tips)); if (r.grow) bits.push(t('+{0} till växthuset', r.grow));

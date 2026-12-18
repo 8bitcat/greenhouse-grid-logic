@@ -38,7 +38,7 @@ export function makePlay(G, spec) {
   let nyVaxt = P.kinds.find((k) => !save.seenK[k]) || null;
   for (const k of P.kinds) save.seenK[k] = 1;
   if (tut) nyVaxt = null;                             // banans egen guide förklarar växten
-  let drag = null;
+  let drag = null, toolT = -9, lastTool = null;        // när verktyget byttes (studsen och regelremsan som glider in)
   const L = {};                                       // layouten (räknas om varje bildruta)
 
   const placed = (k) => cells.reduce((a, c) => a + (c === k ? 1 : 0), 0);
@@ -72,12 +72,21 @@ export function makePlay(G, spec) {
   }
   function setCell(i, v, rec) {
     if (cells[i] === v) return false;
-    rec.push([i, cells[i]]); cells[i] = v;
+    const was = cells[i];
+    rec.push([i, was]); cells[i] = v;
     if (isPlant(v)) { born[i] = time; puff(i); }
+    else if (v === '.') lyft(i, was);
     return true;
   }
   const cellXY = (i) => [L.bx + (i % P.w) * T, L.by + ((i / P.w) | 0) * T];
   function puff(i) { const [x, y] = cellXY(i); parts.push({ s: 'dust', x: x + 8, y: y + 14, vx: 0, vy: -4, life: 0.45, fps: 9 }); }
+  // det som tas bort: växten dras upp ur jorden med en jordpuff, pinnen faller omkull
+  function lyft(i, was) {
+    if (!L.bx && L.bx !== 0) return;
+    const [x, y] = cellXY(i);
+    if (isPlant(was)) { const nm = 'plant_' + KIND_ID[was]; parts.push({ s: nm, fr: animFrame(nm, 'idle', 0), x, y: y - 8, vx: 0, vy: -46, life: 0.26, fade: 0.26 }); puff(i); }
+    else if (was === 'x') parts.push({ s: spr('mark_' + (save.pin || 'x')) ? 'mark_' + (save.pin || 'x') : 'mark_x', fr: 0, x, y, vx: 14, vy: 30, life: 0.2, fade: 0.2 });
+  }
   function petals(i, many = 5) {
     const [x, y] = cellXY(i);
     for (let k = 0; k < many; k++) parts.push({ s: 'petal_' + 'abcd'[(Math.random() * 4) | 0], x: x + 6 + Math.random() * 12, y: y + 2 + Math.random() * 8, vx: (Math.random() - 0.5) * 30, vy: -20 - Math.random() * 25, g: 60, life: 0.9 + Math.random() * 0.6, fps: 8 });
@@ -110,7 +119,7 @@ export function makePlay(G, spec) {
   function undo() {
     if (solvedAt >= 0 || !history.length) { play('fel'); return; }
     const rec = history.pop();
-    for (let k = rec.length - 1; k >= 0; k--) cells[rec[k][0]] = rec[k][1];
+    for (let k = rec.length - 1; k >= 0; k--) { const [i, v] = rec[k], was = cells[i]; cells[i] = v; if (v === '.') lyft(i, was); else if (isPlant(v) && was !== v) { born[i] = time; } }
     play('dig'); refresh(false);
   }
   // gratis = guidens tips: kostar ingen droppe och sänker inte stjärnorna
@@ -235,6 +244,8 @@ export function makePlay(G, spec) {
 
   function tray(c) {
     // med sju sorter får spaden inte plats: samma växt en gång till tar upp den, och märkpinnen tar bort pinnar
+    if (tool !== lastTool) { if (lastTool !== null) toolT = time; lastTool = tool; }
+    const stud = Math.max(0, 1 - (time - toolT) / 0.22), hopp = Math.round(Math.sin(stud * Math.PI) * 5);
     const tools = P.kinds.length >= 7 ? [...P.kinds, 'x'] : [...P.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2;
     const pitch = Math.min(sw + gap, Math.floor((ui.W - 10 - sw) / (tools.length - 1))), total = (tools.length - 1) * pitch + sw;
     const x0 = Math.round((ui.W - total) / 2);
@@ -245,7 +256,7 @@ export function makePlay(G, spec) {
       const x = x0 + tools.indexOf(k) * pitch;
       L.slots[k] = [x, y - 4, sw, 44];
       const sel = tool === k, plant = k.length === 1 && k !== 'x' && k !== 'e', rest = plant ? left(k) : 1;
-      const sx = x + (shake.k === k && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0), sy = y - (sel ? 3 : 0);
+      const sx = x + (shake.k === k && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0), sy = y - (sel ? 3 + hopp : 0);
       draw(c, sel ? 'slot_sel' : plant && rest <= 0 ? 'slot_empty' : 'slot', sx, sy) || (c.fillStyle = sel ? C.sun : C.cream2, c.fillRect(sx, sy, sw, 40), c.fillStyle = C.cream, c.fillRect(sx + 2, sy + 2, sw - 4, 36));
       if (plant) {
         const nm = 'plant_' + KIND_ID[k];
@@ -261,7 +272,7 @@ export function makePlay(G, spec) {
     const r = tool === 'x' ? { short: 'Märkpinne: här står inget', icons: [] } : tool === 'e' ? { short: 'Spade: ta bort', icons: [] } : RULES[tool];
     // regeln står i spelets vanliga textstorlek (den lilla bara om raden annars inte får plats)
     const label = t(r.short), iw = r.icons.reduce((a, nm) => a + (spr(nm)?.w || 10) + 2, 0), rf = iw + tw(label) + 14 <= ui.W - 6 ? 'med' : 'small', w = iw + tw(label, rf) + 14;
-    const rx = Math.round((ui.W - w) / 2);
+    const rx = Math.round((ui.W - w) / 2) + Math.round(stud * stud * 14);   // remsan glider in med den nya regeln
     nine(c, 'panel_dark', rx, L.ruleY, w, 19, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
     L.rule = [rx, L.ruleY, w, 19];
     let ix = rx + 7;
@@ -341,7 +352,8 @@ export function makePlay(G, spec) {
       for (let k = parts.length - 1; k >= 0; k--) {
         const p = parts[k]; p.life -= dt; if (p.life <= 0) { parts.splice(k, 1); continue; }
         p.age = (p.age || 0) + dt; p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-        draw(c, p.s, p.x, p.y, Math.floor(p.age * (p.fps || 8))) || (c.fillStyle = C.sun, c.fillRect(p.x, p.y, 2, 2));
+        if (p.fr !== undefined) { c.globalAlpha = Math.max(0, Math.min(1, p.life / (p.fade || 0.2))); draw(c, p.s, p.x, p.y, p.fr); c.globalAlpha = 1; }
+        else draw(c, p.s, p.x, p.y, Math.floor(p.age * (p.fps || 8))) || (c.fillStyle = C.sun, c.fillRect(p.x, p.y, 2, 2));
       }
       // blomningen: en växt i taget slår ut, sedan vinstrutan
       if (solvedAt >= 0 && !winShown) {
