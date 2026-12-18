@@ -321,7 +321,9 @@ function trayPos(s) {
   return Object.fromEntries(tools.map((k, i) => [k, [x0 + i * (sw + gap) + 15, s.play.L.trayY + 20]]));
 }
 async function pickTool(t, k, how = 'mouse') {
-  const s = await snap(t.page);
+  let s = await snap(t.page);
+  // regelkortet för en växt som spelaren möter första gången: stäng det (det väljer också växten)
+  if (s.menu === 'rules') { await t.page.evaluate(() => window.__gh.G.menus.hide()); await frames(t.page, 2); s = await snap(t.page); }
   if (s.play.tool === k) return;
   const [x, y] = trayPos(s)[k];
   await tapG(t, x, y, how);
@@ -415,7 +417,8 @@ async function del1(t) {
   t.check(await stepUntilMenu(page, 'win'), 'bana 1: vinstpanelen kom inte');
   await step(page, 12);
   s = await snap(page);
-  t.check(t.guides?.has('*marks') && s.save.tut['*marks'] === 1, `guiden om pinnarna visades inte i bana 1 (${[...(t.guides || [])]}, ${JSON.stringify(s.save.tut)})`);
+  // första rabatten: inga pinnar sätts av sig själva, så guiden om dem kommer först på en senare bana
+  t.check(!t.guides?.has('*marks') && !s.save.tut['*marks'], `guiden om pinnarna visades redan i bana 1 (${[...(t.guides || [])]}, ${JSON.stringify(s.save.tut)})`);
   t.check(s.save.stars.orangery?.[0] === 3 && s.save.wins === 1 && s.save.cur === null && s.marg?.stars === 3 && s.save.growth === 3, `bana 1: fel resultat (stjärnor ${s.save.stars.orangery}, vinster ${s.save.wins}, tillväxt ${s.save.growth})`);
   await checkRegs(t, 'vinstpanelen');
   let b = await btns(t);
@@ -734,9 +737,15 @@ async function del5(t) {
     t.eq(r.diplom, d === 6 ? ['En vecka i växthuset'] : [], `gåvan dag ${d + 1}: diplomrutorna`);
     if (d === 6) t.check(r.save.dip?.streak_7 === 1, `diplomet för sju dagar saknas (${JSON.stringify(r.save.dip)})`);
     if (d === 0) {
+      // dagens rabatt är låst tills fem banor är lösta (en ny spelare kan inte växterna)
+      const w0 = await page.evaluate(() => { const sv = window.__gh.save, w = sv.wins | 0; sv.wins = 2; return w; });
+      await startBtn(t, 'dagens'); s = await snap(page);
+      t.check(s.scene === 'start', `dagens rabatt gick att öppna med två lösta banor (scen ${s.scene})`);
+      await page.evaluate((w) => { window.__gh.save.wins = Math.max(5, w); }, w0);
       // dagens rabatt, löst med riktiga tryck
       await startBtn(t, 'dagens');
       s = await snap(page);
+      await page.evaluate((w) => { window.__gh.save.wins = w; }, w0);   // resten av provet räknar med det gamla antalet
       t.check(s.scene === 'play' && s.spec?.daily === day0 && day0 === 13, `«Dagens rabatt» öppnar inte dagens bana (dag ${s.spec?.daily}, väntade ${day0})`);
       await checkRegs(t, 'dagens rabatt');
       await solveReal(t);
@@ -782,6 +791,7 @@ async function del5(t) {
       t.check(await stepUntilMenu(page, 'win'), 'dagens rabatt dag 4: vinstpanelen kom inte');
       await step(page, 12); growth += 3;
       const b = await btns(t); await clickBtn(t, b, -1, 'Klar');
+      await passRewards(t);   // belöningarna visas innan scenen byts, och betygsfrågan kommer efter dem
       await page.waitForFunction(() => window.__rated === 1, null, { timeout: 5000 }).catch(() => {});
       t.check((await page.evaluate(() => window.__rated)) === 1, 'betygsfrågan ställdes inte efter dagens rabatt med tre stjärnor på fjärde speldagen');
     }

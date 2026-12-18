@@ -33,6 +33,11 @@ export function makePlay(G, spec) {
   // varför en växt inte trivs (visas när det röda märket kommer)
   const whyText = (i) => { const w = bad.get(i), k = cells[i]; return w === 'same' ? (k === 'L' ? t('Två näckrosor ligger precis intill varandra.') : k === 'I' ? t('Två murgrönor står precis intill varandra.') : t('Två solrosor står för nära varandra.')) : w === 'diag' ? t('Pumpan behöver svängrum: ingen växt snett intill.') : w === 'line' ? t('Två orkidéer står i samma rad eller kolumn.') : w === 'crowd' ? t('Kaktusen vill stå ifred: ingen växt precis intill.') : w === 'lonely' ? t('Ormbunken får inget sällskap där.') : w === 'pair' ? t('Tulpaner växer i par: precis en tulpan intill.') : null; };
   let fern = { anim: 'idle', t0: 0 }, tutTool = null;
+  // en växt som spelaren aldrig har mött (dagens rabatt, händelser, nya rum utan guide) får sitt regelkort när banan öppnas
+  if (!save.seenK) { save.seenK = { S: 1 }; if (save.wins > 0) for (const r of ROOMS) if ((save.stars[r.id] || []).some((v) => v > 0)) for (const k of r.plants) save.seenK[k] = 1; if (save.wins > 5) for (const k of 'SFM') save.seenK[k] = 1; }
+  let nyVaxt = P.kinds.find((k) => !save.seenK[k]) || null;
+  for (const k of P.kinds) save.seenK[k] = 1;
+  if (tut) nyVaxt = null;                             // banans egen guide förklarar växten
   let drag = null;
   const L = {};                                       // layouten (räknas om varje bildruta)
 
@@ -59,6 +64,7 @@ export function makePlay(G, spec) {
   // när en rad eller kolumn har fått alla sina växter: märk resten (går att stänga av i inställningarna)
   function autoMark(rec) {
     if (!save.autoX) return;
+    if (key === 'orangery:0' && !save.wins) return;   // allra första rabatten: spelaren sätter båda solrosorna själv, pinnarna förklaras på nästa
     const ls = lineState(P, cells);
     const mark = (i) => { if (cells[i] === '.' && P.plantable[i]) { rec.push([i, '.']); cells[i] = 'x'; } };
     ls.r.forEach((v, y) => { if (v === 0) for (let x = 0; x < P.w; x++) mark(y * P.w + x); });
@@ -351,6 +357,7 @@ export function makePlay(G, spec) {
         }
       }
       hud(c); tray(c);
+      if (nyVaxt && !tut && !G.menus.open && solvedAt < 0) { const k = nyVaxt; nyVaxt = null; tool = k; persist(); say(t('Ny växt: {0}', t(RULES[k].name)), 4); G.menus.show('rules', k); }
       // fastnat länge och tipsen är slut: påminn om tipsknappen en gång (aldrig under de första banorna)
       if (!nudged && solvedAt < 0 && time - lastChange > 180 && save.wins >= 15) { nudged = true; say(t('Kört fast? Fru Fernsby har ett tips.'), 4); }
       if (toast) {
@@ -365,7 +372,7 @@ export function makePlay(G, spec) {
     pointerUp() { drag = null; },
     restart, undo, useHint,
     // för proven
-    _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { noEvent = true; if (tut) { save.tut[tut.key] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
+    _t: { get cells() { return cells; }, get tool() { return tool; }, set tool(v) { tool = v; }, get L() { return L; }, get bad() { return bad; }, get hintsUsed() { return hintsUsed; }, tap(i) { drag = { last: i, mode: null }; apply(i, true); drag = null; }, get solved() { return solvedAt >= 0; }, skipTut() { noEvent = true; nyVaxt = null; if (tut) { save.tut[tut.key] = 1; tut = null; } }, cellXY, get tut() { return tut; } },
   };
   refresh(false, false);   // att bara öppna en bana sparar inget: en annan påbörjad bana (save.cur) ligger kvar tills man rör den här
   ambience(daily ? 'daily' : spec.room);   // rummets miljöljud: sjö i Dammrummet, djungel i Orkidéloftet, annars ängen

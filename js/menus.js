@@ -93,7 +93,7 @@ export function makeMenus(G) {
       }
       yy += 34;
       const news = G.pendingItems();
-      if (news) { button(c, p.x + 4, yy, p.w - 8, 22, t('Nytt i växthuset!'), () => { M.hide(); G.goto('house'); }, { color: 'yellow', icon: 'home', dot: true }); yy += 26; }
+      if (news) { const forst = G.pendingFirst?.(); button(c, p.x + 4, yy, p.w - 8, 22, forst ? fit(t('Nytt: {0}', t(forst.sv)), p.w - 40) : t('Nytt i växthuset!'), () => { M.hide(); G.goto('house'); }, { color: 'yellow', icon: 'home', dot: true }); yy += 26; }
       if (r.daily) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
         button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });   // vänlistan över startskärmen: annars står man kvar på den lösta rabatten när listan stängs

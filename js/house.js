@@ -28,6 +28,16 @@ export function nextUnlock() {
 }
 const placedSet = () => (save.placed ||= {});
 export const pendingItems = () => allItems().filter((it) => got(it) && !placedSet()[it.key]).length;
+// första saken som väntar på att ställas ut (vinstrutan säger vad som kom)
+export const pendingFirst = () => allItems().find((it) => got(it) && !placedSet()[it.key]) || null;
+// sakens siluett (ritas en gång till en egen liten yta och sparas)
+const SIL = new Map();
+function silhouette(name) {
+  if (SIL.has(name)) return SIL.get(name);
+  const s = spr(name); let cv = null;
+  if (s && typeof document !== 'undefined') { cv = document.createElement('canvas'); cv.width = s.w; cv.height = s.h; const x = cv.getContext('2d'); x.drawImage(s.img, 0, 0, s.w, s.h, 0, 0, s.w, s.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#b9b39a'; x.fillRect(0, 0, s.w, s.h); }
+  SIL.set(name, cv); return cv;
+}
 export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) for (const k of r.plants) if (!s.includes(k)) s += k; return [...s]; }
 
 export function makeHouse(G, startRoom = null) {
@@ -111,6 +121,28 @@ export function makeHouse(G, startRoom = null) {
       text(c, `${have}/${items.length || 12}`, px + pw - 8, py + 9, { align: 'right', color: C.green3 });
       if (nu) { bar(c, px + 8, py + 23, pw - 16, nu.frac); text(c, fit(t('Nästa: {0} – {1} kvar', t(nu.name), nu.left), pw - 16, 'small'), px + 8, py + 36, { font: 'small', color: C.grey }); }
       else text(c, t('Allt i de öppna rummen är på plats!'), px + 8, py + 30, { font: 'small', color: C.green3 });
+      // under mätaren: de närmaste sakerna som siluetter och en knapp tillbaka till spelet (den ytan var tom)
+      const ky = py + 60, kh = H - ui.safeB - ky - 6;
+      if (kh >= 96) {
+        nine(c, 'panel_paper', px, ky, pw, 96);
+        const kommande = allItems().filter((it) => roomOpen(it.room) && !got(it)).slice(0, 4);
+        if (kommande.length) {
+          text(c, t('På väg till växthuset'), px + 8, ky + 7, { color: C.ink });
+          kommande.forEach((it, i) => {
+            const bx = px + 8 + i * 40, sil = silhouette(it.sprite);
+            nine(c, 'panel_dark', bx, ky + 20, 36, 36, (cc, X, Y, W2, H2) => { cc.fillStyle = C.cream2; cc.fillRect(X, Y, W2, H2); });
+            if (sil) { c.save(); c.beginPath(); c.rect(bx + 2, ky + 22, 32, 32); c.clip(); c.drawImage(sil, Math.round(bx + 18 - sil.width / 2), Math.round(ky + 38 - Math.min(sil.height, 32) / 2 - Math.max(0, sil.height - 32) / 2)); c.restore(); }
+            else text(c, '?', bx + 18, ky + 33, { align: 'center', color: C.cream });
+            ui.hit(bx, ky + 20, 36, 36, () => say(t('{0}: {1} tillväxt kvar', t(it.sv), Math.max(1, it.th - save.growth))), { sound: 'click' });
+          });
+          const banor = Math.max(1, Math.ceil((kommande[0].th - save.growth) / (hasKey() ? 6 : 3)));
+          button(c, px + 8, ky + 64, pw - 16, 24, fit(banor === 1 ? t('Spela: 1 bana kvar') : t('Spela: {0} banor kvar', banor), pw - 46), () => G.playNext(), { icon: 'play', font: 'med' });
+        } else {
+          const las = ROOMS.find((r) => !roomOpen(r) && !r.paid);
+          para(c, las ? t('Nästa rum, {0}, öppnas vid {1} stjärnor. Du har {2}.', t(las.name), las.need, totalStars()) : t('Du har öppnat alla rum. Samla tre stjärnor på varje bana!'), px + 8, ky + 8, pw - 16, { color: C.ink });
+          button(c, px + 8, ky + 64, pw - 16, 24, t('Rum och banor'), () => G.goto('map'), { icon: 'star', font: 'med', color: 'cream' });
+        }
+      }
       if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top + rh - 30, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, toast.s, W >> 1, top + rh - 25, { align: 'center', color: C.cream }); } }
     },
   };

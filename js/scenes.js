@@ -40,8 +40,9 @@ export function makeStart(G) {
       const nx = G.nextSpec();
       button(c, bx, by, bw, 36, t('Spela'), () => G.playNext(), { icon: 'play', subFont: 'med', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' · ' + (nx.index + 1) : null });
       if (fest) button(c, bx + 8, by - 28, bw - 16, 22, t(EV_NAME), () => G.menus.show('event'), { color: 'blue', icon: 'event', font: 'med', dot: evClaimable(), sound: 'open' });
-      const dd = dailyDone();
-      button(c, bx, by + 40, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
+      // dagens rabatt öppnas efter fem lösta banor: den har växter som en helt ny spelare inte har mött
+      const dd = dailyDone(), dLas = (save.wins | 0) < 5 && !dd;
+      button(c, bx, by + 40, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd || dLas ? 'cream' : 'yellow', icon: dd ? 'check' : dLas ? 's_lock' : 'calendar', font: 'med', dot: !dd && !dLas, disabled: dLas, onDisabled: () => { G.flash = { s: 5 - (save.wins | 0) === 1 ? t('Lös 1 bana till först') : t('Lös {0} banor till först', 5 - (save.wins | 0)), life: 3 }; } });
       button(c, bx, by + 70, bw, 26, t('Rum och banor'), () => G.goto('map'), { color: 'cream', icon: 'star', font: 'med', sound: 'open' });
       const icons = [['home', t('Växthus'), () => G.goto('house'), pendingItems() > 0], ['gift', t('Gåva'), () => G.menus.show('gift'), giftReady()], ['album', t('Samling'), () => G.menus.show('album', 0), false], ['shop', t('Butik'), () => G.menus.show('shop', offerOn() ? 'start' : null), offerOn()], ['friends', t('Vänner'), () => G.menus.show('friends'), false], ['gear', t('Mer'), () => G.menus.show('settings'), false]];
       const sw = Math.min(36, Math.floor((W - 12) / icons.length)), tot = sw * icons.length, ix = (W - tot) >> 1;

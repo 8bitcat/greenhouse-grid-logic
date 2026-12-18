@@ -401,4 +401,13 @@ export const EN = {
   'Mer': 'More',
   'Gå dit': 'Go there',
   'Till startskärmen': 'To the start screen',
+  'På väg till växthuset': 'Coming to the greenhouse',
+  '{0}: {1} tillväxt kvar': '{0}: {1} growth to go',
+  'Spela: 1 bana kvar': 'Play: 1 level to go',
+  'Spela: {0} banor kvar': 'Play: {0} levels to go',
+  'Nästa rum, {0}, öppnas vid {1} stjärnor. Du har {2}.': 'The next room, {0}, opens at {1} stars. You have {2}.',
+  'Du har öppnat alla rum. Samla tre stjärnor på varje bana!': 'You have opened every room. Collect three stars on every level!',
+  'Ny växt: {0}': 'New plant: {0}',
+  'Lös 1 bana till först': 'Solve 1 more level first',
+  'Lös {0} banor till först': 'Solve {0} more levels first',
 };

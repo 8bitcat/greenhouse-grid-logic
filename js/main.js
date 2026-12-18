@@ -6,11 +6,11 @@ import { ui, C, text, tw, nine } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
-import { save, persist, ROOMS, levelCount, levelStars, levelOpen, nextLevel, dayNo, tickHints, totalStars } from './state.js';
+import { save, persist, ROOMS, levelCount, levelStars, levelOpen, nextLevel, dayNo, dailyDone, tickHints, totalStars } from './state.js';
 import { makePlay } from './play.js';
 import { makeMenus } from './menus.js';
 import { makeStart, makeMap } from './scenes.js';
-import { makeHouse, roomOpen, pendingItems } from './house.js';
+import { makeHouse, roomOpen, pendingItems, pendingFirst } from './house.js';
 import { VERSION, STATS_APP, APP_STORE_ID, BUNDLE } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
@@ -91,7 +91,7 @@ const G = {
     for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
     return G.nextSpec();
   },
-  pendingItems,
+  pendingItems, pendingFirst,
   onWin(r) {
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_banor');
@@ -137,7 +137,7 @@ const G = {
     if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   deepLink(o) {
-    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else G.goto('play', { daily: dayNo() });
+    if (o === 'gava') { G.goto('start'); G.menus.show('gift'); } else if (o === 'vanner') { G.goto('start'); G.menus.show('friends'); } else if ((save.wins | 0) < 5 && !dailyDone()) G.goto('start'); else G.goto('play', { daily: dayNo() });
   },
 };
 window.__gh = { G, scene: null, save, ui };
