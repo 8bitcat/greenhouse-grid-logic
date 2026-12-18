@@ -126,7 +126,7 @@ export function makePlay(G, spec) {
   function useHint(gratis = false) {
     if (solvedAt >= 0 || (tut && !gratis)) return;
     tickHints();
-    if (!gratis && !hasKey() && save.hints <= 0) { play('fel'); G.menus.show('nohints'); return; }
+    if (!gratis && !hasKey() && save.hints <= 0) { play('fel'); G.st8Once?.('tips_slut'); G.menus.show('nohints'); return; }
     const h = findHint(P, cells);
     if (!h) return;
     const rec = [];
@@ -308,7 +308,7 @@ export function makePlay(G, spec) {
       : at === 'clues' ? [[L.bx, L.by - 23, L.bw, 21], [L.bx - 23, L.by, 21, L.bh]] : at === 'marks' ? cells.map((v, i) => (v === 'x' ? cellR(i) : null)) : at === 'bad' ? [...bad.keys()].map(cellR) : [];
     // steg som pekar på en knapp (frölådan, märkpinnen, vattendroppen): spelaren trycker på just den för att gå vidare
     const gor = at === 'tray' || at === 'marker' || at === 'drop', mal = rects.filter(Boolean);
-    const nasta = () => { play('page'); tut.i++; if (tut.i >= tut.steps.length) klar(); };
+    const nasta = () => { play('page'); G.st8Once?.('guide_' + tut.key.replace('*', 'x') + '_' + (tut.i + 1)); tut.i++; if (tut.i >= tut.steps.length) klar(); };
     const klar = () => { const k = tut.key; save.tut[k] = 1; persist(); tut = null; setFern('idle'); if (tool === 'x' && P.kinds[0]) tool = tutTool || P.kinds[0]; if (k === 'orangery:0') G.st8Once?.('intro_klar'); };
     if (gor && mal.length) {
       // allt utom det utpekade tonas ner
@@ -337,7 +337,7 @@ export function makePlay(G, spec) {
     const sy = y < L.by ? y + h + 2 : y - 19;
     nine(c, 'panel_dark', x + bw - skw, sy, skw, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
     text(c, sk, x + bw - skw / 2, sy + 5, { align: 'center', color: C.cream });
-    ui.hit(x + bw - skw - 4, sy - (y < L.by ? 1 : 10), skw + 8, 28, () => { play('close'); klar(); }, { sound: false });
+    ui.hit(x + bw - skw - 4, sy - (y < L.by ? 1 : 10), skw + 8, 28, () => { play('close'); G.st8Once?.('guide_hoppa_' + tut.key.replace('*', 'x')); klar(); }, { sound: false });
   }
 
   const scene = {

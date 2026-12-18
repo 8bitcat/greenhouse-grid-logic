@@ -29,7 +29,7 @@ export function makeMenus(G) {
   let after = null;                                       // det som ska hända när vinstrutans belöningar är visade (nästa bana, kartan)
   const M = {
     get open() { return cur; },
-    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') { G.st8Once?.('butik_oppnad'); hopp = -1; } if (name === 'album') { tab = a | 0; ui.resetScroll('diplom'); } },
+    show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') { G.st8Once?.('butik_oppnad'); G.st8Once?.('butik_fran_' + (G.sceneName || 'start') + (a ? '_' + a : '')); hopp = -1; } if (name === 'album') { tab = a | 0; ui.resetScroll('diplom'); } },
     hide() { if (cur && cur !== 'win' && DRAW[cur]) ut = { name: cur, arg, t0, t: time }; cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else if (after) { const f = after; after = null; f(); } },
     // stäng rutan, visa belöningarna som väntar och gå först därefter vidare: en belöning ska aldrig hamna över nästa banas guide
     leave(f) { after = f; M.hide(); },

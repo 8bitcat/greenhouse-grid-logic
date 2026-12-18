@@ -96,6 +96,7 @@ const G = {
   onWin(r) {
     if (save.wins === 1) st8('forsta_vinst');
     if (save.wins === 5) G.st8Once('fem_banor');
+    if ([2, 3, 10, 25, 50].includes(save.wins)) G.st8Once('bana_' + save.wins);   // var mellan första vinsten och fem banor spelarna faller av
     // 1.2: herbariet, händelsens uppdrag och diplomen
     if (r.daily && r.secs < 60) save.fast = 1;
     evWin(r, [...r.P.sol].filter((ch) => ch !== '.').length);
