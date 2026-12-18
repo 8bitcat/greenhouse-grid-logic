@@ -168,7 +168,7 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   if (o.sub) text(ctx, o.subFont ? fit(o.sub, w - 8, o.subFont) : o.sub, x + (w >> 1), y + h - (o.subFont ? 17 : 14) + dy, { font: o.subFont || 'small', align: 'center', color: TXT[color] });
   if (o.disabled) { ctx.fillStyle = 'rgba(244,241,222,0.45)'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
   if (o.dot) draw(ctx, 'dot', x + w - 6, y - 2) || (ctx.fillStyle = C.red, ctx.fillRect(x + w - 5, y - 1, 5, 5));
-  const pad = Math.max(0, Math.min(3, Math.ceil((27 - h) / 2)));   // träffytan minst ~44 punkter hög
+  const pad = Math.max(0, Math.min(4, Math.ceil((27 - h) / 2)));   // träffytan minst 44 punkter hög (27 px)
   if (onTap) ui.hit(x, y - pad, w, h + 2 * pad, () => { if (o.disabled) { play('fel'); o.onDisabled?.(); return; } onTap(); }, { sound: o.disabled ? false : (o.sound || 'click') });
 }
 // rund ikonknapp

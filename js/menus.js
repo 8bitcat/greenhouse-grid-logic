@@ -25,16 +25,19 @@ const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 export function makeMenus(G) {
   let cur = null, arg = null, t0 = 0, time = 0, msg = null, busy = false, tab = 0, hopp = -1;
   const queue = [];
+  let after = null;                                       // det som ska hända när vinstrutans belöningar är visade (nästa bana, kartan)
   const M = {
     get open() { return cur; },
     show(name, a = null) { if (cur && name === 'reward') { queue.push(a); return; } if (cur === 'reward' && arg) queue.unshift(arg); /* en belöningsruta som täcks av en annan ruta visas efteråt */ cur = name; arg = a; t0 = time; msg = null; if (name !== 'win') play('open'); if (name === 'friends') refreshFriends(); if (name === 'shop') { G.st8Once?.('butik_oppnad'); hopp = -1; } if (name === 'album') { tab = a | 0; ui.resetScroll('diplom'); } },
-    hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); },
+    hide() { cur = null; arg = null; if (queue.length) M.show('reward', queue.shift()); else if (after) { const f = after; after = null; f(); } },
+    // stäng rutan, visa belöningarna som väntar och gå först därefter vidare: en belöning ska aldrig hamna över nästa banas guide
+    leave(f) { after = f; M.hide(); },
     reward(r) { if (cur) queue.push(r); else M.show('reward', r); },
     draw(c, dt) { time += dt; if (cur && DRAW[cur]) { ui.block(); /* tryck bredvid rutan får inte nå knapparna under */ DRAW[cur](c); } },
   };
   const close = () => { play('close'); M.hide(); };
   const center = (w, h) => [Math.round((ui.W - w) / 2), Math.round(ui.safeT + (ui.H - ui.safeT - ui.safeB - h) / 2)];
-  const PW = () => Math.min(ui.W - 10, 216);
+  const PW = () => Math.min(ui.W - 16, 216);   // stängkrysset sticker ut 7 px till höger om rutan och ska ligga innanför kanten
   const say = (s) => { msg = { s, t: time }; };
   let armed = null;                                       // vännen som ett första tryck på krysset har pekat ut
   const msgLine = (c, x, y, w) => { if (msg && time - msg.t < 4) para(c, msg.s, x, y, w, { align: 'center', color: C.terra2, font: 'small' }); };
@@ -54,12 +57,13 @@ export function makeMenus(G) {
   const DRAW = {
     pause(c) {
       dim(c);
-      const w = 150, h = 150, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Paus'), close);
+      const w = 150, h = 176, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Paus'), close);
       const b = (i, label, f, o = {}) => button(c, p.x + 6, p.y + 4 + i * 26, p.w - 12, 22, label, f, o);
       b(0, t('Fortsätt'), close);
       b(1, t('Börja om banan'), () => { G.scene.restart?.(); M.hide(); }, { color: 'cream' });
       b(2, t('Inställningar'), () => M.show('settings'), { color: 'cream', icon: 'gear' });
-      b(3, t('Till växthuset'), () => { M.hide(); G.goto(G.scene?.spec?.daily !== undefined ? 'start' : 'map'); }, { color: 'terra', icon: 'home' });
+      b(3, t('Rum och banor'), () => { const r = G.scene?.spec?.room; M.hide(); G.goto('map', r); }, { color: 'cream', icon: 'star' });
+      b(4, t('Till startskärmen'), () => { M.hide(); G.goto('start'); }, { color: 'cream', icon: 'home' });
     },
 
     win(c) {
@@ -94,11 +98,11 @@ export function makeMenus(G) {
         button(c, p.x + 4, yy, (p.w - 12) >> 1, 22, t('Dela'), () => G.shareDaily(r), { color: 'blue', icon: 'share' });
         button(c, p.x + 8 + ((p.w - 12) >> 1), yy, (p.w - 12) >> 1, 22, t('Vänner'), () => { M.hide(); G.afterWin(r, 'start'); if (!cur || cur === 'reward') M.show('friends'); }, { color: 'cream', icon: 'friends' });   // vänlistan över startskärmen: annars står man kvar på den lösta rabatten när listan stängs
         yy += 26;
-        button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => { M.hide(); G.afterWin(r, 'start'); }, {});
+        button(c, p.x + 4, yy, p.w - 8, 24, t('Klar'), () => M.leave(() => G.afterWin(r, 'start')), {});
       } else {
         const nxt = G.nextAfter(r.spec);
-        button(c, p.x + 4, yy, 38, 24, '', () => { M.hide(); G.afterWin(r, 'map'); }, { color: 'cream', icon: 'back' });
-        button(c, p.x + 46, yy, p.w - 50, 24, nxt ? t('Nästa bana') : t('Till kartan'), () => { M.hide(); G.afterWin(r, nxt ? 'next' : 'map'); }, { icon: nxt ? 'play' : null });
+        button(c, p.x + 4, yy, 38, 24, '', () => M.leave(() => G.afterWin(r, 'map')), { color: 'cream', icon: 'back' });
+        button(c, p.x + 46, yy, p.w - 50, 24, nxt ? t('Nästa bana') : t('Till kartan'), () => M.leave(() => G.afterWin(r, nxt ? 'next' : 'map')), { icon: nxt ? 'play' : null });
       }
       msgLine(c, p.x, y + h + 4, p.w);
     },
@@ -121,12 +125,12 @@ export function makeMenus(G) {
       yy += 20;
       for (const s of R.rule) { text(c, '•', p.x + tx - 7, yy, { color: C.terra2 }); yy += para(c, t(s), p.x + tx, yy, p.w - tx - 4, { color: C.ink }) + 5; }
       // flikar: de andra växterna
-      const tw0 = 26, total = kinds.length * tw0, fx = Math.round(x + (w - total) / 2), fy = y + h - 34;
+      const tw0 = Math.min(30, Math.floor((w - 6) / kinds.length)), total = kinds.length * tw0, fx = Math.round(x + (w - total) / 2), fy = y + h - 34;
       kinds.forEach((k, i) => {
         const sel = k === arg, bx = fx + i * tw0;
         nine(c, sel ? 'tab_sel' : 'tab', bx, fy, tw0 - 2, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = sel ? C.sun : C.cream2; cc.fillRect(X, Y, W2, H2); });
-        draw(c, 'icon_' + KIND_ID[k], bx + 4, fy + 4) || text(c, k, bx + 8, fy + 8);
-        ui.hit(bx, fy, tw0 - 2, 24, () => { arg = k; }, { sound: 'page' });
+        draw(c, 'icon_' + KIND_ID[k], bx + ((tw0 - 18) >> 1), fy + 4) || text(c, k, bx + 8, fy + 8);
+        ui.hit(bx - 1, fy - 2, tw0, 28, () => { arg = k; }, { sound: 'page' });
       });
     },
 
@@ -152,7 +156,8 @@ export function makeMenus(G) {
         if (own) { icon(c, 'check', p.x + p.w - 36, yy + rowH - 30); }
         else {
           const lbl = pr.offer ? t('{0} h kvar', Math.max(1, Math.ceil(offerLeft() / 3600e3))) : pr.best ? t('Bäst värde') : k === 'garden' ? t('NY') : null;
-          if (lbl) tag(c, lbl, p.x + p.w - tw(lbl, 'small') - 9, yy + 4, !!pr.offer);
+          // märket får inte ligga över namnet: är namnet långt läggs märket på egen rad ovanför prisknappen
+          if (lbl) { const tx = p.x + p.w - tw(lbl, 'small') - 9, krock = p.x + 26 + tw(t(pr.name)) > tx - 3 && rowH >= 60; tag(c, lbl, tx, krock ? yy + rowH - 46 : yy + 4, !!pr.offer); }
           button(c, p.x + p.w - bw - 5, yy + rowH - 33, bw, 22, canBuy() ? (priceText(k) || t('Köp')) : t('I appen'), () => doBuy(k), { color: big ? 'yellow' : 'green', font: 'med' });
         }
         yy += rowH;
@@ -400,7 +405,7 @@ export function makeMenus(G) {
         text(c, f.svit > 1 ? t('{0} dagar i rad', f.svit) : f.kod, p.x + 11, yy + 13, { font: 'small', color: C.grey });
         if (f.dagens) { text(c, fmtTime(f.dagens.t), p.x + p.w - 20, yy + 4, { align: 'right', color: C.ink }); for (let k = 0; k < f.dagens.s; k++) draw(c, 's_star', p.x + p.w - 50 + k * 10, yy + 12); }
         else text(c, '–', p.x + p.w - 22, yy + 6, { align: 'right', color: C.grey });
-        ui.hit(p.x + p.w - 22, yy, 24, lh, async () => { if (armed !== f.kod) { armed = f.kod; say(t('Tryck en gång till för att ta bort vännen.')); return; } armed = null; await removeFriend(f.kod); refreshFriends(); }, { sound: 'dig' });
+        ui.hit(p.x + p.w - 24, yy - 2, 28, lh + 4, async () => { if (armed !== f.kod) { armed = f.kod; say(t('Tryck en gång till för att ta bort vännen.')); return; } armed = null; await removeFriend(f.kod); refreshFriends(); }, { sound: 'dig' });
         icon(c, 'cross', p.x + p.w - 13, yy + 6) ;
         c.fillStyle = C.cream2; c.fillRect(p.x + 2, yy + lh - 1, p.w - 4, 1);
       });
@@ -416,9 +421,9 @@ export function makeMenus(G) {
       text(c, t('Skriv din väns kod'), p.x + p.w / 2, p.y + 2, { align: 'center', color: C.ink });
       const bw = 20;
       for (let i = 0; i < 6; i++) { const bx = Math.round(p.x + p.w / 2 - 3 * (bw + 2) + i * (bw + 2)); nine(c, 'panel_dark', bx, p.y + 16, bw, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); if (fr.code[i]) text(c, fr.code[i], bx + bw / 2, p.y + 22, { font: 'big', align: 'center', color: C.sun2 }); }
-      const keys = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cols = 8, kw = Math.floor(p.w / cols), ky = p.y + 50;
+      const keys = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', cols = 7, kw = Math.floor(p.w / cols), ky = p.y + 46;   // sju i bredd: tangenterna blir 44 punkter
       [...keys].forEach((k, i) => { const kx = p.x + Math.round((p.w - cols * kw) / 2) + (i % cols) * kw, yy = ky + ((i / cols) | 0) * 24; button(c, kx, yy, kw - 1, 22, k, () => { if (fr.code.length < 6) fr.code += k; }, { color: 'cream', font: 'med' }); });
-      const by = ky + 4 * 24 + 6;
+      const by = ky + 5 * 24 + 4;
       button(c, p.x, by, 44, 22, '', () => { fr.code = fr.code.slice(0, -1); }, { color: 'cream', icon: 'arrow_l' });
       button(c, p.x + 48, by, p.w - 96, 22, t('Lägg till'), async () => {
         if (busy) return; busy = true; const r = await addFriend(fr.code); busy = false;
@@ -441,7 +446,7 @@ export function makeMenus(G) {
 
     nohints(c) {
       dim(c);
-      const w = 176, offer = save.wins >= 15, h = offer ? 124 : 96, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
+      const w = 176, offer = save.wins >= 5 && productLive('can'), h = offer ? 124 : 96, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Tipsen är slut'), close);
       icon(c, 'drop', p.x + p.w / 2 - 8, p.y);
       const ms = hintWait();
       para(c, t('Ett nytt tips om {0}. Du får högst {1} gratis åt gången.', fmtTime(Math.ceil(ms / 1000)), HINT_MAX), p.x, p.y + 20, p.w, { align: 'center', color: C.ink });
@@ -456,11 +461,21 @@ export function makeMenus(G) {
       // glitter
       for (let i = 0; i < 6; i++) { const a = i * 1.05 + time * 0.8, rr = 34 + Math.sin(time * 2 + i) * 4; draw(c, 'sparkle', x + w / 2 + Math.cos(a) * rr - 4, y + 34 + Math.sin(a) * 18 - 4, Math.floor(time * 6 + i)); }
       const bob = Math.round(Math.max(0, 1 - el * 3) * -10);
-      if (r.sprite) { const s = spr(r.sprite); if (s) draw(c, r.sprite, x + ((w - s.w) >> 1), y + 44 - s.h + bob, Math.floor(time * (s.fps || 4))); }
+      const s = r.sprite && spr(r.sprite);
+      if (s) draw(c, r.sprite, x + ((w - s.w) >> 1), y + 46 - s.h + bob, s.frames > 1 ? Math.floor(time * (s.fps || 4)) : 0);
       else icon(c, r.icon || 'gift', x + w / 2 - 8, y + 22 + bob);
       { const tf = tw(r.title, 'big') > w - 12 ? 'med' : 'big'; text(c, fit(r.title, w - 12, tf), x + w / 2, y + (tf === 'big' ? 52 : 55), { font: tf, align: 'center', color: C.ink }); }
       para(c, r.text || '', p.x, y + 70, p.w, { align: 'center', color: C.green3 });
-      button(c, x + 40, y + h - 30, w - 80, 22, r.go ? t('Visa') : t('Fint!'), () => { M.hide(); r.go?.(); }, { font: 'med' });
+      // «Fint!» stänger alltid. «Visa» är ett val bredvid, aldrig enda vägen ut
+      if (!r.go) button(c, x + 40, y + h - 30, w - 80, 22, t('Fint!'), () => M.hide(), { font: 'med' });
+      else {
+        const bw = (p.w - 4) >> 1;
+        button(c, p.x, y + h - 30, bw, 22, t('Fint!'), () => M.hide(), { font: 'med' });
+        button(c, p.x + bw + 4, y + h - 30, bw, 22, fit(r.goLabel || t('Visa'), bw - 6), () => {
+          const f = after, sc = G.scene; after = null; M.hide(); r.go();
+          if (f && G.scene === sc) { if (cur) after = f; else f(); }   // en ruta öppnades: fortsätt när den stängs. Ny scen: spelaren valde själv vart
+        }, { font: 'med', color: 'cream' });
+      }
     },
   };
   M._ = { get arg() { return arg; }, fr };

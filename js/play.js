@@ -134,12 +134,13 @@ export function makePlay(G, spec) {
     const W = ui.W, H = ui.H;
     L.top = ui.safeT + 3;
     L.trayY = H - ui.safeB - 46;
-    L.ruleY = L.trayY - 19;
+    L.ruleY = L.trayY - 23;
     const bw = P.w * T, bh = P.h * T;
     L.bx = Math.round((W - bw) / 2 + 8);
     const areaTop = L.top + 30, areaBot = L.ruleY - 6;
     const free = areaBot - areaTop - (bh + 22);
-    L.by = Math.round(areaTop + 18 + Math.max(0, free) * 0.5);
+    // små rabatter läggs nära frölådan (44 px luft), så att tummen når och den tomma ytan hamnar bakom glasväggen
+    L.by = Math.round(areaTop + 18 + Math.max(Math.max(0, free) * 0.5, free - 44));
     L.floorY = L.by - 24;
     L.bw = bw; L.bh = bh;
   }
@@ -229,7 +230,7 @@ export function makePlay(G, spec) {
   function tray(c) {
     // med sju sorter får spaden inte plats: samma växt en gång till tar upp den, och märkpinnen tar bort pinnar
     const tools = P.kinds.length >= 7 ? [...P.kinds, 'x'] : [...P.kinds, 'x', 'e'], sw = 30, gap = tools.length > 5 ? 0 : 2;
-    const pitch = Math.min(sw + gap, Math.floor((ui.W - 2 - sw) / (tools.length - 1))), total = (tools.length - 1) * pitch + sw;
+    const pitch = Math.min(sw + gap, Math.floor((ui.W - 10 - sw) / (tools.length - 1))), total = (tools.length - 1) * pitch + sw;
     const x0 = Math.round((ui.W - total) / 2);
     const y = L.trayY;
     L.slots = {};
@@ -252,14 +253,15 @@ export function makePlay(G, spec) {
     }
     // regeln för det valda verktyget
     const r = tool === 'x' ? { short: 'Märkpinne: här står inget', icons: [] } : tool === 'e' ? { short: 'Spade: ta bort', icons: [] } : RULES[tool];
-    const label = t(r.short), iw = r.icons.reduce((a, nm) => a + (spr(nm)?.w || 10) + 2, 0), w = iw + tw(label, 'small') + 12;
+    // regeln står i spelets vanliga textstorlek (den lilla bara om raden annars inte får plats)
+    const label = t(r.short), iw = r.icons.reduce((a, nm) => a + (spr(nm)?.w || 10) + 2, 0), rf = iw + tw(label) + 14 <= ui.W - 6 ? 'med' : 'small', w = iw + tw(label, rf) + 14;
     const rx = Math.round((ui.W - w) / 2);
-    nine(c, 'panel_dark', rx, L.ruleY, w, 15, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
-    L.rule = [rx, L.ruleY, w, 15];
-    let ix = rx + 6;
-    for (const nm of r.icons) { const s = spr(nm); draw(c, nm, ix, L.ruleY + 7 - ((s?.h || 10) >> 1)); ix += (s?.w || 10) + 2; }
-    text(c, label, ix, L.ruleY + 5, { font: 'small', color: C.cream });
-    if (tool.length === 1 && tool !== 'x' && tool !== 'e') ui.hit(rx, L.ruleY - 2, w, 19, () => G.menus.show('rules', tool), { sound: 'page' });
+    nine(c, 'panel_dark', rx, L.ruleY, w, 19, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
+    L.rule = [rx, L.ruleY, w, 19];
+    let ix = rx + 7;
+    for (const nm of r.icons) { const s = spr(nm); draw(c, nm, ix, L.ruleY + 9 - ((s?.h || 10) >> 1)); ix += (s?.w || 10) + 2; }
+    text(c, label, ix, L.ruleY + (rf === 'med' ? 6 : 7), { font: rf, color: C.cream });
+    if (tool.length === 1 && tool !== 'x' && tool !== 'e') ui.hit(rx, L.ruleY - 6, w, 27, () => G.menus.show('rules', tool), { sound: 'page' });
   }
   function hud(c) {
     const y = L.top, W = ui.W;
@@ -313,10 +315,12 @@ export function makePlay(G, spec) {
       ui.block(0, 0, W, ui.H, nasta);
     }
     // «Hoppa över» finns alltid
-    const sk = t('Hoppa över'), skw = tw(sk, 'small') + 10;
-    nine(c, 'panel_dark', x + bw - skw, y - 13, skw, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
-    text(c, sk, x + bw - skw / 2, y - 10, { font: 'small', align: 'center', color: C.cream });
-    ui.hit(x + bw - skw - 4, y - 18, skw + 8, 20, () => { play('close'); klar(); }, { sound: false });
+    const sk = t('Hoppa över'), skw = tw(sk) + 14;
+    // ligger bubblan högst upp hamnar knappen under den, annars skulle den täcka vattendroppen och boken
+    const sy = y < L.by ? y + h + 2 : y - 19;
+    nine(c, 'panel_dark', x + bw - skw, sy, skw, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); });
+    text(c, sk, x + bw - skw / 2, sy + 5, { align: 'center', color: C.cream });
+    ui.hit(x + bw - skw - 4, sy - (y < L.by ? 1 : 10), skw + 8, 28, () => { play('close'); klar(); }, { sound: false });
   }
 
   const scene = {

@@ -399,4 +399,6 @@ export const EN = {
   'Gåva': 'Gift',
   'Samling': 'Album',
   'Mer': 'More',
+  'Gå dit': 'Go there',
+  'Till startskärmen': 'To the start screen',
 };

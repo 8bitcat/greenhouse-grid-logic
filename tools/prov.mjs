@@ -348,7 +348,7 @@ async function passRewards(t, how = 'mouse') {
     let s = await snap(t.page); if (s.menu !== 'reward') break;
     out.push(s.marg.title + (s.marg.sprite ? ' [' + s.marg.sprite + ']' : ''));
     await step(t.page, 5); await checkRegs(t, 'belöningsrutan');
-    let b = await btns(t); t.check(b.length === 1, `belöningsrutan har ${b.length} knappar, väntade 1`);
+    let b = await btns(t); t.check(b.length === 1 || b.length === 2, `belöningsrutan har ${b.length} knappar, väntade 1 eller 2 (Fint!, Visa)`);
     await clickBtn(t, b, -1, 'Fint!/Visa', how);
     s = await snap(t.page);
     if (s.menu === 'album') { await step(t.page, 3); await checkRegs(t, 'samlingarna från belöningsrutan'); b = await btns(t); await clickBtn(t, b, 0, 'stäng samlingar', how); }
@@ -827,12 +827,12 @@ async function del7(t) {
   await checkRegs(t, 'paus');
   // ett tryck utanför rutan får inte gå igenom till knapparna under
   await tapG(t, hudX(s, 'hint'), s.play.L.top + 12);
-  await tapG(t, s.play.xy[0][0] + 12, s.play.xy[0][1] + 12);
+  { const [mx, my] = trayPos(s).x; await tapG(t, mx, my); }   // märkpinnen i frölådan ligger alltid utanför rutan (rabatten kan ligga bakom den)
   let q = await snap(page);
-  t.check(q.menu === 'pause' && q.save.hints === hints0 && q.play.cells === start, `ett tryck bredvid pausrutan gick igenom till banan (meny ${q.menu}, tips ${q.save.hints}/${hints0})`);
+  t.check(q.menu === 'pause' && q.save.hints === hints0 && q.play.cells === start && q.play.tool === s.play.tool, `ett tryck bredvid pausrutan gick igenom till banan (meny ${q.menu}, tips ${q.save.hints}/${hints0})`);
   await page.evaluate((h) => { window.__gh.save.hints = h; const G = window.__gh.G; if (G.menus.open !== 'pause') G.menus.show('pause'); }, hints0);
   let b = await btns(t);
-  t.check(b.length === 5, `pausrutan har ${b.length} knappar, väntade 5`);
+  t.check(b.length === 6, `pausrutan har ${b.length} knappar, väntade 6`);
   await clickBtn(t, b, 1, 'Fortsätt'); t.check(!(await snap(page)).menu, '«Fortsätt» stänger inte pausrutan');
   const first = [...s.play.sol].findIndex((c, i) => c !== '.' && !s.play.given.includes(i));
   await page.evaluate(() => window.__gh.G.scene.restart());
