@@ -3,7 +3,7 @@ import { ui, C, text, tw, nine, button, roundButton, bar, icon, fit, para, stars
 import { draw, drawFoot, animFrame, spr } from './assets.js';
 import { play, music, ambience } from './sound.js';
 import { t } from './i18n.js';
-import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
+import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo, baseCount, baseSolved, roomMaster, levelLabel } from './state.js';
 import { giftReady, streakNow, gv } from './gavor.js';
 import { roomOpen, pendingItems, nextUnlock } from './house.js';
 import { weekSolved, weekMissed } from './vecka.js';
@@ -39,7 +39,7 @@ export function makeStart(G) {
       // nerifrån och upp: ikonraden med ett ord under varje ikon, Rum och banor, Dagens rabatt, Spela
       const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, iy = H - ui.safeB - 51, by = iy - 105;
       const nx = G.nextSpec();
-      button(c, bx, by, bw, 36, t('Spela'), () => G.playNext(), { icon: 'play', subFont: 'med', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' · ' + (nx.index + 1) : null });
+      button(c, bx, by, bw, 36, t('Spela'), () => G.playNext(), { icon: 'play', subFont: 'med', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' · ' + levelLabel(nx.room, nx.index) : null });
       if (fest) button(c, bx + 8, by - 28, bw - 16, 22, t(EV_NAME), () => G.menus.show('event'), { color: 'blue', icon: 'event', font: 'med', dot: evClaimable(), sound: 'open' });
       // dagens rabatt öppnas efter fem lösta banor: den har växter som en helt ny spelare inte har mött
       const dd = dailyDone(), dLas = (save.wins | 0) < 5 && !dd;
@@ -104,7 +104,8 @@ export function makeMap(G, startRoom = null) {
         if (x < px - kw || x > px + pw) return;
         const ik = r.plants ? 'icon_' + KIND_ID[r.plants[0]] : 's_star';
         button(c, x + 1, sy, kw - 2, 24, '', () => valj(r.id), { color: sel ? 'yellow' : op ? 'green' : 'cream', icon: op ? (spr(ik) ? ik : 's_star') : 's_lock', sound: 'page' });
-        if (r.isNew && !levelStars(r.id, 0)) draw(c, 'dot', x + kw - 8, sy - 2);
+        if (roomMaster(r.id)) icon(c, 's_star', x + kw - 11, sy - 3);   // mästarmärket: alla banor med tre stjärnor
+        else if (r.isNew && !levelStars(r.id, 0)) draw(c, 'dot', x + kw - 8, sy - 2);
       });
       ui.unclip(c);
       // rummet glider in från det håll man gick åt
@@ -117,12 +118,17 @@ export function makeMap(G, startRoom = null) {
       draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
       { const nf = tw(t(room.name), 'big') > pw - 90 ? 'med' : 'big'; text(c, fit(t(room.name), pw - 90, nf), px + 84, py + (nf === 'big' ? 8 : 11), { font: nf, color: C.ink }); }
       icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
+      if (roomMaster(room.id)) { icon(c, 'crown', px + 132, py + 23); text(c, t('Mästare'), px + 150, py + 29, { font: 'small', color: C.terra2 }); }
       if (room.isNew) { const nl = t('NY'), nw = tw(nl, 'small') + 6; c.fillStyle = C.ink; c.fillRect(px + pw - nw - 7, py + 26, nw + 2, 11); c.fillStyle = Math.floor(time * 2) % 2 ? C.terra : C.terra2; c.fillRect(px + pw - nw - 6, py + 27, nw, 9); text(c, nl, px + pw - nw / 2 - 6, py + 29, { font: 'small', align: 'center', color: C.paper }); }
       bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
       // «Fortsätt» längst ner: nästa olösta bana i rummet man senast spelade i
       const nx = G.nextSpec(), fy = H - ui.safeB - 32;
-      if (nx) { c.save(); c.translate(-off, 0); button(c, px + 10, fy, pw - 20, 26, fit(t('Fortsätt') + ': ' + t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1), pw - 50), () => G.playNext(), { icon: 'play', font: 'med' }); c.restore(); }
-      const gy = py + 94, gh = (nx ? fy - 6 : H - ui.safeB - 6) - gy;
+      const snabbOn = (save.wins | 0) >= 10, sw = snabbOn && nx ? 58 : 0;   // Snabbrabatten: från tionde lösta banan
+      c.save(); c.translate(-off, 0);
+      if (nx) button(c, px + 10, fy, pw - 20 - sw, 26, fit(t('Fortsätt') + ': ' + t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + levelLabel(nx.room, nx.index), pw - 50 - sw), () => G.playNext(), { icon: 'play', font: 'med' });
+      if (snabbOn) button(c, nx ? px + pw - 10 - 54 : px + 10, fy, nx ? 54 : pw - 20, 26, nx ? '3 min' : t('Snabbrabatten'), () => G.menus.show('snabb'), { color: 'yellow', icon: 'clock', font: 'med', sound: 'open', dot: !save.snabb });
+      c.restore();
+      const gy = py + 94, gh = (nx || snabbOn ? fy - 6 : H - ui.safeB - 6) - gy;
       if (!open) {
         // provbanan: rummets första bana går att spela innan rummet är öppet, så att man vet vad man låser upp
         const provad = levelStars(room.id, 0) > 0;
@@ -143,16 +149,20 @@ export function makeMap(G, startRoom = null) {
         klar(); return;
       }
       // banorna
-      const cols = 5, cw = Math.floor((pw - 4) / cols), rows = Math.ceil(n / cols), rh = 38;
+      // mästarrabatterna står sist, under en egen rubrik
+      const bas = baseCount(room.id) || n, mOpen = baseSolved(room.id) >= bas, MH = n > bas ? 18 : 0, basRows = Math.ceil(bas / 5);
+      const cols = 5, cw = Math.floor((pw - 4) / cols), rows = basRows + Math.ceil((n - bas) / cols), rh = 38;
       nine(c, 'panel_seed', px - 3, gy - 4, pw + 6, gh + 8);
-      const sc = ui.scroll('levels', px, gy + 4, pw, gh - 8, rows * rh);
+      const sc = ui.scroll('levels', px, gy + 4, pw, gh - 8, rows * rh + MH);
       if (!this.scrolled) { this.scrolled = true; const nl = Math.max(0, nextLevel(room.id)); sc.y = Math.max(0, Math.min(sc.max, Math.floor(nl / cols) * rh - rh)); }
       ui.clip(c, px, gy + 4, pw, gh - 8);
       for (let i = 0; i < n; i++) {
-        const x = px + 2 + (i % cols) * cw + ((cw - 30) >> 1), y = gy + 6 + Math.floor(i / cols) * rh - Math.round(sc.y);
+        const mi = i - bas, ms = mi >= 0, kol = ms ? mi % cols : i % cols, rad = ms ? basRows + Math.floor(mi / cols) : Math.floor(i / cols);
+        const x = px + 2 + kol * cw + ((cw - 30) >> 1), y = gy + 6 + rad * rh + (ms ? MH : 0) - Math.round(sc.y);
+        if (mi === 0 && y - MH > gy - 20 && y - MH < gy + gh) { icon(c, 'crown', px + 4, y - MH - 2); text(c, fit(mOpen ? t('Mästarrabatter') : t('Mästarrabatter: lös rummets banor först'), pw - 30, 'small'), px + 23, y - MH + 3, { font: 'small', color: mOpen ? C.terra2 : C.grey }); }
         if (y < gy - rh || y > gy + gh) continue;
         const st = levelStars(room.id, i), lo = levelOpen(room.id, i), nxt = lo && !st && nextLevel(room.id) === i;
-        button(c, x, y, 30, 26, lo ? String(i + 1) : '', () => G.goto('play', { room: room.id, index: i }), { color: st ? 'green' : nxt ? 'yellow' : 'cream', font: 'med', disabled: !lo, icon: lo ? null : 's_lock' });
+        button(c, x, y, 30, 26, lo ? (ms ? 'M' + (mi + 1) : String(i + 1)) : '', () => G.goto('play', { room: room.id, index: i }), { color: st ? 'green' : nxt ? 'yellow' : 'cream', font: 'med', disabled: !lo, icon: lo ? null : 's_lock' });
         if (st) for (let k = 0; k < st; k++) draw(c, 's_star', x + ((30 - st * 10) >> 1) + k * 10, y + 25);
         if (nxt && Math.floor(time * 2) % 2) { c.strokeStyle = C.terra; c.lineWidth = 1; c.strokeRect(x - 0.5, y - 0.5, 31, 27); }
       }

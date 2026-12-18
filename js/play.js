@@ -4,7 +4,7 @@ import { draw, drawFoot, animFrame, animLen, spr } from './assets.js';
 import { play, ambience } from './sound.js';
 import { t } from './i18n.js';
 import { KIND_ID, violations, lineState, isSolved, hint as findHint, canStand } from './puzzle.js';
-import { save, persist, getLevel, getDaily, tickHints, recordWin, ROOMS } from './state.js';
+import { save, persist, getLevel, getDaily, tickHints, recordWin, ROOMS, levelLabel } from './state.js';
 import { hasKey } from './kop.js';
 import { RULES, TUTORIAL } from './texts.js';
 
@@ -14,21 +14,22 @@ const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0);
 export function makePlay(G, spec) {
   const daily = spec.daily !== undefined;
   const P = daily ? getDaily(spec.daily) : getLevel(spec.room, spec.index);
-  const key = daily ? 'd' + spec.daily : spec.room + ':' + spec.index;
+  const snabb = !!spec.snabb;                       // Snabbrabatten: tre minuter, bana efter bana, inget sparas på banan
+  const key = snabb ? 'snabb' : daily ? 'd' + spec.daily : spec.room + ':' + spec.index;
   const n = P.w * P.h;
   let cells = Array.from({ length: n }, (_, i) => P.given[i] || '.');
   let hintsUsed = 0, secs = 0;
-  if (save.cur && save.cur.key === key && save.cur.cells?.length === n) { cells = [...save.cur.cells]; hintsUsed = save.cur.h | 0; secs = save.cur.t | 0; }
+  if (!snabb && save.cur && save.cur.key === key && save.cur.cells?.length === n) { cells = [...save.cur.cells]; hintsUsed = save.cur.h | 0; secs = save.cur.t | 0; }
   const born = new Float32Array(n).fill(-9);        // när växten planterades (för gro-animationen)
   const glow = new Float32Array(n).fill(-9);        // tipsets glöd
   const history = [];
   let tool = P.kinds[0], time = 0, bad = new Map(), lines = lineState(P, cells), solvedAt = -1, winShown = false;
   let lastChange = 0, nudged = false, toast = null, shake = { k: null, t: -9 };
   const parts = [];
-  const tutKey = daily ? null : spec.room + ':' + spec.index;
+  const tutKey = daily || snabb ? null : spec.room + ':' + spec.index;
   let tut = TUTORIAL[tutKey] && !save.tut[tutKey] ? { steps: TUTORIAL[tutKey], i: 0, key: tutKey } : null;
   // guiderna som kommer när något händer första gången: pinnarna som dyker upp ('*marks') och det röda märket ('*err')
-  let noEvent = false;
+  let noEvent = snabb;
   function eventTut(k) { if (noEvent || tut || save.tut[k] || solvedAt >= 0 || !TUTORIAL[k]) return false; tut = { steps: TUTORIAL[k], i: 0, key: k }; drag = null; play('open'); return true; }
   // varför en växt inte trivs (visas när det röda märket kommer)
   const whyText = (i) => { const w = bad.get(i), k = cells[i]; return w === 'same' ? (k === 'L' ? t('Två näckrosor ligger precis intill varandra.') : k === 'I' ? t('Två murgrönor står precis intill varandra.') : t('Två solrosor står för nära varandra.')) : w === 'diag' ? t('Pumpan behöver svängrum: ingen växt snett intill.') : w === 'line' ? t('Två orkidéer står i samma rad eller kolumn.') : w === 'crowd' ? t('Kaktusen vill stå ifred: ingen växt precis intill.') : w === 'lonely' ? t('Ormbunken får inget sällskap där.') : w === 'pair' ? t('Tulpaner växer i par: precis en tulpan intill.') : null; };
@@ -37,7 +38,7 @@ export function makePlay(G, spec) {
   if (!save.seenK) { save.seenK = { S: 1 }; if (save.wins > 0) for (const r of ROOMS) if ((save.stars[r.id] || []).some((v) => v > 0)) for (const k of r.plants) save.seenK[k] = 1; if (save.wins > 5) for (const k of 'SFM') save.seenK[k] = 1; }
   let nyVaxt = P.kinds.find((k) => !save.seenK[k]) || null;
   for (const k of P.kinds) save.seenK[k] = 1;
-  if (tut) nyVaxt = null;                             // banans egen guide förklarar växten
+  if (tut || snabb) nyVaxt = null;                             // banans egen guide förklarar växten
   let drag = null, toolT = -9, lastTool = null;        // när verktyget byttes (studsen och regelremsan som glider in)
   const L = {};                                       // layouten (räknas om varje bildruta)
 
@@ -46,7 +47,7 @@ export function makePlay(G, spec) {
   const isPlant = (c) => c !== '.' && c !== 'x';
   const setFern = (a) => { fern = { anim: a, t0: time }; };
   const say = (s, life = 2.6) => { toast = { s, life }; };
-  const remember = () => { save.cur = { key, cells: cells.join(''), h: hintsUsed, t: Math.round(secs) }; persist(); };
+  const remember = () => { if (snabb) return; save.cur = { key, cells: cells.join(''), h: hintsUsed, t: Math.round(secs) }; persist(); };
 
   function refresh(sound = true, keep = true) {
     const before = lines;
@@ -283,11 +284,12 @@ export function makePlay(G, spec) {
   function hud(c) {
     const y = L.top, W = ui.W;
     roundButton(c, 4, y, 'pause', () => G.menus.show('pause'), { sound: 'open' });
-    const title = daily ? t('Dagens rabatt') : t(ROOMS.find((r) => r.id === spec.room).name) + ' ' + (spec.index + 1);
+    const title = snabb ? t('Snabbrabatten') : daily ? t('Dagens rabatt') : t(ROOMS.find((r) => r.id === spec.room).name) + ' ' + levelLabel(spec.room, spec.index);
     const wT = Math.max(tw(title), 40) + 16, tx = Math.round(Math.min(W - 82 - wT, Math.max(30, W / 2 - wT / 2 - 14)));
     nine(c, 'panel_glass', tx, y + 1, wT, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.8)'; cc.fillRect(X, Y, W2, H2); });
-    text(c, title, tx + wT / 2, y + (daily ? 5 : 9), { align: 'center', color: C.ink });
-    if (daily) text(c, fmtTime(secs), tx + wT / 2, y + 15, { align: 'center', font: 'small', color: C.green3 });
+    text(c, title, tx + wT / 2, y + (daily || snabb ? 5 : 9), { align: 'center', color: C.ink });
+    if (snabb) { const kv = Math.max(0, Math.ceil(G.snabb?.left || 0)); text(c, fmtTime(kv) + '  ·  ' + (G.snabb?.count | 0), tx + wT / 2, y + 15, { align: 'center', font: 'small', color: kv <= 20 && Math.floor(time * 2) % 2 ? C.terra : C.green3 }); }
+    else if (daily) text(c, fmtTime(secs), tx + wT / 2, y + 15, { align: 'center', font: 'small', color: C.green3 });
     roundButton(c, W - 80, y, 'book', () => G.menus.show('rules', tool.length === 1 && tool !== 'x' && tool !== 'e' ? tool : P.kinds[0]), { sound: 'page' });
     roundButton(c, W - 54, y, 'undo', undo, { sound: false });
     tickHints();
@@ -361,13 +363,16 @@ export function makePlay(G, spec) {
         for (let i = 0; i < n; i++) { if (!isPlant(cells[i])) continue; const d = bloomDelay(i); maxD = Math.max(maxD, d); if (el > d) all++; }
         while (bloomed < all) { bloomed++; play('bloom'); }
         for (let i = 0; i < n; i++) if (isPlant(cells[i]) && Math.abs(el - bloomDelay(i)) < dt) petals(i, 6);
-        if (el > maxD + 1.1) {
+        if (snabb) { if (el > 0.5) { winShown = true; play('solved'); G.snabbVunnen(); } }
+        else if (el > maxD + 1.1) {
           winShown = true; play('solved');
           const res = recordWin(daily ? 'daily' : spec.room, daily ? spec.daily : spec.index, hintsUsed, secs, hasKey());
           save.cur = null; persist();
           G.onWin({ ...res, hints: hintsUsed, secs, daily, spec, P });
         }
       }
+      // Snabbrabattens klocka går bara medan man spelar (inte i paus eller under blomningen)
+      if (snabb && G.snabb && !G.snabb.slut && solvedAt < 0 && !G.menus.open) { G.snabb.left -= dt; if (G.snabb.left <= 0) { drag = null; G.snabbSlut(); } }
       hud(c); tray(c);
       if (nyVaxt && !tut && !G.menus.open && solvedAt < 0) { const k = nyVaxt; nyVaxt = null; tool = k; persist(); say(t('Ny växt: {0}', t(RULES[k].name)), 4); G.menus.show('rules', k); }
       // fastnat länge och tipsen är slut: påminn om tipsknappen en gång (aldrig under de första banorna)

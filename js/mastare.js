@@ -1,0 +1,147 @@
+// Skapad av tools/mastare.mjs – ändra inte för hand. Format: js/puzzle.js unpack().
+export const MASTARE = {
+ "orangery": [
+  "7|8|hsssshhsssssshsslshhssssxssxssssshhshhhhhhshhshhhshhhhhh|SFM|52233215|4225154|9,10,4||FS.S.FF..M..S..M.M...S.M..S....S.FFS.....F...S...S..FFFF",
+  "7|8|sshsshsshhshsshsshlshsssxlhsshssssshsshsshsshxshsshsshsl|SFM|13314244|2622361|9,7,6|30S|.S......F..MS..S.M.M......M.SFS.M..F....S..SF..FM.F.SFS.",
+  "7|8|sshslshhsslslshssshhsshshhsssshssshshssshshssshssssshsss|SFM|34602032|4125332|7,6,7|28S|..FM.M.F.M.M.MFS.MFMS.......S..S.............SFS.S..F...",
+  "7|8|hhshhshshhshhshsslshhshshhhhshhshhshshhshhhhshhshshhsshh|SFM|31345134|3162525|9,11,4|22F|..S.FS....M.....M.M.F.FSM..FS.F.FFS....S..F.S...FS.F.S.F",
+  "7|8|hshhslhsxhhshxsshhshssshsshssshhshhsshhshssshhhhssshhshs|SFM|35022234|1213653|9,9,3|48S|...FM.MS.FFSM............S.S.S...F.....SF.....FFS.S.FSF.",
+  "7|8|sssxsssssssshshhhhhsxsssssshssslssshhhhhhhhhhshhhhssssss|SFM|41234333|4062524|11,8,4|18F|S.S.S.S.....F.....FS...SM..FS.M.M.SF.FM...F.F.F....S.S.S",
+  "7|8|sssslhshssssssshshsssshhssslshssshshssshssssshshssshsssh|SFM|32452223|2263442|10,7,6|16S|..SM.M.....MS..FSF..MSFF.SM...S...M....FS...SF...S.F.S..",
+  "7|8|sshssshshssshshssshsssslhssssshssshssssshshsshssshhshsss|SFM|15341424|6343215|10,10,4|6F|......FSFS.S.SF.M.F..SM.M..S..M....S.S..FSF..F...FF.F..S",
+  "7|8|ssshhshslhhhhsshhshhhshshhhhlhhssssxsssssssssssssxssssss|SFM|24723202|3432433|7,9,6|40S|.M..F..M.M.FF.SMFSFFFM.....F.MFS....S...S............S.S",
+  "7|8|hhhshhshhsshhshhsshhshhshhhshlssxhshhsxhsshssshhshhsshhh|SFM|40424305|1332463|7,11,4||...SFFS.........S.FFS.M...F.M.MS.F..M..FS.........FS.FFF"
+ ],
+ "pond": [
+  "7|8|shlshpssshshspshhshspshhshssshhshsxshhhhssshhspsssshlhpp|FML|21120142|0232312|5,4,4||...M.L...M..........L.FF...............F...FFML......M.L",
+  "7|8|hssssssphshsssphhhpxshhhhpphhhhshhshhhhlhhhphhhhhhhhhhhh|FML|12312224|2223341|9,4,4|10F|F......L..F.....FFL.......L.....MF....M.M..L..M...FF..FF",
+  "7|8|hshhshhhhshsslshppphlhlhhshshhshhshsshshhshsshshhphshhhh|FML|12442113|4122153|9,6,3||F......F....M..ML.LM.M.MF..M...F..F.....F......F.L....FF",
+  "7|8|sshlshshhsshsshsshsshshhshhsslsshssppphssxsshssssshsshss|SFML|54212332|3643312|7,7,6,2|38F,48S|.SM.MFSFF.MF...S..S...M.....M.M....L.LF....SF...S.F.S...",
+  "7|8|hshhsshhhsphxhshhphhshsxpshhhhspphsshpphhspsshshhhhshhlh|FML|34312132|4223224|12,3,4|19F|..FF..FFF.L..F.F..FF.F......F..L.....L....L....MF....M.M",
+  "7|8|hhhphhhllsxhhhphhhhhxhphhhhhshshshhhhhhssshhhsspshhhhspp|FML|41632122|2344323|12,4,5||MM.LF....M....LMFFFF..L..F.F...F..F...F.....F..L...F...L",
+  "7|8|xshphshshhsshhhhsshhshsshsxshshssspshhslpphhslppshsshhss|FML|21212331|2213223|8,4,3||...L..F......F....FF.F......F...M...F.M..L.FM..L....M...",
+  "7|8|lpppphhsshhpphhsssshxhhsshhsshhsshphshlsshhxshhhshhsshhs|FML|22133212|3123421|7,5,4||.L.L...M...L..F......F...FF...FM..L..M.M.....M.......FF.",
+  "7|8|shhhssssshhhsshhhshxshhhhssspplhhhhpplpsxhpphhhhhhhhhhhh|FML|22014234|3333123|11,3,4||.FF.......FF...........M....L..M.FF.L.L...L.M...FFF...FF",
+  "7|8|ssspssshssphssshssshssshhsssspphssshpsshssshsslhpsshshsh|SFML|23233145|0536432|9,7,4,3|2S|..S.S.....LF.S.F.S....SFF....L.F.S.....M...F.M.ML.SFSMS."
+ ],
+ "orchid": [
+  "7|8|hssshhssphssshsshxsshhsshhsshhshhhsphhhshhpslhsshhssshss|SMLO|23113425|2552232|9,4,2,6|25O,54S|..S..O..LO..S..S.........O...OS...SL.M.S.O.M.M...OSMS.S.",
+  "7|8|pphhshhhpshhhlsssshshssshhhhshshpphsshhhhhsshhhhhssssssh|SMLO|34413203|4232252|9,2,3,6|6O,50S|L...S.OOLS..M.S...OSM.....O...SO.L.S.O............S.S.S.",
+  "7|8|shhhhhhsppphhhhhphhhhppshhlhsshshhhssssshssssssssshssshs|SMLO|23353112|3334241|7,4,4,5|2O,23S|S.O.....L.L.O..OL..M..LSOM.MS...OM....S........S.S..S...",
+  "7|8|shsphhhhhhppphhhphlhshhxxlsshhhsssssssssssshssssphpssshs|SMLO|42323132|3233252|7,4,5,4|28O,31S,47S|S.SLO...O...L...LM.M......MSO..SM..S........S..SL.L...O.",
+  "7|8|ssshhhhhsssshsshpxssshhpsssshhshxslhhhshhsshhshhhshhlhhh|SMLO|13131324|2225133|7,6,1,4|47O|...O....S.S..S..L.......S.SM.....M.O..S..M...M.O.SOM.M..",
+  "7|8|ssssshhpsssshlhsssshhlhhhhhhsshhlxhpxhhhlhsshhhssssshshs|SMLO|31322432|4311614|6,6,2,6|19O,34O,52O|.S..S.ML......M...SO..O..M..M.....OL.O.M.M.S..O.S...OS..",
+  "7|8|shhsphshhhppshssppshhshhsshlhhshsshhshhphhshhshhshhlhhsh|SMLO|32333143|0335335|7,6,3,6|23O,24S,55O|...S.OS.O..L...SL...M..OS.M....O.SM....L....MSO.S.M.M..O",
+  "7|8|xhhsslhhhshslshhhhshhhshhhhhlhshhhhppshhhhspsshhlspsssss|SMLO|24210425|1332245|6,6,2,6|8O,13M,26O|..O...M.OS.S.M.....MO.....O.........LSO..M....OM.SL.S.SM",
+  "7|8|ssshssssshsslsshssshphssshspssshhhppshssslphshshsppsssss|SMLO|24423331|4141444|7,6,4,5|23S,45O|..S..M.S.O.M.M.O..SML..S.O..S....OLL...SM...SO..ML......",
+  "7|8|hhhhssshhlhsshhhhsshshhhhssshpppppsspssshsssshhhssssshss|SMLO|33134413|2425243|9,4,3,6|24O|.OM..S..M.M..O..M.......OS.SOL.L.L.S..S.OS....O...S.S.S."
+ ],
+ "cactus": [
+  "7|8|hsshhsssshhsshhhhsshhhhshshhhsshhsssshhsshshhshhhlhsshhs|CSFM|22433252|4433225|5,6,10,2|5S,8C,18C,40S|..C..S..C....FF.F.C.FF.SF....C.F..CS....S.MF.SF.F.M....S",
+  "7|8|ssssssshshhhhhsssssssslsssssshhhhhhhhhhhhhsssssssshhsshh|CFMO|21335403|4334331|7,6,4,4|4C,34O,35O|C...C....O.....M.C.C.M.M.C...MFF.FOOF.FF.........C..C.O.",
+  "7|8|hhhhhxhhhhhhhhssshssshhhhhhhsssslsshsssssshhhhhxslhhhhhh|CSFM|12515252|3434513|5,4,8,6|28C,52F|.F......F..F..C.SFS.C....M..C.SM.MS.C..M..M.FFF.C.M.F...",
+  "7|8|ssssslssshhhsshhhhssshhhxhsshhhhssshhhhhsslshhssssshsssl|CFMO|31315232|4523222|5,5,5,5|11O,21F,53C|.C.C..M....O...FO..C.F......OFFF.C.MO......M.O..MM...C..",
+  "7|8|shssshshssshssxsshssssshhshhslssshshsxshssssshssssshlhss|CFMO|33153303|4334232|6,6,6,3|23O|C..C.O..C..O.C...F....MOF.FFM.M..F.FM.C..........C.M.M..",
+  "7|8|lhsshssxsshslhsshsshsshshhshhssshshlxhsshsshsshsshsshssh|CFMO|34133121|3222324|5,3,5,5|14C,25O,34F|..C.FM..C.OM.MC........C.O.FM..C..F.....O.MO...........O",
+  "7|8|lhhhhhhssssssssssshsshhshhshssssshssssxslshhhhhhhhshhhhh|CFMO|14132342|2141453|6,5,5,4|19C,22O,46O|.....O.M.C.C.C.....C..O.FF....C..M.C...M.M..F.OMF..O..F.",
+  "7|8|hhsshshhhshhshhhshhshhhshhhhhhhhhshhhshhshhhshhlhhhshsss|CSFM|61123344|5142453|5,5,10,4|51C|FF.SFSF..C.........C.F.C....F...FS.F.C..M.F..FM.M..C.SMS",
+  "7|8|hhhhhhshhhhxhhhshhhhhhhhhhshssshhhsslhhhssssshsshssssssx|CSFM|10416423|3344322|5,5,7,4|6C,40S,53S|......C........SFFF.......C.SMSFF.CM.MF.S..M.F...C.C.S..",
+  "7|8|shsshhshsshssssshsshsshsshssslhhsshsshsshsshsshslhsshlsh|CFMO|22103432|3311135|6,1,6,4|20C,55O|.O....CO....C.......C.......M.M...F.M.C.OMC...MM..C....O"
+ ],
+ "meadow": [
+  "7|8|hhhhlhhxhhsplhshhhhsslsshhssssppppssssssssshhssssssxssls|SMLT|52253211|3213453|4,4,3,10|13T,14M,22T,53T|TT.M.MT....L.TM....M..TT.TTSS..L.L....S.S.....T......T..",
+  "7|8|phhhsssphhsssshhssssshhshssshhhhhssslhhhxhsshsssssshxhss|SMLT|31331245|4231633|5,4,1,12|27S,55S|L...TS.....T......STT...TT.S.M.....M.M....TMT.S..T.T.TTS",
+  "7|8|shshpplhhsshhsshhsshhsshhsshssshssshhsshhsslhsshhhshhssh|SMLT|33331361|4533215|5,5,1,12|10S,14T|ST..L...T.S..MT.T...TT.T...T.S......M.T..SM.MTSTT.M.....",
+  "7|8|ssspssssslppphssspxssssxsshhhsshhshssshhhhsshhhhhsshshhh|SMLT|62511232|1525252|6,3,3,10|4S,33T,48T|.SMLSTT.M..L..TTML.S......T......T..S.T......T.TT.S.S...",
+  "7|8|plsshsshsshhsspphsshsshsshpphsshsslsshshhsshshhshhsshlsh|SMLT|54233032|4633222|5,4,3,10|17T,30S,50S,52M|L.M.TTSTTST....L.T...ST....L.TS..M........TT..M...S.M...",
+  "7|8|ppssslspssssssshsshssshhhssssshhpsshhhhshsppshhsshhhhsss|SMLT|33206135|3142346|6,3,4,10|34S|.L..M.ML....MT..S...T.......S.TTLTS.....T.L.S...S..TTSTT",
+  "7|8|slssslsshlsssssssssssshssssphhhhpppshhhhpphhhhshhhhhsshs|SMLT|54331304|1225355|5,5,3,10|4T,12T,33L,37T|M.MTT.M.M.M.TT.S.S.S.....TTL.....L...TT..L..........STTS",
+  "7|8|xssssssssssssshsssslsshssssshhssshsshssphhshsspphsssshsh|SMLT|43235340|1243563|6,4,2,12|23S,25S,28T|..T.TTS..T.SM.....M.M..S.SM.TT.T.TS...TLT..TTS.L........",
+  "7|8|hphhshhhhhhsssshhpxsssshsspssppshsssslpssssssshsssssssss|SMLT|24223533|2534154|5,2,5,12|11T,14S,29L,47S|.LT......T.TTSS..L......T.L..L.T..SSM.L.TT.TM..S..T...TT",
+  "7|8|sssspssspsssssppsshhspssshhhpssshhssssslhhsssssshsssspsh|SMLT|62106314|1235453|5,4,4,10|6S,10S,37S|.STTLTS...S.T..L............L.TTMTT..SM.M.....M.....SLTT"
+ ],
+ "nursery": [
+  "7|8|ssssshshsssssssssssshssppphhhhphsshhhhlhhhhhhhhhhsshhhhh|SFMLO|13234525|3333544|7,7,3,2,6|24L,33S,35O,45O,49S|....S..FS....S....S.O.S.L.O..OLM.S.O.M.MFF...OF..S.O.FFF",
+  "7|8|hlhhhshshhhhhhpsssssspsssslxphhhhhhshsssssssssssshhhxhhh|SFMLO|54134132|4433162|6,5,6,1,5|9F,12O,30F,31O,43S|M.MF.SOSMF..O......M.LS..M....FO.MF.O......S.S.S.O....F.",
+  "7|8|hhshsshsshsshsphsshsspppsshhsshshhsppssssshssxslhsxhsshs|SFMLT|32314442|3621623|4,4,4,3,8|6T,36L,38S,44T|FF....T....S.TLF..F...L.....STT.T...L.STM..TT.M.M....SM.",
+  "7|8|hhhhxhllshpshsssspssshhhphhhsssssssslssssshhhsshhhhhhhhh|SFMLO|36133233|4434144|6,6,5,2,5|1O,14M,21F,33S,38S,43F|MO...M..SFLSOSM......F..L..OSM...S...MS....FO...F...O.FF",
+  "7|8|hsslssssssshsssssshspssshshpssshhhpsssshhsppshpshhhhhphh|SFMLO|43133326|4334434|6,7,3,4,5|12S,20L,33O,35S,39F,52O|OSM.M.....MOS.......LS.S..F....F.OLS..SF...L....OFFFOL.F",
+  "7|8|spssslsspshssshssshsslhhssshhhhsssshhssssshhhhsssshhhhss|SFMLO|52244322|5622513|5,6,6,1,6|18F,30O,42O|SL.SM.M...O.M.M...F...MF.S.OMFO...SFO..S..OF......F..O..",
+  "7|8|lshsxhsxppshhshspshhslshsshhhshshhshssshpshssshpshshssps|SFMLO|32533322|3340355|6,5,3,4,5|5F,22S,30O,48S,51F|.M...FS.L..O..M.L.FOS.S...FOM.O...SO...FL...S...S..F..L.",
+  "7|8|sspsssslspshhssspsssspphssshhphhhhhshhhhhhhhhphhhhhlhhhs|SFMLO|41234244|7453302|4,5,5,5,5|24S,39O,48O,50O|MSL...S.M.....M.L....L.OS...OLF.F..S...O..F.ML..OFO.MF..",
+  "7|8|ssphspssslssssshhslhshxsshssspshsssshhsshhppssshshssshxs|SFMLO|42541430|5352251|6,4,4,4,5|16F,19M,25O,26S,37O|S.LO.L..M..M..SOFM.M.F.S.OS..L.....S.O..FFL.S..O........",
+  "7|8|hhhhhsshhhhhshphhhshhppxhhhlhshhhshhsssspssshphsspssshss|SFMLT|12614451|7242333|4,5,3,4,8|12S,30F,44F|T......T....S.LFFTT.M.....M.TTF...MF.S.TL.S.FLT.SL......"
+ ],
+ "winter": [
+  "7|8|hshppphssssppshhhhphhsssssssspssssshhhhhhhssssssslhhhhhl|SFMLOC|43123254|4444332|5,4,4,4,3,4|17O,30S,32C,37O,47S|O.FL.L..C.SL.....O...S.....C.LS.C..F.O....MS.C.SM.MF.FM.",
+  "7|8|hshhhpsshhhhpsphxhhhsphhhhhsphhhhhhpsshhhlhsssssssssssxs|SFMLCT|30523344|3532344|4,4,3,3,2,8|2T,26F,29T,45S,49C,52T|.TT..L........LF..FFS.T...F.LT....M..C.TM..S.ST.MC.TT..S",
+  "7|8|shhlhhhsphhhhhsshshhhssphhhhspphhhhpphhlhhsphsshsssslssh|SFMLOT|23264241|1346532|3,3,4,4,4,6|4F,6O,11O,16O,27F,29L,53M|....F.O.L.MO....OS...S.LTFTF.L.TMT...TM....LTS.O.....M..",
+  "7|8|shsphsshshhssxsssshlsshsshsshpshsshsshhshsshhshssxsshssp|SFMLCT|32425233|4534422|4,3,4,3,4,6|1T,8T,31F,37F,42S,51C|ST.L....T...M.C..SM.M....TM.FLSFT...TF....ST.C.....C.C.L",
+  "7|8|hsshslhsphphsssppsppshsshxshshssssxsshsspshsshshhshsshss|SFMLOC|35232344|4444424|7,5,3,5,5,1|3F,9O,35C,40L|...FM.MSLOL.M...L.L..FS....O.O.S...C.F..L...SOS.FSF..O.S",
+  "7|8|shhhhhhhhshhhhhhssspphhspsppsxsssspshhhssphhhssshhhslsss|SFMLOC|33442324|3542254|5,6,3,4,5,2|6F,20L,22F,25S,35C,50F|C....OF.F...FOOFS...L.F.LSL...S...LC.O..S..O.M....FM.MS.",
+  "7|8|sssshsssspphssxhhpspslphhhsshhhshsshhhhhssxhhsssslhhhsss|SFMLOC|32424224|3434333|5,4,2,4,3,5|6C,7S,16O,31C,33C,36O,47S|...SF.CS.L......OL.LS.L..O..MF.C.C.FO........S.S..MF.C.C",
+  "7|8|hhshssxhshhshhhhhlhhshhpphshhshpshhshhshhshhshhsshshhshh|SFMLOC|34336312|2742433|5,5,3,2,5,5|22O,30O,41S,44C|OF...C..S.MS.O.FM.M...OL..C.FSOLS.F.F...OS..C.....C..C..",
+  "7|8|hhhppphssspslshhhshhlsspssshssssssshlhhhhhhxhshhhshsssss|SFMLCT|44333214|5433504|4,4,4,3,3,6|0T,7T,28C,34S,49S,52C|TFF.L..T..LM.MFT.S....TL...MC...S.S..M.T......T..SF.C..C",
+  "7|8|hhhhhhhhphshphsppsssshhsxhhlhhhlhhhsssshsspsssshshhhhhhs|SFMLCT|13514344|2223655|4,5,4,3,3,6|13T,30M,40T,41S,46S,49F|....F......TLT.L.STST.....M..FM.M.M...C.TSL.C.ST.F..FF.C"
+ ],
+ "palm": [
+  "7|8|hhhhhhhhhhhlhhssssssshhhhhhhhpppshhspppsssshshhhhsssssss|SFMLOC|35424433|6334435|6,6,4,3,5,4|1F,5O,7O,36L,40C,44S|.F..MO.OF.M.MFS.C.M.SF..O...F.L.S.OSL.L.C...S.O.FC..C..S",
+  "7|8|shhsslshsshsshshsshhssshsshshsshsshsssshppsshpssphsshssh|SFMLOC|63323334|4336524|7,5,3,3,5,4|10O,29S,31F,32S,39F,43C,55O|SOFSM.MF..O.M....SO.CC.O.....S.FS..C...FL..C.L..L..SFS.O",
+  "7|8|spsssssppsssshssshhhlssssshhsshhhhhsshlshhsphhhhssshhhsh|SFMLOC|32153453|2454362|6,5,4,2,4,5|8L,10C,30O,40F,48C,50S,52F|S.S..C..L.C........O.C.S.SFO..OM.F..SM.MF..LFMO.C.S.F.C.",
+  "7|8|hshhshhxhpshhsshphhshsshhshsshsshhshhphhlhhshhhhhshhshhs|SFMLOC|34315534|2444446|5,7,4,2,6,4|2O,12O,15O,22S|..O.C.F.FL..OS.O.FF...S.....C..SOMS.FLOM.M..F..MOC..C.FS",
+  "7|8|shhlshspshsshssshsshssshhshlshhpshsssspsxsspppshhsshpshs|SFMLOC|46043414|3374333|6,6,4,4,2,4|5O,13C,26M,30O,31L|.FM.MO.LSFMS.C.......C.FF.M...OL.F.S.S.S.C..L.....SFL..C",
+  "7|8|ssshhppshslsplhhhhhpphhhhhhhsppsxshsphhhhlssssssshhlhhhh|SFMLOC|43325244|4435362|6,6,5,3,4,3|3M,9C,25O,29L,37O,40M,48S|.C.MFL.C.C.M...O.M.L.....OF.SL.S.SF..O..M.S.MS..SFF.F.O.",
+  "7|8|phslhshppshhhhshshsshshshsshshshsshshshsshshhhxshshhhssh|SFMLOC|54153424|4452445|7,7,3,1,5,5|19C,27F,29O,41F,48F,52O|.FM.MSOL.SMO.......C.SFS.C.F.O...SFC.S.C.F..O...FSF.O.C.",
+  "7|8|hshhhhhhhhhhhhlsspppshhhhhshssssshsssssshshhhhhhhhhhshhh|SFMLCT|21563434|7334155|4,6,3,2,3,10|16T,26S,28S,39C,54F,55T|TT.....M.......MTL.LTMFTF.STS..S.F.T.C.C.ST....FTF..C.FT",
+  "7|8|shhshsshhphshhssxsphsshsshsshhshshhlplsshsshslpsshslhpxh|SFMLOC|62314234|4642414|4,5,5,4,4,3|2F,4F,7O,23C,32C,43O,52M|SFFSF.CO.L.....S..LO...C....MF..C.F.L....SMOM.....M.ML.O",
+  "7|8|lsssppssssspshsshsspshhssxslhhhhssllhhshshhhhhhhshshxhss|SFMLOC|24433233|3433371|4,4,5,3,4,4|7M,9C,17S,21O,33S,44F,54S|.M...L.M.C.LS..C.S.LMO.C..M.F..O.S..M..O....FF.O..C..FS."
+ ],
+ "rooftop": [
+  "7|8|hhhhhshssssssslsssshshlphhhhspssspphssxssphlhhhhhhslssss|SFMLOCT|22334553|4344534|3,3,4,4,4,3,6|2O,17T,18T,19F,21M,32T,35T,36T,39S,45F,48F|..O..C..C....C...TTF.M.L...O.L.TTL.TTS.S.LM.MFO.FO..MS..",
+  "7|8|hslhsppshxshppsshhspphshhsshshsshsssshsshshsshsshxhsshss|SFMLOCT|33254244|4524534|4,3,2,3,4,3,8|5L,15C,24F,26S,36S,42T,46S,50T|.M.M.L.C...O.L.C...L.O.FFTS..O.ST.CTS.....T..OS.T.TT.F.T",
+  "7|8|sssssppxsssppphhhpphsshsssssssssssshhhhhhhlsssslhlssssss|SFMLOCT|44523242|1634255|4,3,3,3,3,4,6|10S,12L,16O,29C,33S,44S,48O,54C|.S.TT.L.TTS.L..FOL.FTC.....T.C.C.S......OF.MS.M.O.M...C.",
+  "7|8|sxspphssshppshhsssslshhhhssshxshhsshhphhhhhhhlshsshphhhs|SFMLOCT|45513324|5164326|3,3,3,4,3,3,8|5T,9O,11L,15T,20M,25C,41F,49S|T..L.TTT.O.LMFFTTS..M....C....TT..SO.L...F..M.C..S.LO..C",
+  "7|8|shhshhshsshhhhhsphshxshhshhshhshhslhshhxhhshhsshshhhhhph|SFMLOCT|33445155|4535445|5,5,3,2,4,3,8|9S,13T,21C,29F,31F,42S,46S,48T,50F,52F|C..C..T.TS...T.TLTS..C..T.OM.FSFOM.......MSO..STTOF.FFL.",
+  "7|8|sxssssssshpppshhssssshhxlhsshhphhssppphhlshshhhsshhlhhss|SFMLOCT|12624453|6334614|3,3,4,3,4,2,8|6S,14F,16T,17T,32T,34C,39T,43S,50M,52F|......SS...L..FOTT.TTT...M..T..MT.CL.LOT..OSM.F.C.M.FO..",
+  "7|8|hhsshssshhssslsshhssspsshhsshhsshhsshhsshhsshhsxhhllxhps|SFMLOCT|23433244|4433425|4,3,4,2,4,4,4|3S,7C,17T,22S,25F,36F,38C,42S,48O,53O|...S..MC.O.C....TT.TTLS..F...O..F.C.F.C...SMM...OM...OLS",
+  "7|8|hhhhhhslhshhhshhhphhshhxplsshpppssshlppssssssssshssshssh|SFMLOCT|34544232|6534522|4,3,4,3,4,3,6|1T,11F,15F,16T,22O,26C,49S,52T|TT..O...MT.FO.MFT.M.CFO.L.C.OL..S.CM..L.....STS..S..T...",
+  "7|8|hpssshshhhhhhlssssssspplsssshphhsppshshsspssslssshhhhhlh|SFMLOCT|22334454|5453235|5,3,3,3,3,2,8|4C,6S,8O,20S,30M,31O,38T,51F,53M,55M|....C.S.OF....S..C..SL....TT.LMO.L.SFTT...TTS..TTO.F.M.M",
+  "7|8|ssphshssxhssshsppsshlpppshpsssshlpssshlsshshxsshssssssls|SFMLOCT|43254143|3263534|3,3,3,4,4,3,6|0C,18S,25O,26L,29S,37M,45C,47O|C.LOT....F.T.O....SF.L.L.OLT.STT..T..M....SF.C.O...C.M.M"
+ ],
+ "rockery": [
+  "7|8|ssshhslsshssshsxsshhxhxsshhsssshssssshspshphsshhspppshss|SFMLI|34153322|3242372|6,6,2,3,6|28S,30S|...FFM..I.S.SM.....I.I.I.FFISIS......F.LS.L....F...L..S.",
+  "7|8|xhsssssshssssslssxxsxshxhsssphhhssspxshsshphhphslhhpphpp|SFMLI|31341351|4342323|4,4,4,4,5|22I,27S,47S|.FS.S..M.......MI..I.MI..I.SL........IF..ML.FLFS.......L",
+  "7|8|hhxhhsshxlhhxshppphssshpphsshhpphsshhsssslhhshhslhhxhxss|SFMLI|11425323|3224244|4,5,4,4,4|13S,23L,37S|...I.........SFL.L.I...L...SFF.LF.MF.S..M.....IM....I.SM",
+  "7|8|hphhshxxphhhhhhxhhhhhhhhshsshhhhsslssssppssssspsshssssss|SFMLI|23452412|2415254|6,6,3,3,5|3F,52S,55S|...F.I..L.F..II.I.FF.FI.S.SM.F...M..S.S.LM....L.....S..S",
+  "7|8|hshshshhshshshhshshshhssshphhshshshsshshshhshxhsshslsxsp|SFMLI|24350335|4434145|7,10,3,2,3|7F,9F,12S|.S.S...F.F..SFF.F...FFS.S.LF..........I.SF.SM.I..FM.M.IL",
+  "7|8|pppssxhshsshhshssshssssshsslsshshxhshssphlhsxshssssshxsh|SFMLI|35221334|3322346|5,5,5,3,5|6I,18F,22S,36F,51I|L.L...IS..SFFS....F.M.S...M.......M.F..LM..I.I..MS.I..IF",
+  "7|8|sphxsssshssssslxssssshlhpppslhxhpsshhshssshhhhpsshhhsssh|SFMLI|42034341|2443314|4,4,4,5,4|4I,24L,38F|.LI.I.SMI..............ML.L..M.IL.SM.SF....FF.L.S......F",
+  "7|8|spssxlshssshpsppphspspxhssshshhsshshssshssshshssxshhsssh|SFMLI|34311533|4522433|6,6,1,4,6|18S,23F|.L.I..MFS..IL.L.L.S....F.....I.....F..SFSISF...I..F..S.I",
+  "7|8|sssshssssshhhxspphhhsspshshhspxhhlpsxxhhhhssxhhhhhhhhhhh|SFMLI|33263311|3223363|6,5,3,3,5|15L,35S,47F|...S.SIS...FI..L...F.S.IFSMF.L..M.LS..I.M......F...I....",
+  "7|8|sshhshsshshhsshsshsppslhsshpshhshssxsspppxsshhshhshsshss|SFMLI|12444333|4335234|6,5,4,4,5|18S,49S,53F|..F......S...S.M.FSL.M.M..FLIM.S..I.I.L.L.I..F..IS..SF.."
+ ],
+ "patch": [
+  "7|8|ssssssssssspsshshhhshssssssshhhshhphhhhhhshssxssssssxsss|SFLOP|13227414|6233226|6,6,2,4,6|9P,10P,33O,36O,49P,51P,55P|......S..PPL..P.....OS.....SFFFSFOLFO.F..SO......P.P..SP",
+  "7|8|psphhsssspssssshpsshshssshssssphssssshhshhhhssshshssshss|SFLOP|43423063|4453342|6,5,4,4,6|4F,7S,26S,43O,51S,53F|L.LOF..S..S..S.FLP.O..S...S..PL..P........FOP.PFPO.S.F..",
+  "7|8|slshshhssssshhshsshhhshhhshhhshhhhhshhsshhssshslhssshhhh|SFMCP|34413343|4243525|5,5,6,4,5|12F,13F,16C,30P,35C,43S,49C,54M|M.MP....M.S.FFS.C.F.F....S....P.P.PC...S.P.S.FM.MC.C..M.",
+  "7|8|hshhsshhssssshhshhsshhsshsshhshhsshhlshsshhlshsshhsshshh|SFMCP|33243332|3621353|5,4,4,5,5|1P,8P,11C,37M,47C|.P...SF.P..C.F.P...S..S.P.PFFM...S.M.M.C..M.S..C..C..C..",
+  "7|8|sshhhhshshshssssshssssshhsxshhssshlssssshhssshhhhslxhhhh|SFMCP|14133533|6312443|5,4,5,4,5|8C,14S,24F,28P,39S,54P|C.......C.SP.CS.........FS.MPF...M.S.C.SPMPM...F.M...FP.",
+  "7|8|hhhhhhhhhhhhhhsssssssssssssslhhhhhhhhhhshhsshshsshsssssh|SFMCP|63331132|3334153|4,6,2,4,6|0P,1P,13P,14S,23C,40P,51S|PPFFF.F...F.FPS..S..SM.C..C..M..........P..C.C.P...S..P.",
+  "7|8|sshlsssshhxhhsshhshssshhhsshsssssshssssshhhsshshhsxsslhh|SFMCP|52042262|3333443|5,5,5,3,5|9F,13C,21S,38C,42P|PSM.MS...F...C.......S..FP.P.C..S.....C.F.PPS.MFF...M.M.",
+  "7|8|shhsshshhsshhshsshhssshhhshhshhsshlhhshhhshsshhsxsshhshh|SFMCP|32333233|5115334|5,4,3,5,5|10P,17F,21P,31C,43S,47C,51F|C..S..C...PF.....F.SPP...C.MS..C.M.F.....MPS...C...FPS..",
+  "7|8|shshssshlsshssshhsshsslhslslsssssshhssshxsshssshssshssss|SFMCP|45124033|3425143|5,5,4,4,4|6C,10P,19F,24P,26M,28S,50P,54C|SM.F..CM.SPFS......F....P.M.SP.S..M........F.C..C.PF..C.",
+  "7|8|hssshssssshssssshssshshssssshhsllshssshsshsshssshslssshs|SFMTP|42431442|2254524|4,4,4,8,4|7S,13S,14P,34F,36S,37P,48T,51T|.TTPF..S.....SP.FTT.....MM.P......F.SPMM....T.STT..T..F."
+ ],
+ "maze": [
+  "7|8|ssshhsspssssssssssshhsssllshsspphhhhppplshxphlxhxhhxxhhh|SFMLTIP|61622332|5453134|3,3,3,3,6,3,4|0S,15T,18P,19P,34T,38L,49I|STTF.PP..S....TT.MPPFS.M......L...TI..L..T.LM..I.IF.....",
+  "7|8|shsshhshsshhhsssxhsshpphsshxhhsshhlhxshhsssshhsssshhsshh|SFMLTIP|43143542|4363442|4,5,2,1,6,4,4|1F,2S,5P,12P,23F,32F,39F,48P,51F,53S|TFS..P.T.I..P....I....LF.SI....TFM.I.STF.MPTT...P..F.S..",
+  "7|8|ssppphhxlssphhsssspphhhhssphhhhsssssshhssxhhhhssshhsssss|SFMLTIP|62433135|3543525|4,3,2,4,6,4,4|9M,15M,24S,29P,43T,46P,53S|ISL.LTT..MT...IM.TL.....S.LF.PF...I....P...T..P.IFTS.S.P",
+  "7|8|xhhhshshhlhhhhshshhhhsshhhhpxhhhsspssshsspssssssssshsxss|SFMLOIP|45243332|4353245|4,4,4,2,4,4,4|1I,3P,5O,7O,19F,25O,26F,29I,38O,55S|.IMP.O.OM.M.PF..M..F.I...OFL.IF.S..I..O..LS.S...P..P...S",
+  "7|8|ssssshhsshshhhslsshhhssssxhhssshsppsshhpphsshhppssshhhxh|SFMLTIP|23453515|7342642|3,3,3,3,8,4,4|11F,12F,21T,24S,46L,49T,53P|T...S..T...FF.M.M.IF.TMPS.I.T...I.LPSTT.L.....L..TTP.P.I",
+  "7|8|slsslspspplslphpshxsshhxhsssxhhhhhsxhhhhhxhsphhhhshhxhsh|SFMLOIP|52314242|4253261|3,4,3,4,3,3,3|2S,5S,17I,29F,32F,33F,39F|M.SM.SLS.L.....L.I.M.O.......FP.FF.....FI.P.LI.O...O..P.",
+  "7|8|hhhhhhhssssppshsshppshhhhhxhssxsxlshhhhhhsssssssshhhlhsh|SFMLOIP|33234434|3444416|4,4,4,2,4,4,4|2F,3O,4P,22F,23O,35O,44S,49P|..FOP...S..L.S.....LP.FO...ISI.I..MOF.FI....SM..PP.M.M.O",
+  "7|8|hpxshsssshssxphsssslhshsshpssshsshhhsppsshlssxhshllhsshs|SFMLTIP|42434332|2543317|4,4,4,4,2,3,4|4F,6S,17T,22F,27S,38L,52I|PL..F.S....I.L.PTT..M.F...LS.SF.S.FM..L..P.MI...P..MI...",
+  "7|8|hhhhhhhhhshhhhhppssssssssssshhhhhhssxsslxsssssllshhhhhhh|SFMLOIP|14134356|5282424|5,5,5,1,3,4,4|2O,13O,23P,41I,42S,49O,52F,55F|..O.....FS.P.O..L....S.P.S..P.P.MF.I.I...ISISM..MO.FFMMF",
+  "7|8|hsssshhhhslhshslhshxssshhshhhhshhxhphhshhhhshhhhhhhshhpl|SFMLTIP|32272334|4154354|4,3,4,2,6,3,4|0P,9S,12I,20I,21S,32I,34T,40T,44T,47T,51T|P..MS....S..I...M...ISMPFPFT....I.TL..S.T...T..TMP.TF.L."
+ ]
+};

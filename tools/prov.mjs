@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 import { BANOR, DAGENS } from '../js/banor.js';
+import { MASTARE } from '../js/mastare.js';
 import * as PZ from '../js/puzzle.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -110,7 +111,7 @@ function countByRules(P, max = 2) {
 }
 function del0() {
   const t = mk('logik'), rnd = PZ.mulberry(4711);
-  const all = [...Object.entries(BANOR).flatMap(([r, l]) => l.map((s, i) => [`${r} ${i + 1}`, s])), ...DAGENS.map((s, i) => ['dagens ' + i, s])];
+  const all = [...Object.entries(BANOR).flatMap(([r, l]) => l.map((s, i) => [`${r} ${i + 1}`, s])), ...Object.entries(MASTARE).flatMap(([r, l]) => l.map((s, i) => [`${r} M${i + 1}`, s])), ...DAGENS.map((s, i) => ['dagens ' + i, s])];
   let multi = 0, hintSteps = 0;
   for (const [nm, s] of all) {
     const P = PZ.unpack(s), n = P.w * P.h, sol = [...P.sol];

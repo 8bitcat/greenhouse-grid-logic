@@ -6,7 +6,7 @@ import { ui, C, text, tw, nine } from './ui.js';
 import { loadAssets } from './assets.js';
 import { unlockAudio, play, loop } from './sound.js';
 import { t, LANG } from './i18n.js';
-import { save, persist, ROOMS, levelCount, levelStars, levelOpen, nextLevel, dayNo, dailyDone, tickHints, totalStars } from './state.js';
+import { save, persist, ROOMS, levelCount, levelStars, levelOpen, nextLevel, dayNo, dailyDone, tickHints, totalStars, roomMaster, smallLevels } from './state.js';
 import { makePlay } from './play.js';
 import { makeMenus } from './menus.js';
 import { makeStart, makeMap } from './scenes.js';
@@ -18,6 +18,7 @@ import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
 import { weekClaim, WEEK_TIPS, WEEK_GROW } from './vecka.js';
+import { hasKey } from './kop.js';
 import { MORE, moreUrl } from './more.js';
 import { fmtTime } from './ui.js';
 import { KIND_ID } from './puzzle.js';
@@ -72,13 +73,14 @@ const G = {
     if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
     if (G.scene) G.fadeT = 0.22;                          // den nya scenen tonas in (annars byts skärmen i ett hårt klipp)
     G.sceneName = name;
-    if (name === 'play') { if (arg && arg.daily === undefined && arg.room && save.playRoom !== arg.room) { save.playRoom = arg.room; persist(); } G.scene = makePlay(G, arg); }
+    if (name === 'play') { if (arg && arg.daily === undefined && !arg.snabb && arg.room && save.playRoom !== arg.room) { save.playRoom = arg.room; persist(); } G.scene = makePlay(G, arg); }
     else if (name === 'map') G.scene = makeMap(G, arg);
     else if (name === 'house') G.scene = makeHouse(G, arg);
     else G.scene = makeStart(G);
     window.__gh.scene = name;
     // startpaketet: en gång, tidigast i tredje sessionen och efter första lösta rabatten
     if (name === 'start' && !G.menus?.open && offerStart()) G.menus.show('offer');
+    if (name === 'start' && G.menus) G.masterKoll();   // den som redan hade tre stjärnor överallt i ett rum får sitt märke
   },
   // nästa olösta bana: första öppna rummet som har en
   nextSpec() {
@@ -119,7 +121,29 @@ const G = {
     // nya rum som öppnades av stjärnorna
     const opened = (save.opened ||= { orangery: 1 });
     for (const room of ROOMS) if (!room.paid && totalStars() >= room.need && !opened[room.id]) { /* stjärnorna räknas, inte nyckeln: annars fem rutor på en gång */ opened[room.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'key', sprite: 'thumb_' + room.id, title: t('Nytt rum: {0}', t(room.name)), text: t('En ny växt väntar där inne.'), goLabel: t('Gå dit'), go: () => G.goto('map', room.id) }); G.st8Once('rum_' + room.id); }
+    G.masterKoll();
     G.menus.show('win', r);
+  },
+  // SNABBRABATTEN: tre minuter, så många små rabatter som möjligt. Banorna tas ur de öppna rummens små banor.
+  snabbStart() { G.snabb = { left: 180, count: 0, used: {}, slut: false }; st8('snabb_start'); G.snabbNasta(); },
+  snabbNasta() {
+    let kand = [];
+    for (let varv = 0; varv < 2 && !kand.length; varv++) { for (const r of ROOMS) if (roomOpen(r)) for (const i of smallLevels(r.id)) if (!G.snabb.used[r.id + ':' + i]) kand.push({ room: r.id, index: i }); if (!kand.length) G.snabb.used = {}; }
+    const s = kand[Math.floor(Math.random() * kand.length)] || { room: 'orangery', index: 1 };
+    G.snabb.used[s.room + ':' + s.index] = 1;
+    G.goto('play', { ...s, snabb: true });
+  },
+  snabbVunnen() { G.snabb.count++; G.snabbNasta(); },
+  snabbSlut() {
+    const sn = (save.snabb ||= { best: 0, n: 0 }), n = G.snabb.count, rek = n > sn.best, grow = Math.floor(n / 2);
+    G.snabb.slut = true; if (rek) sn.best = n; sn.n++; save.growth += grow * (hasKey() ? 2 : 1); persist();
+    st8('snabb_slut'); if (rek && n >= 5) G.st8Once('snabb_5');
+    play('solved'); G.menus.show('snabb', { n, rek, best: sn.best, grow: grow * (hasKey() ? 2 : 1) });
+  },
+  // rummets mästarmärke: alla vanliga banor med tre stjärnor → ett guldmärke på kartan och en rosett i orangeriet
+  masterKoll() {
+    const m = (save.mast ||= {});
+    for (const room of ROOMS) if (!m[room.id] && roomMaster(room.id)) { m[room.id] = 1; persist(); G.st8Once('mastare_' + room.id); G.menus.reward({ sprite: 'master_badge', title: t('Mästare i {0}!', t(room.name)), text: t('Alla banor med tre stjärnor. Guldrosetten hänger i orangeriet.'), goLabel: t('Gå dit'), go: () => G.goto('house', 'orangery') }); }
   },
   // efter «Löst!»: först frågan om notiser (efter andra lösta banan), sedan betygsfrågan i ett glatt ögonblick
   afterWin(r, where) {

@@ -19,7 +19,7 @@ export function allItems() {
   return out;
 }
 // veckans krukor (rare_7–9) står på tegelkanten, utanför hyllan med de sex första
-const VECKO_SLOTS = [[44, 138], [68, 138], [92, 138]];
+const VECKO_SLOTS = [[166, 172], [188, 172], [210, 172]];
 const got = (it) => save.growth >= it.th && roomOpen(it.room);
 export function nextUnlock() {
   const items = allItems().filter((it) => roomOpen(it.room));
@@ -51,6 +51,9 @@ export function makeHouse(G, startRoom = null) {
   const fern = { x: 90, dir: 1, mode: 'walk', t0: 0 };
   const flies = [0, 1, 2].map((i) => ({ x: 40 + i * 70, y: 60 + i * 20, ph: i * 2.1, s: i % 2 ? 'butterfly_a' : 'butterfly_b' }));
   const say = (s) => { toast = { s, life: 2.4 }; };
+  // inred själv: i flyttläget dras sakerna dit man vill ha dem. Platsen sparas per sak (save.pos), manifestets plats är utgångsläget.
+  let flytta = false, drag = null, rects = [], geo = { ox: 0, top: 0, rw: 264, rh: 220 };
+  const plats = (o) => { const p = o.key && save.pos?.[o.key]; return p ? [p[0], p[1]] : [o.x, o.y]; };
   music('meny'); ambience('house');   // den inspelade växthusslingan under musiken
 
   return {
@@ -70,10 +73,12 @@ export function makeHouse(G, startRoom = null) {
       }
       const list = [];
       for (const it of items) {
-        if (got(it) && placedSet()[it.key]) list.push({ y: it.y, s: it.sprite, x: it.x, it });
+        if (got(it) && placedSet()[it.key]) list.push({ y: it.y, s: it.sprite, x: it.x, it, key: it.key });
         else if (it.before) list.push({ y: it.y, s: it.before, x: it.x, it, old: true });
       }
-      if (room.id === 'orangery') [...(R.rare_slots || []), ...VECKO_SLOTS].forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1 }); });
+      if (room.id === 'orangery') [...(R.rare_slots || []), ...VECKO_SLOTS].forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1, key: 'rare:' + (i + 1) }); });
+      // mästarrosetterna hänger i två rader till vänster om hyllan, en per rum med tre stjärnor på alla banor
+      if (room.id === 'orangery') ROOMS.filter((r) => save.mast?.[r.id]).forEach((r, k) => list.push({ y: k < 6 ? 74 : 99, s: 'master_badge', x: 40 + (k % 6) * 17, mast: r, key: 'mast:' + r.id }));
       // fru Fernsby går omkring och vattnar ibland
       if (open && spr('fernsby')) {
         if (fern.mode === 'walk') { fern.x += fern.dir * 14 * dt; if (fern.x > rw - 70) fern.dir = -1; if (fern.x < 70) fern.dir = 1; if (time - fern.t0 > 5 + (ri % 3)) { fern.mode = Math.random() < 0.6 ? 'water' : 'idle'; fern.t0 = time; if (fern.mode === 'water') play('water'); } }
@@ -82,16 +87,20 @@ export function makeHouse(G, startRoom = null) {
       }
       // växthuskatten Morris flyttar in när herbariet har tre kort: han sover i orangeriet och sitter vaken ibland
       if (open && room.id === 'orangery' && catHome() && spr('cat_morris')) list.push({ y: rh - 8, cat: true });
-      // sakerna ritas i manifestets ordning (tecknarens lagerordning), inte sorterade på y
+      // sakerna ritas i manifestets ordning (tecknarens lagerordning), inte sorterade på y. Den man drar ritas sist.
+      geo = { ox, top, rw, rh }; rects = [];
+      if (drag) { const k = list.findIndex((o) => o.key === drag.key); if (k >= 0) list.push(list.splice(k, 1)[0]); }
       for (const o of list) {
         if (o.cat) { const mode = Math.floor(time / 9) % 3 === 2 ? 'sit' : 'sleep', cx = ox + rw - 52; drawFoot(c, 'cat_morris', cx, top + o.y, animFrame('cat_morris', mode, time)); ui.hit(cx - 14, top + o.y - 22, 28, 24, () => say(t('Morris, växthuskatten')), { sound: 'click' }); continue; }
         if (o.fern) { drawFoot(c, 'fernsby', ox + Math.round(fern.x), top + o.y, animFrame('fernsby', fern.mode, time - fern.t0), fern.dir < 0); continue; }
         const s = spr(o.s); if (!s) continue;
         const dr = drops.get(o.it?.key), el = dr !== undefined ? time - dr : 9;
         const dy = el < 0.35 ? Math.round((1 - el / 0.35) ** 2 * -26) : el < 0.5 ? -2 : 0;
-        drawFoot(c, o.s, ox + o.x, top + o.y + dy, Math.floor(time * (s.fps || 4)));
-        if (el < 0.9 && el > 0.3) for (let k = 0; k < 3; k++) draw(c, 'sparkle', ox + o.x - 12 + k * 9, top + o.y - s.h + (k % 2) * 8, Math.floor((el - 0.3) * 8));
-        ui.hit(ox + o.x - (s.w >> 1), top + o.y - s.h, s.w, s.h, () => say(o.rare ? t('Sällsynt kruka') : o.old ? t('Behöver lagas: {0}', t(o.it.sv)) : t(o.it.sv)), { sound: 'click' });
+        const [X, Y] = plats(o), tagen = drag?.key === o.key, gung = flytta && o.key && !tagen ? Math.round(Math.sin(time * 5 + X) * 0.8) : tagen ? -3 : 0;
+        drawFoot(c, o.s, ox + X, top + Y + dy + gung, Math.floor(time * (s.fps || 4)));
+        if (el < 0.9 && el > 0.3) for (let k = 0; k < 3; k++) draw(c, 'sparkle', ox + X - 12 + k * 9, top + Y - s.h + (k % 2) * 8, Math.floor((el - 0.3) * 8));
+        if (flytta) { if (o.key) { rects.push({ key: o.key, x: ox + X - (s.w >> 1) - 3, y: top + Y - s.h - 3, w: s.w + 6, h: s.h + 6, X, Y }); if (tagen) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(ox + X - (s.w >> 1) - 1.5, top + Y - s.h - 4.5, s.w + 3, s.h + 3); } } continue; }
+        ui.hit(ox + X - (s.w >> 1), top + Y - s.h, s.w, s.h, () => say(o.mast ? t('Mästare: {0}', t(o.mast.name)) : o.rare ? t('Sällsynt kruka') : o.old ? t('Behöver lagas: {0}', t(o.it.sv)) : t(o.it.sv)), { sound: 'click' });
       }
       if (open) for (const f of flies) { const x = ox + f.x + Math.sin(time * 0.5 + f.ph) * 50, y = top + f.y + Math.sin(time * 1.3 + f.ph) * 14; draw(c, f.s, x, y, Math.floor(time * 8)); }
       if (!open) {
@@ -99,6 +108,12 @@ export function makeHouse(G, startRoom = null) {
         icon(c, 'lock', W / 2 - 8, top + 70);
         if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream }); button(c, W / 2 - 60, top + 130, 120, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
         else para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream });
+      }
+      // flyttläget: en knapp i rummets hörn (bara när det finns något att flytta)
+      if (open && (flytta || list.some((o) => o.key))) {
+        const l1 = flytta ? t('Klar') : t('Flytta saker'), w1 = tw(l1, 'small') + 24;
+        button(c, 4, top + 4, w1, 20, l1, () => { flytta = !flytta; drag = null; if (flytta) { say(t('Dra en sak dit du vill ha den.')); G.st8Once?.('flytta_saker'); } else persist(); }, { color: flytta ? 'green' : 'cream', font: 'small', icon: flytta ? 's_check' : 'trowel' });
+        if (flytta && list.some((o) => o.key && save.pos?.[o.key])) { const l2 = t('Återställ'), w2 = tw(l2, 'small') + 12; button(c, 8 + w1, top + 4, w2, 20, l2, () => { for (const o of list) if (o.key && save.pos) delete save.pos[o.key]; persist(); play('page'); }, { color: 'cream', font: 'small' }); }
       }
       // kanterna utanför rummet
       c.fillStyle = C.ink; c.fillRect(0, top + rh, W, H - top - rh);
@@ -147,5 +162,10 @@ export function makeHouse(G, startRoom = null) {
       }
       if (toast) { toast.life -= dt; if (toast.life <= 0) toast = null; else { const w0 = Math.min(W - 8, tw(toast.s) + 16); nine(c, 'panel_dark', (W - w0) >> 1, top + rh - 30, w0, 17, (cc, X, Y, W2, H2) => { cc.fillStyle = C.ink; cc.fillRect(X, Y, W2, H2); }); text(c, toast.s, W >> 1, top + rh - 25, { align: 'center', color: C.cream }); } }
     },
+    // flyttläget: ta en sak, dra den och släpp
+    pointerDown(x, y) { if (!flytta) return; for (let i = rects.length - 1; i >= 0; i--) { const r = rects[i]; if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) { drag = { key: r.key, dx: x - (geo.ox + r.X), dy: y - (geo.top + r.Y) }; play('click'); return; } } },
+    pointerMove(x, y) { if (!drag) return; const nx = Math.max(12, Math.min(geo.rw - 12, Math.round(x - drag.dx - geo.ox))), ny = Math.max(44, Math.min(geo.rh - 2, Math.round(y - drag.dy - geo.top))); (save.pos ||= {})[drag.key] = [nx, ny]; },
+    pointerUp() { if (!drag) return; drag = null; persist(); play('pot'); },
+    get _h() { return { get flytta() { return flytta; }, rects: () => rects, geo: () => geo }; },   // för proven
   };
 }

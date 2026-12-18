@@ -1,6 +1,10 @@
 // Sparningen (localStorage 'greenhouse.save'): stjärnor per bana, tips, tillväxt i växthuset, dagens rabatt.
 // Köp, notiser, sviten och betygsfrågan sparas för sig, så att «Börja om» aldrig tar bort dem.
 import { BANOR, DAGENS } from './banor.js';
+import { MASTARE } from './mastare.js';
+// mästarrabatterna ligger sist i varje rum (bana 61–70 i ett rum med 60) och öppnas när rummets vanliga banor är lösta
+const BAS = {};
+for (const r of Object.keys(BANOR)) { BAS[r] = BANOR[r].length; if (MASTARE[r]) BANOR[r] = BANOR[r].concat(MASTARE[r]); }
 import { unpack } from './puzzle.js';
 
 const KEY = 'greenhouse.save';
@@ -32,6 +36,12 @@ export function resetSave() { const f = fresh(); f.sent = save.sent || {};   // 
 
 // ---------- banorna ----------
 export const levelCount = (room) => BANOR[room]?.length || 0;
+export const baseCount = (room) => BAS[room] || 0;                    // rummets vanliga banor (utan mästarrabatterna)
+export const isMaster = (room, i) => i >= baseCount(room);
+export const levelLabel = (room, i) => (isMaster(room, i) ? 'M' + (i - baseCount(room) + 1) : String(i + 1));   // banans namn: 1–60, sedan M1–M10
+// rummets mästare: alla vanliga banor med tre stjärnor
+export function roomMaster(room) { const st = save.stars[room] || [], n = baseCount(room); if (!n) return false; for (let i = 0; i < n; i++) if ((st[i] | 0) < 3) return false; return true; }
+export function baseSolved(room) { const st = save.stars[room] || [], n = baseCount(room); let k = 0; for (let i = 0; i < n; i++) if (st[i] > 0) k++; return k; }
 export const levelStars = (room, i) => save.stars[room]?.[i] | 0;
 export const roomStars = (room) => (save.stars[room] || []).reduce((a, b) => a + (b | 0), 0);
 export const roomSolved = (room) => (save.stars[room] || []).filter((s) => s > 0).length;
@@ -39,12 +49,15 @@ export const totalStars = () => ROOMS.reduce((a, r) => a + roomStars(r.id), 0) +
 // en bana är öppen om den förra är löst (de tre första efter den senast lösta är alltid öppna, så att man inte fastnar)
 export function levelOpen(room, i) {
   if (i < 3) return true;
+  if (isMaster(room, i)) return baseSolved(room) >= baseCount(room);   // alla tio öppnas på en gång
   const st = save.stars[room] || [];
   let solvedBefore = 0; for (let k = 0; k < i; k++) if (st[k] > 0) solvedBefore++;
   return solvedBefore >= i - 2;
 }
 export function nextLevel(room) { const n = levelCount(room); for (let i = 0; i < n; i++) if (!levelStars(room, i)) return i; return -1; }
 export const getLevel = (room, i) => unpack(BANOR[room][i]);
+// rummets små banor (högst 25 rutor): Snabbrabatten plockar bland dem
+export const smallLevels = (room) => (BANOR[room] || []).map((s, i) => { const [w, h] = s.split('|', 2); return i < (BAS[room] || 0) && w * h <= 25 ? i : -1; }).filter((i) => i >= 0);
 
 // ---------- dagens rabatt (samma för alla: dagnumret räknas på telefonens datum) ----------
 const EPOCH = Date.UTC(2026, 11, 1);

@@ -1,14 +1,14 @@
 // Diplomen (prestationerna) och topplistorna. Samma id:n som i Game Center (app/gamecenter/data.json): när ett diplom
 // blir klart rapporteras det dit (js/gamecenter.js, tyst – gör ingenting på webben eller utan Game Center).
 // Varje diplom ger 2 tips. Första starten med 1.2 delas det man redan klarat ut tyst.
-import { save, persist, ROOMS, roomSolved, levelCount, totalStars } from './state.js';
+import { save, persist, ROOMS, roomSolved, baseSolved, baseCount, totalStars } from './state.js';
 import { gv } from './gavor.js';
 import { herbFull } from './samling.js';
 import { gcAchieve, gcScore } from './gamecenter.js';
 
 export const solvedAll = () => ROOMS.reduce((a, r) => a + roomSolved(r.id), 0) + Object.keys(save.daily || {}).length;
 const perfect = () => ROOMS.reduce((a, r) => a + (save.stars[r.id] || []).filter((s) => s === 3).length, 0) + Object.values(save.daily || {}).filter((d) => d.stars === 3).length;
-const room = (id) => roomSolved(id) / Math.max(1, levelCount(id));
+const room = (id) => baseSolved(id) / Math.max(1, baseCount(id));   // rummets vanliga banor: mästarrabatterna krävs inte för diplomet
 const streak = () => Math.max(gv.best | 0, gv.streak | 0);
 export const DIPLOM = [
   { id: 'first_bloom', name: 'Första blomman', desc: 'Lös din första rabatt', v: () => solvedAll() },

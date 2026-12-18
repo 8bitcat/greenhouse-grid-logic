@@ -200,6 +200,30 @@ export function makeMenus(G) {
       msgLine(c, p.x, y + h + 4, p.w);
     },
 
+    // Snabbrabatten: utan arg = startrutan (vad det är, ditt bästa), med arg = resultatet när tiden är ute
+    snabb(c) {
+      dim(c);
+      const r = arg, w = Math.min(PW(), 190), h = r ? 170 : 150, [x, y] = center(w, h);
+      const ut0 = () => { play('close'); M.hide(); if (r) G.goto('map'); };
+      const p = panel(c, x, y, w, h, r ? t('Tiden är ute!') : t('Snabbrabatten'), ut0, 'panel_seed');
+      const best = save.snabb?.best | 0;
+      if (!r) {
+        icon(c, 'clock', p.x + p.w / 2 - 8, p.y + 4);
+        para(c, t('Tre minuter. Lös så många små rabatter du hinner!'), p.x + 4, p.y + 26, p.w - 8, { align: 'center', color: C.ink });
+        text(c, best ? t('Ditt bästa: {0}', best) : t('Varje löst rabatt räknas.'), p.x + p.w / 2, p.y + 62, { align: 'center', font: 'small', color: C.green3 });
+        button(c, p.x + 10, p.y + p.h - 34, p.w - 20, 26, t('Starta'), () => { M.hide(); G.snabbStart(); }, { icon: 'play' });
+        return;
+      }
+      text(c, String(r.n), p.x + p.w / 2, p.y + 4, { font: 'big', align: 'center', color: C.terra2 });
+      text(c, r.n === 1 ? t('rabatt på tre minuter') : t('rabatter på tre minuter'), p.x + p.w / 2, p.y + 26, { align: 'center', color: C.ink });
+      if (r.rek) { for (let i = 0; i < 4; i++) { const a = i * 1.57 + time; draw(c, 'sparkle', p.x + p.w / 2 + Math.cos(a) * 30 - 4, p.y + 12 + Math.sin(a) * 8 - 4, Math.floor(time * 6 + i)); } text(c, t('Nytt rekord!'), p.x + p.w / 2, p.y + 42, { align: 'center', color: C.terra2 }); }
+      else text(c, t('Ditt bästa: {0}', r.best), p.x + p.w / 2, p.y + 42, { align: 'center', font: 'small', color: C.green3 });
+      if (r.grow) text(c, t('+{0} till växthuset', r.grow), p.x + p.w / 2, p.y + 58, { align: 'center', font: 'small', color: C.green3 });
+      button(c, p.x + 6, p.y + p.h - 62, p.w - 12, 24, t('En gång till'), () => { M.hide(); G.snabbStart(); }, { icon: 'play' });
+      button(c, p.x + 6, p.y + p.h - 34, (p.w - 16) >> 1, 22, t('Dela'), () => { G.share(t('Jag löste {0} rabatter på tre minuter i Snabbrabatten. Slår du det?', r.n) + '\n'); G.st8Once?.('snabb_delad'); }, { color: 'blue', icon: 'share' });
+      button(c, p.x + 10 + ((p.w - 16) >> 1), p.y + p.h - 34, (p.w - 16) >> 1, 22, t('Klar'), ut0, { color: 'cream' });
+    },
+
     // veckans trädgård: de sju dagliga rabatterna måndag–söndag. Missade dagar spelas ikapp härifrån.
     week(c) {
       dim(c);
