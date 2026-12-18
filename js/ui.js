@@ -162,10 +162,10 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   const dy = pressed ? 2 : 0, font = o.font || (h >= 26 ? 'big' : 'med');
   const ic = o.icon ? iconW(o.icon) + (label ? 3 : 0) : 0, lw = label ? tw(label, font) : 0;
   let cx = x + ((w - ic - lw) >> 1);
-  const midY = y + ((h - 4) >> 1) + dy - (o.sub ? 4 : 0);        // 4 px «tjocklek» nedtill
+  const midY = y + ((h - 4) >> 1) + dy - (o.sub ? (o.subFont ? 6 : 4) : 0);        // 4 px «tjocklek» nedtill
   if (o.icon) { icon(ctx, o.icon, cx, midY - (iconW(o.icon) >> 1)); cx += ic; }
   if (label) text(ctx, label, cx, midY - (capH(font) >> 1), { font, color: o.disabled ? C.grey : TXT[color], shadow: o.disabled ? null : SHD[color] });
-  if (o.sub) text(ctx, o.sub, x + (w >> 1), y + h - 14 + dy, { font: 'small', align: 'center', color: TXT[color] });
+  if (o.sub) text(ctx, o.subFont ? fit(o.sub, w - 8, o.subFont) : o.sub, x + (w >> 1), y + h - (o.subFont ? 17 : 14) + dy, { font: o.subFont || 'small', align: 'center', color: TXT[color] });
   if (o.disabled) { ctx.fillStyle = 'rgba(244,241,222,0.45)'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); }
   if (o.dot) draw(ctx, 'dot', x + w - 6, y - 2) || (ctx.fillStyle = C.red, ctx.fillRect(x + w - 5, y - 1, 5, 5));
   const pad = Math.max(0, Math.min(3, Math.ceil((27 - h) / 2)));   // träffytan minst ~44 punkter hög

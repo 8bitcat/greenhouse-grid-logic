@@ -304,14 +304,14 @@ async function checkRegs(t, where) {
 // runda knappar (24 + träffmarginal) och kartans banknappar: storleken får ändras lite utan att provet går sönder
 const isRound = (r) => r.w === r.h && r.w >= 24 && r.w <= 32;
 const isLevel = (r) => r.w === 30 && r.h >= 26 && r.h <= 34;
-const START = { svit: 0, karta: 1, spela: 2, dagens: 3, hus: 4, gava: 5, album: 6, butik: 7, vanner: 8, inst: 9 };
+const START = { svit: 0, karta: 1, spela: 2, dagens: 3, rum: 4, hus: 5, gava: 6, album: 7, butik: 8, vanner: 9, inst: 10 };
 async function startBtn(t, name, how = 'mouse') {
   const s = await snap(t.page);
   if (s.scene !== 'start' || s.menu) { await t.page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); G.goto('start'); for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); }); }
   const b = await btns(t);
   // under en händelse ligger händelseknappen ovanför «Spela» (plats 2)
   const fest = await t.page.evaluate(() => window.__m.handelse.evOn());
-  t.check(b.length === 10 + (fest ? 1 : 0), `startskärmen har ${b.length} knappar, väntade ${10 + (fest ? 1 : 0)}`);
+  t.check(b.length === 11 + (fest ? 1 : 0), `startskärmen har ${b.length} knappar, väntade ${11 + (fest ? 1 : 0)}`);
   return clickBtn(t, b, name === 'fest' ? 2 : START[name] + (fest && START[name] >= 2 ? 1 : 0), 'start/' + name, how);
 }
 const hudX = (s, name) => ({ pause: 16, book: s.ui.W - 68, undo: s.ui.W - 42, hint: s.ui.W - 16 })[name];

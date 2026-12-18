@@ -394,4 +394,9 @@ export const EN = {
   'Plantera {0} växter i lösta rabatter': 'Plant {0} plants in solved beds',
   'Samla {0} stjärnor i dag': 'Collect {0} stars today',
   'Nya rum har öppnat i växthuset: Stenpartiet med murgrönan och Pumpalandet väntar på dig.': 'New rooms have opened in the greenhouse: the Rockery with its ivy and the Pumpkin Patch are waiting for you.',
+  'Rum och banor': 'Rooms and levels',
+  'Växthus': 'Home',
+  'Gåva': 'Gift',
+  'Samling': 'Album',
+  'Mer': 'More',
 };

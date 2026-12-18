@@ -34,24 +34,31 @@ export function makeStart(G) {
       const cy = ui.safeT + 3;
       const sN = giftReady() ? streakNow() : gv.streak;
       // knapparna
-      const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, by = H - ui.safeB - 122;
+      // nerifrån och upp: ikonraden med ett ord under varje ikon, Rum och banor, Dagens rabatt, Spela
+      const bw = Math.min(W - 40, 150), bx = (W - bw) >> 1, iy = H - ui.safeB - 51, by = iy - 105;
       const nx = G.nextSpec();
-      button(c, bx, by, bw, 32, t('Spela'), () => G.playNext(), { icon: 'play', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1) : null });
+      button(c, bx, by, bw, 36, t('Spela'), () => G.playNext(), { icon: 'play', subFont: 'med', sub: nx ? t(ROOMS.find((r) => r.id === nx.room).name) + ' · ' + (nx.index + 1) : null });
       if (fest) button(c, bx + 8, by - 28, bw - 16, 22, t(EV_NAME), () => G.menus.show('event'), { color: 'blue', icon: 'event', font: 'med', dot: evClaimable(), sound: 'open' });
       const dd = dailyDone();
-      button(c, bx, by + 36, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
-      const icons = [['home', () => G.goto('house'), pendingItems() > 0], ['gift', () => G.menus.show('gift'), giftReady()], ['album', () => G.menus.show('album', 0), false], ['shop', () => G.menus.show('shop', offerOn() ? 'start' : null), offerOn()], ['friends', () => G.menus.show('friends'), false], ['gear', () => G.menus.show('settings'), false]];
-      const gap = Math.min(8, Math.floor((W - 8 - icons.length * 24) / (icons.length - 1))), tot = icons.length * 24 + (icons.length - 1) * gap, ix = (W - tot) >> 1, iy = by + 70;
-      nine(c, 'panel_glass', ix - 6, iy - 5, tot + 12, 34, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
-      icons.forEach(([nm, f, dot], i) => roundButton(c, ix + i * (24 + gap), iy, nm, f, { dot, sound: 'open' }));
-      // räknarna överst på en glasskylt
+      button(c, bx, by + 40, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd ? 'cream' : 'yellow', icon: dd ? 'check' : 'calendar', font: 'med', dot: !dd });
+      button(c, bx, by + 70, bw, 26, t('Rum och banor'), () => G.goto('map'), { color: 'cream', icon: 'star', font: 'med', sound: 'open' });
+      const icons = [['home', t('Växthus'), () => G.goto('house'), pendingItems() > 0], ['gift', t('Gåva'), () => G.menus.show('gift'), giftReady()], ['album', t('Samling'), () => G.menus.show('album', 0), false], ['shop', t('Butik'), () => G.menus.show('shop', offerOn() ? 'start' : null), offerOn()], ['friends', t('Vänner'), () => G.menus.show('friends'), false], ['gear', t('Mer'), () => G.menus.show('settings'), false]];
+      const sw = Math.min(36, Math.floor((W - 12) / icons.length)), tot = sw * icons.length, ix = (W - tot) >> 1;
+      nine(c, 'panel_glass', ix - 4, iy - 5, tot + 8, 46, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icons.forEach(([nm, lab, f, dot], i) => {
+        const x0 = ix + i * sw;
+        roundButton(c, x0 + ((sw - 24) >> 1), iy, nm, null, { dot });
+        text(c, fit(lab, sw - 1, 'small'), x0 + sw / 2, iy + 28, { font: 'small', align: 'center', color: C.ink });
+        ui.hit(x0, iy - 4, sw, 44, f, { sound: 'open' });
+      });
+      // räknarna överst på en glasskylt (träffytan är 44 punkter hög)
       nine(c, 'panel_glass', 4, cy, 46, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icon(c, 'streak', 7, cy + 2); text(c, sN, 26, cy + 7, { color: C.ink });
-      ui.hit(4, cy, 46, 20, () => G.menus.show('gift'), { sound: 'open' });
-      const st = String(totalStars()), sw = tw(st) + 30;
-      nine(c, 'panel_glass', W - sw - 4, cy, sw, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
-      icon(c, 'star', W - sw - 1, cy + 2); text(c, st, W - 9, cy + 7, { align: 'right', color: C.ink });
-      ui.hit(W - sw - 4, cy, sw, 20, () => G.goto('map'), { sound: 'open' });
+      ui.hit(0, cy - 4, 54, 28, () => G.menus.show('gift'), { sound: 'open' });
+      const st = String(totalStars()), sw2 = tw(st) + 30;
+      nine(c, 'panel_glass', W - sw2 - 4, cy, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
+      icon(c, 'star', W - sw2 - 1, cy + 2); text(c, st, W - 9, cy + 7, { align: 'right', color: C.ink });
+      ui.hit(W - sw2 - 8, cy - 4, sw2 + 8, 28, () => G.goto('map'), { sound: 'open' });
       text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(31,58,45,0.5)' });
     },
   };
