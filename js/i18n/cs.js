@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Takový kód neexistuje.',
     'Det där är din egen kod.': 'To je tvůj vlastní kód.',
     'Vänlistan är full.': 'Seznam přátel je plný.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Vyřeš se mnou Záhon dne v Greenhouse Grid Logic! Můj kód: {0}',
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Vyřeš se mnou Záhon dne v Plant Logic! Můj kód: {0}',
     'Kopierat!': 'Zkopírováno!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Mám ti dát vědět, až bude Záhon dne osetý? Nanejvýš jedna připomínka denně.',
     'Inte nu': 'Teď ne',

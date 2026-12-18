@@ -65,7 +65,7 @@ export function plan(now = Date.now()) {
   // 1.2: den som inte kommit tillbaka på tre dagar får veta att det finns nya rum (visas högst tre gånger)
   out.push({ id: IDS.back3, prio: 2, t: at(3, 17), body: (N.nytt12 | 0) < 3 ? t('Nya rum har öppnat i växthuset: Stenpartiet med murgrönan och Pumpalandet väntar på dig.') : pick(1), nytt: (N.nytt12 | 0) < 3 });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Fru Fernsby undrar var du är. Ditt växthus och en gåva väntar.') });
-  for (const x of out) { x.t = allowed(x.t); x.title = 'Greenhouse Grid Logic'; }
+  for (const x of out) { x.t = allowed(x.t); x.title = 'Plant Logic'; }
   const perDay = new Map(), keep = [];
   for (const x of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(x.t).toDateString(), c = perDay.get(d) || 0; if (c < 2) { perDay.set(d, c + 1); keep.push(x); } }
   return keep.filter((x) => x.t > now && x.t < now + 14 * DAY).sort((a, b) => a.t - b.t);

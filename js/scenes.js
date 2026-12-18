@@ -31,7 +31,7 @@ export function makeStart(G) {
       if (fest) for (const f of snow) { const yy = ((time * f.v + f.ph * 40) % (H + 8)) - 4, xx = (f.x + Math.sin(time * 0.7 + f.ph) * 6) % W; draw(c, 'fx_snow', xx, yy, Math.floor(f.ph) % 2) || (c.fillStyle = C.paper, c.fillRect(Math.round(xx), Math.round(yy), 2, 2)); }
       // logotypen
       const lg = spr('logo'), ly = ui.safeT + 12 + Math.round(Math.sin(time * 1.2) * 1.5);
-      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'GREENHOUSE', W / 2, ly + 10, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); text(c, 'GRID LOGIC', W / 2, ly + 28, { align: 'center', color: C.cream, outline: C.ink }); }
+      if (lg) draw(c, 'logo', Math.round((W - lg.w) / 2), ly); else { text(c, 'PLANT LOGIC', W / 2, ly + 10, { font: 'big', align: 'center', color: C.cream, outline: C.ink }); text(c, 'GRID LOGIC', W / 2, ly + 28, { align: 'center', color: C.cream, outline: C.ink }); }
       // sviten och stjärnorna
       const cy = ui.safeT + 3;
       const sN = giftReady() ? streakNow() : gv.streak;

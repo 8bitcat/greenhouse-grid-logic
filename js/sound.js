@@ -69,7 +69,22 @@ function load(key, path) {
 }
 const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);
-const loadMusic = (n) => load(musKey(MUSIC[n].f), `audio/${MUSIC[n].amb ? 'miljo' : 'music'}/${MUSIC[n].f}.m4a`);
+// bygge-filerna: från App Store-bygget 1.2 ligger de i appens egna filer (mappen miljo/, utanför spelpaketet), så att de
+// finns kvar efter en självuppdatering. Tillägget GameCenter.miljo() ger mappen. Saknas det (webben, äldre byggen) prövas
+// audio/miljo/ som förut, och finns filen inte där heller spelas ängen.
+let skalMapp;
+function skal() {
+  if (skalMapp === undefined) {
+    const C = window.Capacitor, P = C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.GameCenter;
+    skalMapp = P && C.convertFileSrc ? Promise.resolve().then(() => P.miljo()).then((r) => (r && r.path && (r.files || []).length ? r.path : null)).catch(() => null) : Promise.resolve(null);
+  }
+  return skalMapp;
+}
+function loadMusic(n) {
+  const M = MUSIC[n], std = `audio/${M.amb ? 'miljo' : 'music'}/${M.f}.m4a`, k = musKey(M.f);
+  if (!M.bygge || k in buf || pending[k]) return load(k, std);
+  return skal().then((m) => load(k, m ? window.Capacitor.convertFileSrc('file://' + m + '/' + M.f + '.m4a') : std));
+}
 // en ängsslinga är nästan fyra minuter (cirka 85 MB avkodad): bara en i taget ligger i minnet
 function freeAmb(keep) {
   for (const n in MUSIC) if (MUSIC[n].amb && n !== keep && n !== CH.amb.name) { const k = musKey(MUSIC[n].f); delete buf[k]; delete pending[k]; }

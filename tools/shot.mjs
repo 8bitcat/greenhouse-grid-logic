@@ -28,6 +28,25 @@ const BUTIK = !process.argv.includes('--butik') ? null : arg('butik') === 'b' ? 
 const BUTIKMAPP = arg('butik') === 'b' ? lang + '-b' : lang;
 const sizes = arg('size') ? [arg('size')] : BUTIK ? ['iphone69', 'iphone65', 'ipad'] : ['iphone'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// 1.2: en rad text på varje butiksbild (rapporten p1), på en träskylt i spelets egen stil överst i bilden.
+// Skylten ritas med spelets egna ritfunktioner i samma pixelskala, i ytan ovanför spelets knappar (safe=…).
+const RUBRIK = {
+  en: { pussel: 'Every plant has a wish', sten: 'Read the signs and plant', lost: 'Solve it, watch it bloom', herbarium: 'Collect every plant', labyrint: '2,988 beds to solve', vaxthus_damm: 'Grow your greenhouse' },
+  sv: { pussel: 'Varje växt har en önskan', sten: 'Läs skyltarna, plantera', lost: 'Lös den, se den blomma', herbarium: 'Samla alla växter', labyrint: '2 988 rabatter att lösa', vaxthus_damm: 'Bygg ditt växthus' },
+};
+const rubrik = (page, s) => page.evaluate(async (txt) => {
+  const m = await import('/js/ui.js'), cv = document.querySelector('canvas'), r = cv.getBoundingClientRect();
+  let o = document.getElementById('rubrik');
+  if (!o) { o = document.createElement('canvas'); o.id = 'rubrik'; document.body.appendChild(o); }
+  o.width = cv.width; o.height = cv.height;
+  o.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none;z-index:99;image-rendering:pixelated`;
+  const c = o.getContext('2d'), S = Math.round(cv.width / m.ui.W); c.imageSmoothingEnabled = false; c.setTransform(S, 0, 0, S, 0, 0);
+  if (!txt) return 0;
+  const w = Math.min(m.ui.W - 8, m.tw(txt, 'big') + 26), x = (m.ui.W - w) >> 1, y = Math.max(4, ((m.ui.safeT - 24) >> 1) + 1);
+  m.nine(c, 'panel_wood', x, y, w, 24);
+  m.text(c, txt, m.ui.W >> 1, y + 6, { font: 'big', align: 'center', color: '#fff8ec', shadow: '#5a3a2a' });
+  return [m.tw(txt, 'big'), m.ui.W, m.ui.safeT];
+}, s);
 
 // spara-läge: stjärnor i de första n banorna i ett rum
 const seed = (page, js) => page.evaluate(async (src) => { const m = await import('/js/state.js'); new Function('save', 'm', src)(m.save, m); m.persist(); }, js);
@@ -81,12 +100,12 @@ for (const sz of sizes) {
   await page.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/8bitcat.github.io/**', (r) => r.fulfill({ status: 204, body: '' }));
   await page.route('**/greenhouse.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, kod: 'KLM4PQ', namn: { a: 0, v: 0, n: 42 }, vanner: [{ kod: 'ABC234', namn: { a: 2, v: 1, n: 17 }, inne: true, dagens: { t: 102, h: 0, s: 3 }, svit: 9 }, { kod: 'XYZ789', namn: { a: 5, v: 4, n: 63 }, inne: false, dagens: null, svit: 0 }] }) }));
-  await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=${lang}&handelse=0${sz === 'ipad' ? '' : '&safe=1'}`);
+  await page.goto(`http://127.0.0.1:${PORT}/index.html?lang=${lang}&handelse=0${BUTIK ? (sz === 'ipad' ? '&safe=118' : '&safe=62') : sz === 'ipad' ? '' : '&safe=1'}`);
   await page.waitForFunction(() => window.__gh?.ready);
   if (BUTIK) {
     const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', BUTIKMAPP); fs.mkdirSync(dir, { recursive: true });
     let n = 0;
-    for (const name of BUTIK) { await SCENES[name](page); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
+    for (const name of BUTIK) { await SCENES[name](page); if (await page.evaluate(() => { const M = window.__gh.G.menus; if (M.open === 'rules') { M.hide(); return 1; } return 0; })) await wait(500); const mt = await rubrik(page, (RUBRIK[lang] || RUBRIK.en)[name] || ''); if (mt && mt[0] + 26 > mt[1] - 8) throw new Error(`texten på ${name} får inte plats (${mt})`); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
     await ctx.close(); continue;
   }
   for (const [name, f] of Object.entries(SCENES)) {

@@ -1,4 +1,4 @@
-// Greenhouse Grid Logic – start. En canvas i enhetens egna pixlar; allt ritas i spelpixlar med HELTALSSKALA
+// Plant Logic – start. En canvas i enhetens egna pixlar; allt ritas i spelpixlar med HELTALSSKALA
 // (aldrig bråkskala, aldrig suddigt). Stående skärm: ca 206–264 spelpixlar bred (en rabatt med 7 kolumner och skyltar är 205) och minst 330 hög. På breda skärmar
 // (dator, liggande) ritas spelet i en mittkolumn.
 // Scenerna: start → kartan → pusslet, och det egna växthuset. Ovanpå ligger rutorna i menus.js.
@@ -44,7 +44,7 @@ function safe() {
   // WKWebView ger ibland 0 de första bildrutorna: på en hög, smal iPhone i appen antas kameraön och hemstrecket
   const native = !!window.Capacitor?.isNativePlatform?.();
   if (native && !top && window.innerHeight / window.innerWidth > 1.9) { top = 50; bot = 30; }
-  try { const q = new URLSearchParams(location.search); if (q.has('safe')) { top = 59; bot = 34; } } catch { /* ok */ }
+  try { const q = new URLSearchParams(location.search); if (q.has('safe')) { top = +q.get('safe') > 1 ? +q.get('safe') : 59; bot = 34; } } catch { /* ok */ }
   return [top, bot];
 }
 function resize() {
@@ -159,15 +159,15 @@ const G = {
   shareDaily(r) {
     const P = r.P; let grid = '';
     for (let y = 0; y < P.h; y++) { for (let x = 0; x < P.w; x++) { const c = P.t[y * P.w + x]; grid += c === 's' ? '🟨' : c === 'h' ? '🟦' : c === 'p' ? '💧' : c === 'l' ? '🪵' : '🪨'; } grid += '\n'; }
-    const s = `Greenhouse Grid Logic #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)} · ${r.hints ? t('{0} tips', r.hints) : t('utan tips')}\n${grid}`;
+    const s = `Plant Logic #${r.spec.daily + 1}\n${'⭐'.repeat(r.stars)} ${fmtTime(r.secs)} · ${r.hints ? t('{0} tips', r.hints) : t('utan tips')}\n${grid}`;
     G.share(s); G.st8Once('dagens_delad');
   },
-  shareInvite() { G.share(t('Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}', V.kod) + '\n'); G.st8Once('van_inbjudan'); },
+  shareInvite() { G.share(t('Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}', V.kod) + '\n'); G.st8Once('van_inbjudan'); },
   // Allt som delas går genom flerspel8.dela: texten (slutar med radbrytning) och spelets riktiga App Store-länk.
   async share(textS) {
     window.__gh.shared = textS + `https://apps.apple.com/app/id${APP_STORE_ID}`;
     let r = 'avbruten';
-    try { r = await window.flerspel8.dela({ id: APP_STORE_ID, text: textS.trimEnd(), titel: 'Greenhouse Grid Logic' }); } catch { /* ok */ }
+    try { r = await window.flerspel8.dela({ id: APP_STORE_ID, text: textS.trimEnd(), titel: 'Plant Logic' }); } catch { /* ok */ }
     if (r === 'kopierad') G.flash = { s: t('Kopierat!'), life: 2 };
   },
   deepLink(o) {

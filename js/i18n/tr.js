@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Böyle bir kod yok.',
     'Det där är din egen kod.': 'Bu senin kendi kodun.',
     'Vänlistan är full.': 'Arkadaş listesi dolu.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': "Greenhouse Grid Logic'te Günün Tarhı'nı benimle çöz! Arkadaş kodum: {0}",
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': "Plant Logic'te Günün Tarhı'nı benimle çöz! Arkadaş kodum: {0}",
     'Kopierat!': 'Kopyalandı!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Günün Tarhı ekilince haber vereyim mi? Günde en fazla bir hatırlatma.',
     'Inte nu': 'Şimdi değil',

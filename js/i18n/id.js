@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Kode itu tidak ada.',
     'Det där är din egen kod.': 'Itu kodemu sendiri.',
     'Vänlistan är full.': 'Daftar teman penuh.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Ayo pecahkan Petak Harian bersamaku di Greenhouse Grid Logic! Kode temanku: {0}',
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Ayo pecahkan Petak Harian bersamaku di Plant Logic! Kode temanku: {0}',
     'Kopierat!': 'Tersalin!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Mau kuberi tahu saat Petak Harian sudah disemai? Paling banyak satu pengingat sehari.',
     'Inte nu': 'Nanti saja',

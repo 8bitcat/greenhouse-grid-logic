@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Die code bestaat niet.',
     'Det där är din egen kod.': 'Dat is je eigen code.',
     'Vänlistan är full.': 'De vriendenlijst is vol.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Los het dagperk met mij op in Greenhouse Grid Logic! Mijn vriendcode: {0}',
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Los het dagperk met mij op in Plant Logic! Mijn vriendcode: {0}',
     'Kopierat!': 'Gekopieerd!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Zal ik het zeggen als het dagperk is gezaaid? Hooguit één herinnering per dag.',
     'Inte nu': 'Niet nu',

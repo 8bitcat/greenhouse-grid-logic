@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Tuota koodia ei ole.',
     'Det där är din egen kod.': 'Tuo on oma koodisi.',
     'Vänlistan är full.': 'Ystävälista on täynnä.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Ratkaise päivän penkki kanssani Greenhouse Grid Logicissa! Ystäväkoodini: {0}',
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Ratkaise päivän penkki kanssani Plant Logicissa! Ystäväkoodini: {0}',
     'Kopierat!': 'Kopioitu!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Kerronko, kun päivän penkki on kylvetty? Enintään yksi muistutus päivässä.',
     'Inte nu': 'Ei nyt',

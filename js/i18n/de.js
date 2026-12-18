@@ -206,7 +206,7 @@ export default {
     'Den koden finns inte.': 'Diesen Code gibt es nicht.',
     'Det där är din egen kod.': 'Das ist dein eigener Code.',
     'Vänlistan är full.': 'Freundesliste ist voll.',
-    'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Löse das Tagesbeet mit mir in Greenhouse Grid Logic! Mein Freundescode: {0}',
+    'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Löse das Tagesbeet mit mir in Plant Logic! Mein Freundescode: {0}',
     'Kopierat!': 'Kopiert!',
     'Ska jag säga till när dagens rabatt är sådd? Högst en påminnelse om dagen.': 'Soll ich Bescheid sagen, wenn das Tagesbeet gesät ist? Höchstens eine Erinnerung am Tag.',
     'Inte nu': 'Nicht jetzt',

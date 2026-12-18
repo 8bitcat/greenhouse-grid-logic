@@ -231,7 +231,7 @@ export const EN = {
   'Den koden finns inte.': 'That code does not exist.',
   'Det där är din egen kod.': 'That is your own code.',
   'Vänlistan är full.': 'Friends list is full.',
-  'Lös dagens rabatt med mig i Greenhouse Grid Logic! Min vänkod: {0}': 'Solve the Daily Bed with me in Greenhouse Grid Logic! My friend code: {0}',
+  'Lös dagens rabatt med mig i Plant Logic! Min vänkod: {0}': 'Solve the Daily Bed with me in Plant Logic! My friend code: {0}',
   'Kopierat!': 'Copied!',
 
   // ---------- frågan om notiser, slut på tips, belöningsrutan (menus.js) ----------
