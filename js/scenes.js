@@ -6,6 +6,7 @@ import { t } from './i18n.js';
 import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
 import { giftReady, streakNow, gv } from './gavor.js';
 import { roomOpen, pendingItems, nextUnlock } from './house.js';
+import { weekSolved, weekMissed } from './vecka.js';
 import { KIND_ID } from './puzzle.js';
 import { VERSION } from './config.js';
 import { evOn, evClaimable, EV_NAME } from './handelse.js';
@@ -42,7 +43,9 @@ export function makeStart(G) {
       if (fest) button(c, bx + 8, by - 28, bw - 16, 22, t(EV_NAME), () => G.menus.show('event'), { color: 'blue', icon: 'event', font: 'med', dot: evClaimable(), sound: 'open' });
       // dagens rabatt öppnas efter fem lösta banor: den har växter som en helt ny spelare inte har mött
       const dd = dailyDone(), dLas = (save.wins | 0) < 5 && !dd;
-      button(c, bx, by + 40, bw, 26, t('Dagens rabatt'), () => G.goto('play', { daily: dayNo() }), { color: dd || dLas ? 'cream' : 'yellow', icon: dd ? 'check' : dLas ? 's_lock' : 'calendar', font: 'med', dot: !dd && !dLas, disabled: dLas, onDisabled: () => { G.flash = { s: 5 - (save.wins | 0) === 1 ? t('Lös 1 bana till först') : t('Lös {0} banor till först', 5 - (save.wins | 0)), life: 3 }; } });
+      // när dagens rabatt är löst blir knappen veckans kalender: där spelas missade dagar ikapp
+      const ikapp = dd ? weekMissed() : 0;
+      button(c, bx, by + 40, bw, 26, dd ? fit(t('Veckans trädgård') + ' · ' + weekSolved() + '/7', bw - 30, 'med') : t('Dagens rabatt'), () => (dd ? G.menus.show('week') : G.goto('play', { daily: dayNo() })), { color: (dd && !ikapp) || dLas ? 'cream' : 'yellow', icon: dd ? 'calendar' : dLas ? 's_lock' : 'calendar', font: 'med', dot: (!dd && !dLas) || ikapp > 0, disabled: dLas, onDisabled: () => { G.flash = { s: 5 - (save.wins | 0) === 1 ? t('Lös 1 bana till först') : t('Lös {0} banor till först', 5 - (save.wins | 0)), life: 3 }; } });
       button(c, bx, by + 70, bw, 26, t('Rum och banor'), () => G.goto('map'), { color: 'cream', icon: 'star', font: 'med', sound: 'open' });
       const icons = [['home', t('Växthus'), () => G.goto('house'), pendingItems() > 0], ['gift', t('Gåva'), () => G.menus.show('gift'), giftReady()], ['album', t('Samling'), () => G.menus.show('album', 0), false], ['shop', t('Butik'), () => G.menus.show('shop', offerOn() ? 'start' : null), offerOn()], ['friends', t('Vänner'), () => G.menus.show('friends'), false], ['gear', t('Mer'), () => G.menus.show('settings'), false]];
       const sw = Math.min(36, Math.floor((W - 12) / icons.length)), tot = sw * icons.length, ix = (W - tot) >> 1;

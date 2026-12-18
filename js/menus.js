@@ -19,6 +19,7 @@ import { V, nameText, addFriend, removeFriend, loadFriends, hello } from './vann
 import { RULES } from './texts.js';
 import { APP_STORE_ID, VERSION, WEB } from './config.js';
 import { nextUnlock, knownKinds } from './house.js';
+import { weekDays, weekSolved, weekMissed, weekClaimed, weekNextPot, monthDay, WEEK_TIPS, WEEK_GROW } from './vecka.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 
@@ -197,6 +198,28 @@ export function makeMenus(G) {
       button(c, p.x + 20, yy + 2, p.w - 40, 20, t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köpen finns i iPhone-appen.') : r === 'error' ? t('Det gick inte att nå App Store.') : r > 0 ? t('Dina köp är tillbaka!') : t('Inga köp att återställa.')); if (r > 0) G.onBought(null); }, { color: 'cream', icon: 'restore' });
       para(c, t('Engångsköp – inga prenumerationer. Köpen följer ditt Apple-konto.'), p.x, yy + 27, p.w, { font: 'small', align: 'center', color: C.grey, lh: 8 });
       msgLine(c, p.x, y + h + 4, p.w);
+    },
+
+    // veckans trädgård: de sju dagliga rabatterna måndag–söndag. Missade dagar spelas ikapp härifrån.
+    week(c) {
+      dim(c);
+      const w = PW(), h = 176, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Veckans trädgård'), close, 'panel_seed');
+      const no = dayNo(), days = weekDays(no), n = weekSolved(no), cw = Math.floor(p.w / 7), x0 = p.x + ((p.w - cw * 7) >> 1);
+      days.forEach((d, i) => {
+        const bx = x0 + i * cw + ((cw - 26) >> 1), by = p.y + 14, done = dailyDone(d), today = d === no, fut = d > no;
+        text(c, String(monthDay(d)), bx + 13, p.y + 3, { font: 'small', align: 'center', color: today ? C.terra2 : C.grey });
+        button(c, bx, by, 26, 26, '', () => { M.hide(); G.goto('play', { daily: d }); }, { color: done ? 'green' : today ? 'yellow' : 'cream', icon: fut ? 's_lock' : done ? 'check' : 'play', disabled: fut });
+        if (done) for (let k = 0; k < done.stars; k++) draw(c, 's_star', bx + ((26 - done.stars * 8) >> 1) + k * 8 - 1, by + 26);
+        else if (today && Math.floor(time * 2) % 2) { c.strokeStyle = C.terra; c.lineWidth = 1; c.strokeRect(bx - 0.5, by - 0.5, 27, 27); }
+      });
+      const yy = p.y + 56;
+      text(c, t('{0} av 7 lösta', n), p.x + 2, yy, { color: C.ink });
+      bar(c, p.x + 2, yy + 12, p.w - 4, n / 7);
+      const pot = weekNextPot(), klar = weekClaimed(no);
+      nine(c, 'panel_paper', p.x, yy + 26, p.w, 58);
+      if (pot && !klar) draw(c, 'rare_' + pot, p.x + 8, yy + 37); else icon(c, klar ? 'check' : 'drop', p.x + 12, yy + 46);
+      para(c, klar ? t('Veckan är klar! En ny vecka börjar på måndag.') : pot ? t('Lös alla sju rabatterna i veckan, så får du en sällsynt kruka till växthuset.') : t('Lös alla sju rabatterna i veckan, så får du {0} tips och {1} tillväxt.', WEEK_TIPS, WEEK_GROW), p.x + 38, yy + 34, p.w - 46, { color: C.ink, font: 'small', lh: 9 });
+      if (weekMissed(no) > 0) text(c, t('Missade dagar går att spela ikapp.'), p.x + p.w / 2, yy + 90, { font: 'small', align: 'center', color: C.terra2 });
     },
 
     // startpaketet: visas en gång (js/erbjudande.js), sedan ligger det i butiken i 72 timmar

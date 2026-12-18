@@ -18,6 +18,8 @@ export function allItems() {
   for (const r of ROOMS) for (const it of assets.rooms[r.id]?.items || []) out.push({ ...it, room: r, key: r.id + ':' + it.id, th: threshold(g++) });
   return out;
 }
+// veckans krukor (rare_7–9) står på tegelkanten, utanför hyllan med de sex första
+const VECKO_SLOTS = [[44, 138], [68, 138], [92, 138]];
 const got = (it) => save.growth >= it.th && roomOpen(it.room);
 export function nextUnlock() {
   const items = allItems().filter((it) => roomOpen(it.room));
@@ -71,7 +73,7 @@ export function makeHouse(G, startRoom = null) {
         if (got(it) && placedSet()[it.key]) list.push({ y: it.y, s: it.sprite, x: it.x, it });
         else if (it.before) list.push({ y: it.y, s: it.before, x: it.x, it, old: true });
       }
-      if (room.id === 'orangery') (R.rare_slots || []).forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1 }); });
+      if (room.id === 'orangery') [...(R.rare_slots || []), ...VECKO_SLOTS].forEach((sl, i) => { if (save.rare.includes(i + 1)) list.push({ y: sl[1], s: 'rare_' + (i + 1), x: sl[0], rare: i + 1 }); });
       // fru Fernsby går omkring och vattnar ibland
       if (open && spr('fernsby')) {
         if (fern.mode === 'walk') { fern.x += fern.dir * 14 * dt; if (fern.x > rw - 70) fern.dir = -1; if (fern.x < 70) fern.dir = 1; if (time - fern.t0 > 5 + (ri % 3)) { fern.mode = Math.random() < 0.6 ? 'water' : 'idle'; fern.t0 = time; if (fern.mode === 'water') play('water'); } }

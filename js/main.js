@@ -17,6 +17,7 @@ import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
 import { startNotify, canAsk } from './notify.js';
 import { sendDaily, V, nameText } from './vanner.js';
+import { weekClaim, WEEK_TIPS, WEEK_GROW } from './vecka.js';
 import { MORE, moreUrl } from './more.js';
 import { fmtTime } from './ui.js';
 import { KIND_ID } from './puzzle.js';
@@ -108,7 +109,13 @@ const G = {
     }
     persist();
     G.diplomKoll();
-    if (r.daily) { G.st8Once('dagens_lost'); sendDaily(r.spec.daily, r.secs, r.hints, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); }
+    if (r.daily) {
+      G.st8Once('dagens_lost');
+      // bara dagens egen rabatt går till vännernas lista: en dag som spelas ikapp i veckan räknas inte där
+      if (r.spec.daily === dayNo()) sendDaily(r.spec.daily, r.secs, r.hints, r.stars).then((x) => { if (x?.ok && x.plats) r.plats = x.plats; }); else st8('vecka_ikapp');
+      const vk = weekClaim(r.spec.daily);
+      if (vk) { G.st8Once('vecka_klar'); G.menus.reward(vk.pot ? { sprite: 'rare_' + vk.pot, title: t('Veckans trädgård är klar!'), text: t('Du får en sällsynt kruka. Den står i orangeriet.'), goLabel: t('Gå dit'), go: () => G.goto('house', 'orangery') } : { icon: 'calendar', title: t('Veckans trädgård är klar!'), text: t('Du får {0} tips och {1} tillväxt.', WEEK_TIPS, WEEK_GROW) }); }
+    }
     // nya rum som öppnades av stjärnorna
     const opened = (save.opened ||= { orangery: 1 });
     for (const room of ROOMS) if (!room.paid && totalStars() >= room.need && !opened[room.id]) { /* stjärnorna räknas, inte nyckeln: annars fem rutor på en gång */ opened[room.id] = 1; persist(); play('room', { delay: 1.2 }); G.menus.reward({ icon: 'key', sprite: 'thumb_' + room.id, title: t('Nytt rum: {0}', t(room.name)), text: t('En ny växt väntar där inne.'), goLabel: t('Gå dit'), go: () => G.goto('map', room.id) }); G.st8Once('rum_' + room.id); }

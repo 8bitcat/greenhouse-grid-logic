@@ -671,6 +671,26 @@
    "file": "rooms/thumb_maze.png",
    "w": 72,
    "h": 44
+  },
+  "rare_7": {
+   "file": "rooms/rare_7.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_8": {
+   "file": "rooms/rare_8.png",
+   "w": 24,
+   "h": 32
+  },
+  "rare_9": {
+   "file": "rooms/rare_9.png",
+   "w": 24,
+   "h": 32
+  },
+  "master_badge": {
+   "file": "rooms/master_badge.png",
+   "w": 18,
+   "h": 24
   }
  },
  "rooms": {

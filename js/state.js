@@ -51,6 +51,7 @@ const EPOCH = Date.UTC(2026, 11, 1);
 export function dayNo(ms = Date.now()) { const d = new Date(ms); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
 export const getDaily = (no = dayNo()) => unpack(DAGENS[((no % DAGENS.length) + DAGENS.length) % DAGENS.length]);
 export const dailyDone = (no = dayNo()) => save.daily[no] || null;
+export const dayMs = (no) => EPOCH + no * 864e5;   // dagens datum (UTC-midnatt) för ett dagnummer
 
 // ---------- tips: tre åt gången, ett nytt var 30:e minut (nyckeln = utan väntan) ----------
 export function tickHints(now = Date.now()) {

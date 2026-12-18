@@ -259,10 +259,87 @@ def thumb_locked():
     return out
 
 
+
+# ---------- 1.2.4: veckans krukor (rare_7..9, en per hel vecka i Veckans trädgård) och mästarmärket ----------
+def rare_sun():
+    """Solkrukan: gulglaserad kruka med en stor solros."""
+    im = rc()
+    cx = 12
+    P_pot(im, cx, BYR, 12, 9, 8, ['y1', 'y2', 'y3', 'y5'], rim=2)
+    px(im, 9, 26, 'white'); px(im, 9, 27, 'y1')
+    P_stem(im, [(cx, 22), (cx - 1, 16), (cx, 10)], 'g5')
+    P_leaf(im, cx, 19, cx - 6, 16, 2.2, 'g2', 'g4')
+    P_leaf(im, cx, 17, cx + 6, 14, 2.2, 'g3', 'g5')
+    lay = layer(im)
+    for (dx, dy) in ((0, -5), (3, -4), (5, -1), (4, 3), (0, 5), (-4, 3), (-5, -1), (-3, -4)):
+        ell(lay, cx + dx, 7 + dy, 1.6, 1.6, 'y2' if dy <= 0 else 'y3')
+    for (dx, dy) in ((0, -5), (3, -4), (-3, -4), (-5, -1)):
+        px(lay, cx + dx, 7 + dy - 1, 'y1')
+    ell(lay, cx, 7, 3.2, 3.2, 'e4'); ell(lay, cx - 0.6, 6.4, 1.6, 1.6, 'e3'); px(lay, cx - 1, 6, 'e2')
+    outline(lay, 'inkwarm'); im.alpha_composite(lay)
+    return fin(im)
+
+
+def rare_tulips():
+    """Tulpankrukan: rosa randig kruka med tre tulpaner."""
+    im = rc()
+    cx = 12
+    P_pot(im, cx, BYR, 13, 10, 8, ['p1', 'p2', 'p3', 'p4'], rim=2)
+    for x in (8, 11, 14):
+        px(im, x, 26, 'c1'); px(im, x, 27, 'c1'); px(im, x, 28, 'c2')
+    for (bx, ty, ramp) in ((cx - 5, 9, ('t1', 'r1', 'r2')), (cx, 5, ('y1', 'y2', 'y4')), (cx + 5, 10, ('v1', 'v2', 'v3'))):
+        P_stem(im, [(cx + (bx - cx) * 0.4, 22), (bx, ty + 5)], 'g5')
+        P_leaf(im, cx + (bx - cx) * 0.4, 21, bx + (2 if bx <= cx else -2), ty + 9, 1.8, 'g2', 'g4')
+        lay = layer(im)
+        rect(lay, bx - 2, ty + 1, 5, 4, ramp[1]); hl(lay, bx - 1, bx + 1, ty + 5, ramp[2])
+        px(lay, bx - 2, ty, ramp[1]); px(lay, bx, ty, ramp[0]); px(lay, bx + 2, ty, ramp[1])
+        vl(lay, bx - 2, ty + 1, ty + 3, ramp[0]); vl(lay, bx + 2, ty + 2, ty + 4, ramp[2])
+        outline(lay, 'inkwarm'); im.alpha_composite(lay)
+    return fin(im)
+
+
+def rare_topiary():
+    """Stjärnkrukan: terrakotta med guldstjärna och en klippt buxbomskula med små blommor."""
+    im = rc()
+    cx = 12
+    P_pot(im, cx, BYR, 12, 9, 8, rim=2)
+    for (x, y) in ((cx, 25), (cx - 1, 26), (cx, 26), (cx + 1, 26), (cx, 27), (cx - 1, 28), (cx + 1, 28)):
+        px(im, x, y, 'y2')
+    px(im, cx, 26, 'y1')
+    P_stem(im, [(cx, 22), (cx, 15)], 'e3', 1, 'inkwarm')
+    P_bush(im, cx, 9, 7.5, 7, LEAF, 21, n=8, rmin=2.4, rmax=3.4)
+    for (x, y, c) in ((8, 6, 'p2'), (15, 5, 'white'), (12, 10, 'y2'), (7, 11, 'white'), (16, 11, 'p2')):
+        P_flower(im, x, y, c, 'y1' if c != 'y2' else 't3')
+    return fin(im)
+
+
+def master_badge():
+    """Mästarmärket: en guldrosett med stjärna och två band (hänger på bjälken i orangeriet)."""
+    im = new(18, 24)
+    lay = layer(im)
+    for (x0, x1, y0) in ((4, 7, 13), (10, 13, 13)):
+        for y in range(y0, 23):
+            hl(lay, x0, x1, y, 't3' if x0 < 9 else 't4')
+        px(lay, x0 + 1, 22, CLEAR); px(lay, x0 + 2, 22, CLEAR)
+    outline(lay, 'inkwarm'); im.alpha_composite(lay)
+    lay = layer(im)
+    ball(lay, 8.5, 8.5, 7.6, 7.6, ['y1', 'y2', 'y3', 'y4', 'y5'], dith=0.4)
+    ell(lay, 8.5, 8.5, 4.6, 4.6, 'y2')
+    for (x, y) in ((8, 5), (9, 5), (8, 6), (9, 6), (5, 7), (6, 7), (7, 7), (8, 7), (9, 7), (10, 7), (11, 7), (12, 7), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8), (11, 8),
+                   (7, 9), (8, 9), (9, 9), (10, 9), (6, 10), (7, 10), (10, 10), (11, 10), (6, 11), (11, 11)):
+        px(lay, x, y, 'c1')
+    px(lay, 8, 5, 'white'); px(lay, 5, 4, 'white'); px(lay, 4, 5, 'white')
+    outline(lay, 'inkwarm'); im.alpha_composite(lay)
+    return fin(im)
+
+
 def build(reg, rooms):
     import rooms as RM
     for i, fn in enumerate((rare_bonsai, rare_rainbow, rare_moon, rare_crystal, rare_cat, rare_pumpkin)):
         reg.add('rare_%d' % (i + 1), fn(), F)
+    for i, fn in enumerate((rare_sun, rare_tulips, rare_topiary)):
+        reg.add('rare_%d' % (i + 7), fn(), F)
+    reg.add('master_badge', master_badge(), F)
     for rid in RM.ROOM_IDS:
         reg.add('thumb_' + rid, thumb(RM.scene(reg, rooms, rid)), F)
     reg.add('thumb_locked', thumb_locked(), F)
@@ -271,4 +348,5 @@ def build(reg, rooms):
 def previews(reg, rooms):
     I = reg.images
     preview('a_rare', [I['rare_%d' % i] for i in range(1, 7)], scale=8, cols=6, bg='#b7b0a2')
+    preview('a_rare2', [I['rare_7'], I['rare_8'], I['rare_9'], I['master_badge'], I['rare_1'], I['rare_6']], scale=8, cols=6, bg='#b7b0a2')
     preview('a_thumbs', [I['thumb_' + r] for r in ('orangery', 'pond', 'orchid', 'cactus', 'locked')], scale=6, cols=3, bg='#f4f1de')
