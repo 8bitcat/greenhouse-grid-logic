@@ -308,7 +308,7 @@ const isLevel = (r) => r.w === 30 && r.h >= 26 && r.h <= 34;
 const START = { svit: 0, karta: 1, spela: 2, dagens: 3, rum: 4, hus: 5, gava: 6, album: 7, butik: 8, vanner: 9, inst: 10 };
 async function startBtn(t, name, how = 'mouse') {
   const s = await snap(t.page);
-  if (s.scene !== 'start' || s.menu) { await t.page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); G.goto('start'); for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); }); }
+  if (s.scene !== 'start' || s.menu) { await t.page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); G.goto('start'); for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); }); }
   const b = await btns(t);
   // under en händelse ligger händelseknappen ovanför «Spela» (plats 2)
   const fest = await t.page.evaluate(() => window.__m.handelse.evOn());
@@ -383,14 +383,14 @@ async function solveReal(t, how = 'mouse') {
 // löser via krokarna (snabbt)
 const solveHook = (page, spec) => page.evaluate((sp) => {
   const G = window.__gh.G;
-  for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide();
+  for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide();
   if (sp) G.goto('play', sp);
-  for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide();
+  for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide();
   const sc = G.scene, P = sc.P, T = sc._t; T.skipTut();
   [...P.sol].forEach((c, i) => { if (c !== '.' && !P.given[i] && T.cells[i] !== c) { T.tool = c; T.tap(i); } });
   return T.solved;
 }, spec);
-const hideAll = (page) => page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); });
+const hideAll = (page) => page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); });
 
 // ---------- del 1 ----------
 async function del1(t) {
@@ -478,7 +478,7 @@ async function del1(t) {
 // ---------- del 2 ----------
 async function del2(t) {
   const { page } = t;
-  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; window.__gh.save.hints = 3; window.__gh.save.hintT = 0; G.goto('play', { room: 'orangery', index: 3 }); });
+  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; window.__gh.save.hints = 3; window.__gh.save.hintT = 0; G.goto('play', { room: 'orangery', index: 3 }); });
   await frames(page, 2);
   let s = await snap(page);
   const P = s.play, n = P.w * P.h, start = P.cells;
@@ -664,7 +664,7 @@ async function del4a(t) {
   t.check(e1.next === (nx?.key || null), `nästa föremål är ${e1.next}, väntade ${nx?.key}`);
   await checkRegs(t, 'växthuset');
   // tryck på sakerna i rummet
-  let b = (await btns(t)).filter((r) => !isRound(r));
+  let b = (await btns(t)).filter((r) => !isRound(r) && r.y >= s.ui.safeT + 56 && r.y + r.h <= s.ui.safeT + 252);
   for (const r of b.slice(0, 6)) await tapG(t, r.px, r.py);
   // byt rum: Dammrummet är låst (under 60 stjärnor), inget ställs ut där
   const arrows = async () => (await btns(t)).filter((r) => isRound(r) && r.y > s.ui.safeT + 40 && (r.x <= 2 || r.x + r.w >= s.ui.W - 2));
@@ -821,7 +821,7 @@ async function del5(t) {
 async function sweepMenus(t, lang) {
   const { page } = t;
   for (const [nm, a] of [['shop', null], ['shop', 'can'], ['offer', null], ['album', 0], ['album', 1], ['album', 2], ['event', null], ['lang', null], ['gift', null], ['settings', null], ['more', null], ['friends', null], ['nohints', null], ['confirm', null], ['notis', null], ['pause', null], ['reward', { icon: 'key', title: 'Nytt rum: Dammrummet', text: 'En ny växt väntar där inne.' }]]) {
-    await page.evaluate(([n, x]) => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); G.menus.show(n, x); window.__step(6, 100); }, [nm, a]);
+    await page.evaluate(([n, x]) => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); G.menus.show(n, x); window.__step(6, 100); }, [nm, a]);
     await checkRegs(t, `${lang} ${nm}${a !== null && typeof a !== 'object' ? ' ' + a : ''}`);
   }
   await hideAll(page);
@@ -829,7 +829,7 @@ async function sweepMenus(t, lang) {
 async function del7(t) {
   const { page } = t;
   // ---- i en bana: paus, regler ----
-  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide(); G.goto('play', { room: 'orangery', index: 16 }); G.scene._t.skipTut(); });
+  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); G.goto('play', { room: 'orangery', index: 16 }); G.scene._t.skipTut(); });
   await frames(page, 3);
   let s = await snap(page);
   const start = s.play.cells, hints0 = s.save.hints;
@@ -1031,10 +1031,10 @@ async function del7(t) {
 const massLevel = (page, spec, dayOff = null) => page.evaluate(([sp, off]) => {
   const g = window.__gh, G = g.G, ui = g.ui, m = window.__m, save = g.save, out = [];
   if (off !== null) { window.__setOff(off * 864e5); sp = { daily: m.state.dayNo() }; }
-  for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide();
-  const daily = sp.daily !== undefined, w0 = save.wins, g0 = save.growth, full0 = m.samling.herbFull(), st0 = daily ? (save.daily[sp.daily]?.stars | 0) : m.state.levelStars(sp.room, sp.index);
+  for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide();
+  const daily = sp.daily !== undefined, w0 = save.wins, g0 = save.growth, vk0 = Object.keys(save.vecka || {}).length, rare0 = save.rare.length, full0 = m.samling.herbFull(), st0 = daily ? (save.daily[sp.daily]?.stars | 0) : m.state.levelStars(sp.room, sp.index);
   G.goto('play', sp);
-  for (let i = 0; i < 9 && G.menus.open; i++) G.menus.hide();
+  for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide();
   const sc = G.scene, P = sc.P, T = sc._t;
   T.skipTut(); window.__step(2, 16);
   const L = T.L, W = ui.W, H = ui.H, cx = L.clueX ?? L.bx - 23;
@@ -1062,7 +1062,8 @@ const massLevel = (page, spec, dayOff = null) => page.evaluate(([sp, off]) => {
   if (save.wins !== w0 + 1) out.push('vinsten räknades inte');
   const dbl = m.kop.hasKey() ? 2 : 1;
   const herb = !full0 && m.samling.herbFull() ? 15 : 0;   // fullt herbarium ger 15 tillväxt, en gång
-  if (save.growth !== g0 + (3 - st0) * dbl + herb) out.push(`tillväxten blev ${save.growth - g0}, väntade ${(3 - st0) * dbl + herb}`);
+  const vecka = Object.keys(save.vecka || {}).length > vk0 && save.rare.length === rare0 ? 10 : 0;   // en hel vecka i Veckans trädgård: kruka, eller 10 tillväxt när krukorna är slut
+  if (save.growth !== g0 + (3 - st0) * dbl + herb + vecka) out.push(`tillväxten blev ${save.growth - g0}, väntade ${(3 - st0) * dbl + herb + vecka}`);
   if (save.cur !== null) out.push('save.cur nollställdes inte');
   if (daily && !m.state.dailyDone(sp.daily)) out.push('dailyDone är inte sann');
   return { out, total: m.state.totalStars(), open: Object.fromEntries(m.state.ROOMS.map((r) => [r.id, m.house.roomOpen(r)])), next: G.nextSpec(), pack: daily ? m.banor.DAGENS[sp.daily % m.banor.DAGENS.length] : null, daily: sp.daily };
@@ -1094,7 +1095,7 @@ async function del3(t) {
         let q = await snap(page);
         // andra rutor kan stå före i kön (ett diplom, ett herbariekort): gå förbi dem, en i taget
         const RUM = /^Nytt rum: (Dammrummet|Orkidéloftet|Tulpanängen|Plantskolan|Vinterträdgården|Palmhuset|Takterrassen|Stenpartiet|Pumpalandet|Labyrinten)$/;
-        for (let k = 0; k < 8 && q.menu && !(q.menu === 'reward' && RUM.test(q.marg?.title || '')); k++) { await hideOne(page); q = await snap(page); }
+        for (let k = 0; k < 16 && q.menu && !(q.menu === 'reward' && RUM.test(q.marg?.title || '')); k++) { await hideOne(page); q = await snap(page); }
         seenReward[rm] = q.menu === 'reward' ? q.marg.title : null;
         t.check(q.menu === 'reward' && RUM.test(q.marg.title || ''), `vid ${need} stjärnor ska rutan «Nytt rum» visas efter vinstpanelen (meny ${q.menu}, ${q.marg?.title})`);
         if (q.menu === 'reward') { await step(page, 5); await checkRegs(t, 'nytt rum'); b = await btns(t); await clickBtn(t, b, -1, 'Visa'); q = await snap(page); t.check(q.scene === 'map' && q.save.lastRoom !== undefined || q.scene === 'map', '«Visa» går inte till kartan'); }
@@ -1123,7 +1124,8 @@ async function del3(t) {
   const h0 = (await snap(page)).save.hints;
   await scrollTo(page, 'shop', 1);
   b = await btns(t);
-  t.check(b.length === 6, `butiken (?testkop) har ${b.length} knappar, väntade 6`);
+  const erbj = (await snap(page)).save.offerT ? 1 : 0;   // startpaketet ligger i butiken medan erbjudandet gäller (startar vid femte lösta banan)
+  t.check(b.length === 6 + erbj, `butiken (?testkop) har ${b.length} knappar, väntade ${6 + erbj}`);
   await clickBtn(t, b, -2, 'köp vattenkanna');
   await page.waitForFunction((h) => window.__gh.save.hints === h + 15, h0, { timeout: 5000 }).catch(() => {});
   t.check((await snap(page)).save.hints === h0 + 15, 'vattenkannan gav inte 15 tips');
@@ -1140,6 +1142,12 @@ async function del3(t) {
   // 1.2: de tre nya rummen (öppnades vid 120, 400 och 800 stjärnor) med murgrönan och pumpan
   for (const rm of ['rockery', 'patch', 'maze']) { await run(rm, 0, 72); t.say(`del 3: ${rm} klart (${total})`); }
   t.check(total === 2628, 'alla 876 banor ger 2628 stjärnor');
+  // mästarrabatterna: tio till i varje rum, öppna när rummets vanliga banor är lösta
+  const mast0 = await page.evaluate(() => { const m = window.__m.state; return { open: m.levelOpen('orangery', 60), bas: m.baseCount('orangery'), n: m.levelCount('orangery'), mast: Object.keys(window.__gh.save.mast || {}).length }; });
+  t.check(mast0.open && mast0.bas === 60 && mast0.n === 70 && mast0.mast === 12, `mästarrabatterna ska vara öppna och alla tolv rum ha mästarmärket (${JSON.stringify(mast0)})`);
+  for (const [rm, bas] of [['orangery', 60], ['pond', 60], ['orchid', 60], ['cactus', 60], ['meadow', 84], ['nursery', 84], ['winter', 84], ['palm', 84], ['rooftop', 84], ['rockery', 72], ['patch', 72], ['maze', 72]]) await run(rm, bas, bas + 10);
+  t.say(`del 3: mästarrabatterna klara (${total})`);
+  t.check(total === 2988, 'alla 996 banor ger 2988 stjärnor');
   const saml = await page.evaluate(() => { const m = window.__m, sv = window.__gh.save; return { kort: m.samling.herbCards(), full: m.samling.herbFull(), pins: sv.pins, katt: m.samling.catHome(), dip: Object.keys(sv.dip || {}).sort() }; });
   t.check(saml.kort === 9 && saml.full && saml.katt && saml.pins.includes('bamboo') && saml.pins.includes('gold') && !saml.pins.includes('pumpkin'), `när allt är löst ska herbariet vara fullt och bambu- och guldpinnen utdelade (${JSON.stringify(saml)})`);
   t.eq(saml.dip, ['first_bloom', 'herbarium', 'maze_done', 'orangery_done', 'patch_done', 'perfect_100', 'rockery_done', 'solved_250', 'solved_50', 'solved_500', 'stars_1000', 'stars_300'], 'diplomen när alla banor är lösta');
@@ -1158,7 +1166,7 @@ async function del3(t) {
   b = (await btns(t)).filter(isLevel);
   await clickBtn(t, b, -1, 'sista banan på kartan');
   s = await snap(page);
-  t.check(s.scene === 'play' && s.spec?.room === 'cactus' && s.spec.index === 59, `kartan rullar inte ner till bana 60 (${JSON.stringify(s.spec)})`);
+  t.check(s.scene === 'play' && s.spec?.room === 'cactus' && s.spec.index === 69, `kartan rullar inte ner till sista mästarrabatten (${JSON.stringify(s.spec)})`);
   // 30 dagar av dagens rabatt
   const packs = new Set();
   for (let d = 0; d < 30; d++) {
@@ -1185,7 +1193,8 @@ async function del3(t) {
     placed += got;
     t.check(got === want, `växthuset ${room}: ${got} föremål ställdes ut, väntade ${want}`);
     await checkRegs(t, 'växthuset fullt ' + room);
-    const items = (await btns(t)).filter((r) => !isRound(r));
+    // bara sakerna i rummet: inte «Flytta saker» i rummets överkant och inte knapparna i rutan under mätaren
+    const items = (await btns(t)).filter((r) => !isRound(r) && r.y >= s.ui.safeT + 56 && r.y + r.h <= s.ui.safeT + 252);
     for (const r of items) await tapG(t, r.px, r.py);
     if (room !== 'cactus') { const ar = (await btns(t)).filter((r) => isRound(r) && r.y > s.ui.safeT + 40 && (r.x <= 2 || r.x + r.w >= s.ui.W - 2)); await clickBtn(t, ar, -1, 'pil höger'); }
   }

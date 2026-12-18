@@ -66,3 +66,4 @@
 - 18 dec: s4 klart – «Flytta saker» i Mitt växthus: sakerna, de sällsynta krukorna och rosetterna dras dit man vill, platsen sparas, «Återställ» lägger tillbaka dem.
 - 18 dec: s5 klart – tio mästarrabatter per rum (M1–M10, 120 nya banor), öppnas när rummets vanliga banor är lösta. Beslut: de är 7×8 och inte 9×9/10×10. Större rabatter ryms inte utan att rutorna krymps, och då blandas pixelstorlekar (iPad har plats för åtta rader). De är i stället svårare: två till fem steg av resonemang.
 - 18 dec: alla nya texter finns på de 15 språken (tools/i18n-124.py), språkkontrollen 0 fel.
+- 18 dec: 1.1 är godkänd och ute. Vinterfestens händelse i App Store är inskickad (47c57aa0, start 21 dec 09:00). Apple krävde en djuplänk: greenhouse://vinterfesten (appens eget schema öppnar appen). Ett tomt inskick (64b75451, READY_FOR_REVIEW) blev kvar efter första försöket och används av nästa versions inskick.

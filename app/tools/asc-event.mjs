@@ -44,7 +44,7 @@ const plus = (iso, d) => new Date(new Date(iso).getTime() + d * 864e5).toISOStri
 const SLUT = '2027-01-12T22:59:00Z';   // till och med 12 jan svensk tid, som i spelet
 export const EVENTS = {
   vinter: {
-    ref: 'Vinterfesten (1.1)', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Vinterfesten (1.1)', lank: 'greenhouse://vinterfesten', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: START, start: START, slut: SLUT,
     text: {
       sv: ['Vinterfesten', 'Ett uppdrag om dagen och en gåva i växthuset', 'Det snöar över växthuset. Klara dagens uppdrag, hämta gåvan av fru Fernsby och få extra tips efter fem och tio gåvor.'],
@@ -106,7 +106,7 @@ if (cmd === 'skapa') {
   const har = await finns();
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
-    const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+    const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
@@ -155,7 +155,9 @@ if (cmd === 'skicka') {
   const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
-    const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    // ett inskick som redan är öppet (ett tidigare försök som stannade) används igen, i stället för att lämna tomma inskick efter sig
+    const oppna = (await get(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`)).data;
+    const sub = oppna.length ? { data: oppna[0] } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
