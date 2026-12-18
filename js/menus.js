@@ -167,7 +167,7 @@ export function makeMenus(G) {
       const siffror = (k) => { const rr = rumFor(k); return rr.length > 1 ? t('{0} rum · {1} banor', rr.length, rr.reduce((a, r) => a + levelCount(r.id), 0)) : ''; };
       const vaxter = (k) => { let v = ''; for (const r of rumFor(k)) for (const ch of r.plants) if (!v.includes(ch)) v += ch; return [...v]; };
       const w = PW(), RH = (k) => Math.max(k === 'key' ? 64 : 50, 30 + paraH(t(PRODUCTS[k].desc), w - 108, 'small', 8) + (siffror(k) ? 10 : 0) + (vaxter(k).length ? 18 : 0)), total = list.reduce((a, k) => a + RH(k), 0);
-      const listH = Math.min(total, ui.H - ui.safeT - ui.safeB - 126), h = 58 + listH + 44, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
+      const listH = Math.min(total, ui.H - ui.safeT - ui.safeB - 92), h = 26 + listH + 50, [x, y] = center(w, h), p = panel(c, x, y, w, h, t('Butiken'), close, 'panel_seed');
       const sc = ui.scroll('shop', p.x, p.y + 2, p.w, listH, total);
       if (hopp !== t0) { hopp = t0; let o = 0; for (const k of list) { if (k === arg) break; o += RH(k); } sc.y = list.includes(arg) ? Math.max(0, Math.min(sc.max, o - 8)) : 0; }
       ui.clip(c, p.x - 2, p.y + 2, p.w + 4, listH);
