@@ -1099,7 +1099,7 @@ async function del3(t) {
   await checkRegs(t, 'kartan låst rum');
   let b = await btns(t);
   t.check(b.filter(isLevel).length === 0, 'det låsta kaktusrummet visar banknappar på kartan');
-  await clickBtn(t, b, -1, 'Öppna i butiken');
+  await clickBtn(t, b, b.findIndex((r) => r.w === 124), 'Öppna i butiken');   // sist ligger «Fortsätt» (kartans nederkant)
   s = await snap(page);
   t.check(s.menu === 'shop' && s.marg === 'cactus', `«Öppna i butiken» öppnar inte butiken på Kaktushörnan (meny ${s.menu}, ${s.marg})`);
   await hideAll(page);

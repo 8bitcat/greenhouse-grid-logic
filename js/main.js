@@ -70,7 +70,7 @@ const G = {
   goto(name, arg) {
     if (G.menus?.open !== 'reward') G.menus?.hide();   // en belöningsruta (nytt rum, köp) följer med till nästa scen
     G.sceneName = name;
-    if (name === 'play') G.scene = makePlay(G, arg);
+    if (name === 'play') { if (arg && arg.daily === undefined && arg.room && save.playRoom !== arg.room) { save.playRoom = arg.room; persist(); } G.scene = makePlay(G, arg); }
     else if (name === 'map') G.scene = makeMap(G, arg);
     else if (name === 'house') G.scene = makeHouse(G, arg);
     else G.scene = makeStart(G);
@@ -80,7 +80,9 @@ const G = {
   },
   // nästa olösta bana: första öppna rummet som har en
   nextSpec() {
-    for (const r of ROOMS) { if (!roomOpen(r)) continue; const i = nextLevel(r.id); if (i >= 0 && levelOpen(r.id, i)) return { room: r.id, index: i }; }
+    // rummet man senast spelade i går först, sedan första öppna rummet som har en olöst bana
+    const sist = ROOMS.find((r) => r.id === save.playRoom);
+    for (const r of [...(sist ? [sist] : []), ...ROOMS]) { if (!roomOpen(r)) continue; const i = nextLevel(r.id); if (i >= 0 && levelOpen(r.id, i)) return { room: r.id, index: i }; }
     return null;
   },
   playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
@@ -194,6 +196,8 @@ function up(e) {
   pts.delete(e.pointerId);
   const [x, y] = toUi(e);
   const moved = Math.abs(x - p.sx) + Math.abs(y - p.sy) > 6;
+  // ett tydligt svep i sidled (kartan: byt rum)
+  if (!G.menus.open && G.scene?.swipe && Math.abs(x - p.sx) > 28 && Math.abs(x - p.sx) > 2 * Math.abs(y - p.sy)) { ui.pointerDown(-1, -1); G.scene.swipe(x < p.sx ? 1 : -1); return; }
   if (p.scroll && p.scrolled) { ui.pointerDown(-1, -1); return; }
   if (p.ui) { if (!moved) ui.tap(p.sx, p.sy); ui.pointerDown(-1, -1); return; }
   if (!G.menus.open) G.scene?.pointerUp?.(x, y);

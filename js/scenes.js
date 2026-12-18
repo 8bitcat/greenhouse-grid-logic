@@ -6,6 +6,7 @@ import { t } from './i18n.js';
 import { save, ROOMS, levelCount, levelStars, levelOpen, roomStars, roomSolved, totalStars, nextLevel, dailyDone, dayNo } from './state.js';
 import { giftReady, streakNow, gv } from './gavor.js';
 import { roomOpen, pendingItems, nextUnlock } from './house.js';
+import { KIND_ID } from './puzzle.js';
 import { VERSION } from './config.js';
 import { evOn, evClaimable, EV_NAME } from './handelse.js';
 import { offerOn } from './erbjudande.js';
@@ -66,13 +67,19 @@ export function makeStart(G) {
 
 export function makeMap(G, startRoom = null) {
   let time = 0;
-  let ri = Math.max(0, ROOMS.findIndex((r) => r.id === (startRoom || save.lastRoom || 'orangery')));
+  // öppna rum står först i rumsraden, låsta efter dem (ordningen i ROOMS är annars den de kom i)
+  const ordning = () => [...ROOMS.filter((r) => roomOpen(r)), ...ROOMS.filter((r) => !roomOpen(r))];
+  let rid = ROOMS.some((r) => r.id === startRoom) ? startRoom : ROOMS.some((r) => r.id === save.playRoom) ? save.playRoom : 'orangery';
+  let glid = { dir: 0, t: -9 }, stripX = null;
+  const valj = (id, dir = 0) => { if (id === rid) return; const o = ordning(), i0 = o.findIndex((r) => r.id === rid), i1 = o.findIndex((r) => r.id === id); if (i1 < 0) return; glid = { dir: dir || (i1 > i0 ? 1 : -1), t: time }; rid = id; ui.resetScroll('levels'); scene.scrolled = false; if (!roomOpen(o[i1])) G.st8Once?.('last_rum_' + id); };
+  const steg = (d) => { const o = ordning(), i = o.findIndex((r) => r.id === rid) + d; if (i >= 0 && i < o.length) { play('page'); valj(o[i].id, d); } };
   music('meny'); ambience(null);
-  return {
+  const scene = {
     name: 'map',
+    swipe: steg,                                          // svep i sidled byter rum
     draw(c, dt) {
       time += dt;
-      const W = ui.W, H = ui.H, room = ROOMS[ri], open = roomOpen(room), n = levelCount(room.id);
+      const W = ui.W, H = ui.H, rum = ordning(), ri = Math.max(0, rum.findIndex((r) => r.id === rid)), room = rum[ri], open = roomOpen(room), n = levelCount(room.id);
       // bakgrund: glasväggen och golvet
       c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
       const wall = spr('glass_wall'), sky = spr('sky');
@@ -83,8 +90,24 @@ export function makeMap(G, startRoom = null) {
       const y0 = ui.safeT + 3;
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       roundButton(c, W - 28, y0, 'home', () => G.goto('house', room.id), { dot: pendingItems() > 0 });
-      // rummets skylt
       const pw = Math.min(W - 12, 210), px = (W - pw) >> 1, py = y0 + 28;
+      // rumsraden: ett kort per rum, det valda gult. Raden följer det valda rummet och går att trycka på
+      const kw = 30, sy = py + 62, vis = pw, maxX = Math.max(0, rum.length * kw - vis), mal = Math.max(0, Math.min(maxX, ri * kw + kw / 2 - vis / 2));
+      stripX = stripX === null ? mal : stripX + (mal - stripX) * Math.min(1, dt * 10);
+      ui.clip(c, px, sy - 4, pw, 34);
+      rum.forEach((r, i) => {
+        const x = px + i * kw - Math.round(stripX), op = roomOpen(r), sel = i === ri;
+        if (x < px - kw || x > px + pw) return;
+        const ik = r.plants ? 'icon_' + KIND_ID[r.plants[0]] : 's_star';
+        button(c, x + 1, sy, kw - 2, 24, '', () => valj(r.id), { color: sel ? 'yellow' : op ? 'green' : 'cream', icon: op ? (spr(ik) ? ik : 's_star') : 's_lock', sound: 'page' });
+        if (r.isNew && !levelStars(r.id, 0)) draw(c, 'dot', x + kw - 8, sy - 2);
+      });
+      ui.unclip(c);
+      // rummet glider in från det håll man gick åt
+      const gl = Math.max(0, 1 - (time - glid.t) / 0.18), off = Math.round(glid.dir * gl * gl * W);
+      c.save(); c.translate(off, 0);
+      const klar = () => c.restore();
+      // rummets skylt
       nine(c, 'panel_paper', px, py, pw, 58);
       const th = open ? 'thumb_' + room.id : 'thumb_locked';
       draw(c, th, px + 6, py + 7) || (c.fillStyle = C.green, c.fillRect(px + 6, py + 7, 72, 44));
@@ -92,11 +115,10 @@ export function makeMap(G, startRoom = null) {
       icon(c, 's_star', px + 84, py + 27); text(c, `${roomStars(room.id)}/${n * 3}`, px + 96, py + 29, { font: 'small', color: C.green3 });
       if (room.isNew) { const nl = t('NY'), nw = tw(nl, 'small') + 6; c.fillStyle = C.ink; c.fillRect(px + pw - nw - 7, py + 26, nw + 2, 11); c.fillStyle = Math.floor(time * 2) % 2 ? C.terra : C.terra2; c.fillRect(px + pw - nw - 6, py + 27, nw, 9); text(c, nl, px + pw - nw / 2 - 6, py + 29, { font: 'small', align: 'center', color: C.paper }); }
       bar(c, px + 84, py + 40, pw - 94, roomSolved(room.id) / Math.max(1, n));
-      if (ri > 0) roundButton(c, px - 6, py + 62, 'arrow_l', () => { ri--; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
-      if (ri < ROOMS.length - 1) roundButton(c, px + pw - 18, py + 62, 'arrow_r', () => { ri++; save.lastRoom = ROOMS[ri].id; ui.resetScroll('levels'); }, { sound: 'page' });
-      // rumsprickar
-      ROOMS.forEach((r, i) => { c.fillStyle = i === ri ? C.terra : roomOpen(r) ? C.green : C.sand; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 72, 6, 6); c.fillStyle = C.ink; c.fillRect(W / 2 - ROOMS.length * 5 + i * 10, py + 78, 6, 1); });
-      const gy = py + 90, gh = H - ui.safeB - gy - 6;
+      // «Fortsätt» längst ner: nästa olösta bana i rummet man senast spelade i
+      const nx = G.nextSpec(), fy = H - ui.safeB - 32;
+      if (nx) { c.save(); c.translate(-off, 0); button(c, px + 10, fy, pw - 20, 26, fit(t('Fortsätt') + ': ' + t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1), pw - 50), () => G.playNext(), { icon: 'play', font: 'med' }); c.restore(); }
+      const gy = py + 94, gh = (nx ? fy - 6 : H - ui.safeB - 6) - gy;
       if (!open) {
         nine(c, 'panel_paper', px, gy, pw, 96);
         icon(c, 'lock', W / 2 - 8, gy + 10);
@@ -110,7 +132,7 @@ export function makeMap(G, startRoom = null) {
           button(c, W / 2 - 62, gy + 94, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', pk || 'key'), { color: 'yellow', icon: pk ? 'shop' : 'key', font: 'med' });
         }
         else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
-        return;
+        klar(); return;
       }
       // banorna
       const cols = 5, cw = Math.floor((pw - 4) / cols), rows = Math.ceil(n / cols), rh = 38;
@@ -127,7 +149,8 @@ export function makeMap(G, startRoom = null) {
         if (nxt && Math.floor(time * 2) % 2) { c.strokeStyle = C.terra; c.lineWidth = 1; c.strokeRect(x - 0.5, y - 0.5, 31, 27); }
       }
       ui.unclip(c);
+      klar();
     },
-    onRoom() { this.scrolled = false; },
   };
+  return scene;
 }
