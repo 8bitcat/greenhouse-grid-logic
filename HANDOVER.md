@@ -20,3 +20,12 @@
 - Push till GitHub kräver 8bitcat-kontots token per kommando (byt inte aktivt gh-konto).
 - Prov: `node tools/prov-ljud.mjs` (ljudfilerna med status 0 som på iPhone, 27 av 27 ska avkodas, rätt slinga i varje rum; `--utan` provar som på webben utan Sonniss-filerna), `node tools/prov-mix.mjs [--slinga sjo|djungel|hus]` (mixen, effekterna 8–16 dB över slingan), `node tools/prov.mjs` (hela, cirka 30 min), `node tools/prov-12.mjs [--lang de]` (det nya), `node tools/i18n-sprak.mjs`.
 - Butiksbilder: `node tools/shot.mjs --lang en --butik a|b`. Beslut står i BESLUT.md.
+
+## Avslut 18 dec 14:55 – fönstret kan stängas
+- **Inget pågår.** Inga bakgrundsskal, inga köjobb (byggkön: raden bygg:181 är klar och borttagen), ingen vakt.
+- **Väntar på:** Apples granskning av 1.2 bygge 5 (inskick `64b75451-b11e-479c-ac9f-e39da16ba35b`) och av Vinterfestens händelse (`47c57aa0`).
+- **När sessionen väcks:**
+  - 1.2 godkänd: kolla att namnet «Plant Logic: Grid Puzzles» syns i App Store. Gör sedan nya b-bilder (`node tools/shot.mjs --lang en --butik b`) och starta skärmbildsprovet (`node app/tools/asc-ppo.mjs inskick`).
+  - 1.2 avslagen: läs Apples text, rätta, nytt bygge via byggkön (`ios-linux/bygg.sh greenhouse 1.2`), skicka in igen med `node app/tools/asc-app.mjs skicka`.
+- **Öppna frågor till Carl:** inga. Att lyssna på de två slingorna i TestFlight (Dammrummet, Orkidéloftet) är en kontroll, inget beslut.
+- **Bevis:** BESLUT.md (18 dec), bygg-12.log (bygge 5 VALID), taggarna v1.2.4 och v1.2.5, version.json på webben (1.2.5), `node app/tools/asc-app.mjs inskick`.
