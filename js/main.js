@@ -89,6 +89,7 @@ const G = {
   playNext() { const s = G.nextSpec(); if (s) G.goto('play', s); else G.goto('map'); },
   nextAfter(spec) {
     if (!spec || spec.daily !== undefined) return null;
+    if (!roomOpen(ROOMS.find((r) => r.id === spec.room))) return null;   // provbanan i ett låst rum: tillbaka till rummets skylt, där det står hur det öppnas
     for (let i = spec.index + 1; i < levelCount(spec.room); i++) if (!levelStars(spec.room, i) && levelOpen(spec.room, i)) return { room: spec.room, index: i };
     return G.nextSpec();
   },

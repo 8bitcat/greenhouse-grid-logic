@@ -410,4 +410,6 @@ export const EN = {
   'Ny växt: {0}': 'New plant: {0}',
   'Lös 1 bana till först': 'Solve 1 more level first',
   'Lös {0} banor till först': 'Solve {0} more levels first',
+  'Prova en bana': 'Try a level',
+  'Provbanan är löst': 'Trial level solved',
 };

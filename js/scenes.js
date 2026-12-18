@@ -121,18 +121,22 @@ export function makeMap(G, startRoom = null) {
       if (nx) { c.save(); c.translate(-off, 0); button(c, px + 10, fy, pw - 20, 26, fit(t('Fortsätt') + ': ' + t(ROOMS.find((r) => r.id === nx.room).name) + ' ' + (nx.index + 1), pw - 50), () => G.playNext(), { icon: 'play', font: 'med' }); c.restore(); }
       const gy = py + 94, gh = (nx ? fy - 6 : H - ui.safeB - 6) - gy;
       if (!open) {
-        nine(c, 'panel_paper', px, gy, pw, 96);
+        // provbanan: rummets första bana går att spela innan rummet är öppet, så att man vet vad man låser upp
+        const provad = levelStars(room.id, 0) > 0;
+        const prova = (y) => { if (provad) text(c, t('Provbanan är löst'), W / 2, y + 7, { align: 'center', color: C.green3 }); else button(c, W / 2 - 62, y, 124, 24, t('Prova en bana'), () => { G.st8Once?.('prov_rum_' + room.id); G.goto('play', { room: room.id, index: 0, prov: true }); }, { icon: 'play', font: 'med' }); };
+        nine(c, 'panel_paper', px, gy, pw, room.paid ? 124 : 112);
         icon(c, 'lock', W / 2 - 8, gy + 10);
-        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 62, gy + 62, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
+        if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink }); button(c, W / 2 - 62, gy + 62, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); prova(gy + 92); }
         else if (room.map) {   // de nya rummen: stjärnor, eller nyckeln som öppnar alla rum
-          nine(c, 'panel_paper', px, gy, pw, 126);
+          nine(c, 'panel_paper', px, gy, pw, 154);
           icon(c, 'lock', W / 2 - 8, gy + 10);
           const pk = room.pack && productLive(room.pack) ? room.pack : null;   // 1.2-rummen: paketet öppnar dem också (när det finns i butiken)
           para(c, pk ? t('Öppnas vid {0} stjärnor, eller direkt med Odlarpaketet. Du har {1}.', room.need, totalStars()) : t('Öppnas vid {0} stjärnor, eller direkt med Trädgårdsmästarens nyckel. Du har {1}.', room.need, totalStars()), px + 10, gy + 32, pw - 20, { align: 'center', color: C.ink });
           bar(c, px + 20, gy + 78, pw - 40, totalStars() / room.need);
           button(c, W / 2 - 62, gy + 94, 124, 24, t('Öppna i butiken'), () => G.menus.show('shop', pk || 'key'), { color: 'yellow', icon: pk ? 'shop' : 'key', font: 'med' });
+          prova(gy + 122);
         }
-        else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); }
+        else { para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), px + 10, gy + 34, pw - 20, { align: 'center', color: C.ink }); bar(c, px + 20, gy + 66, pw - 40, totalStars() / room.need); prova(gy + 80); }
         klar(); return;
       }
       // banorna
