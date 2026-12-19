@@ -27,7 +27,7 @@ export const ROOMS = [
   { id: 'maze', name: 'Labyrinten', need: 800, plants: '', map: true, isNew: true, pack: 'garden' },
 ];
 export const HINT_MAX = 3, HINT_MS = 30 * 60000;
-const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoX: true, wins: 0, cur: null, shared: 0, herb: {}, pins: ['x'], pin: 'x', dip: {}, ev: {}, sess: 0 });
+const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoPinne: false, wins: 0, cur: null, shared: 0, herb: {}, pins: ['x'], pin: 'x', dip: {}, ev: {}, sess: 0 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }

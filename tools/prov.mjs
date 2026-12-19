@@ -509,7 +509,7 @@ async function del2(t) {
   const shade = [...P.t].findIndex((ch) => ch === 'h');
   if (shade >= 0) { await tapCell(t, s, shade); t.check((await snap(page)).play.cells[shade] === '.', 'en solros gick att sätta i skugga'); }
   // spaden
-  await page.evaluate(() => { window.__gh.save.autoX = false; });
+  await page.evaluate(() => { window.__gh.save.autoPinne = false; });
   await tapCell(t, s, a);
   await pickTool(t, 'e'); await tapCell(t, s, a);
   t.check((await snap(page)).play.cells === start, 'spaden tog inte bort solrosen');
@@ -527,7 +527,7 @@ async function del2(t) {
   await drag();
   t.check((await snap(page)).play.cells === start, 'att dra en gång till tog inte bort märkena');
   // automatisk kryssning av en färdig rad
-  await page.evaluate(() => { window.__gh.save.autoX = true; });
+  await page.evaluate(() => { window.__gh.save.autoPinne = true; });
   const row1 = P.rows.findIndex((v, y) => v === 1 && [...P.sol.slice(y * P.w, y * P.w + P.w)].some((ch) => ch === 'S'));
   if (t.check(row1 >= 0, 'bana 4 har ingen rad med en enda växt (provet behöver en)')) {
     const i = row1 * P.w + P.sol.slice(row1 * P.w, row1 * P.w + P.w).indexOf('S');
@@ -537,11 +537,11 @@ async function del2(t) {
     t.check(rest.every((j) => q.play.cells[j] === 'x'), `en färdig rad kryssas inte automatiskt (${q.play.cells})`);
     await hud(t, 'undo');
     t.check((await snap(page)).play.cells === start, 'ångra tog inte bort de automatiska kryssen');
-    await page.evaluate(() => { window.__gh.save.autoX = false; });
+    await page.evaluate(() => { window.__gh.save.autoPinne = false; });
     await tapCell(t, s, i);
     q = await snap(page);
     t.check(rest.every((j) => q.play.cells[j] === '.'), 'kryssningen går inte att stänga av');
-    await page.evaluate(() => { window.__gh.save.autoX = true; window.__gh.G.scene.restart(); });
+    await page.evaluate(() => { window.__gh.save.autoPinne = true; window.__gh.G.scene.restart(); });
   }
   // fröna tar slut: alla solrosor utom en rätt, en fel → den sista går inte att sätta, och banan är inte löst
   const solI = [...P.sol].map((ch, i) => (ch === 'S' ? i : -1)).filter((i) => i >= 0), last = solI[solI.length - 1];
@@ -952,7 +952,7 @@ async function del7(t) {
   // listan rullar när den inte får plats (iPad): då syns inte de nedersta knapparna förrän man rullat
   const helt = await page.evaluate(() => (window.__m.ui.ui.getScroll('settings')?.max || 0) === 0);
   t.check(helt ? b.length === 13 : b.length >= 11 && b.length <= 13, `inställningarna har ${b.length} knappar, väntade 13 (stäng, fem reglage, språk, guiden, fler spel, betyg, återställ köp, integritet, börja om)`);
-  const snd = () => page.evaluate(() => ({ ...window.__ghSound.status(), notis: window.__m.notify.notisOn(), autoX: window.__gh.save.autoX, mus: localStorage.getItem('greenhouse.musik') ?? localStorage.getItem('greenhouse.music'), opened: window.__opened.slice() }));
+  const snd = () => page.evaluate(() => ({ ...window.__ghSound.status(), notis: window.__m.notify.notisOn(), autoX: window.__gh.save.autoPinne, mus: localStorage.getItem('greenhouse.musik') ?? localStorage.getItem('greenhouse.music'), opened: window.__opened.slice() }));
   const a0 = await snd();
   await clickBtn(t, b, 1, 'Musik'); await clickBtn(t, b, 2, 'Miljöljud'); await clickBtn(t, b, 3, 'Ljud'); await clickBtn(t, b, 4, 'Notiser'); await clickBtn(t, b, 5, 'Märk färdiga rader');
   let a1 = await snd();

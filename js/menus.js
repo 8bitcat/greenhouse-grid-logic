@@ -420,7 +420,7 @@ export function makeMenus(G) {
         [t('Miljöljud'), !isAmbOff(), () => setAmbOff(!isAmbOff()), 'sun'],
         [t('Ljud'), !isMuted(), () => setMuted(!isMuted()), 'sound'],
         ...(notisAvailable() ? [[t('Notiser'), notisOn(), () => setNotis(!notisOn()), 'bell']] : []),
-        [t('Märk färdiga rader'), save.autoX, () => { save.autoX = !save.autoX; persist(); }, 'marker'],
+        [t('Märk färdiga rader'), save.autoPinne, () => { save.autoPinne = !save.autoPinne; persist(); }, 'marker'],
       ];
       // knapparna under reglagen; listan rullar när den inte får plats (iPad)
       const knappar = [

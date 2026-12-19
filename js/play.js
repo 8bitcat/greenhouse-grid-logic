@@ -62,9 +62,10 @@ export function makePlay(G, spec) {
     if (solvedAt < 0 && isSolved(P, cells)) { solvedAt = time; drag = null; setFern('cheer'); G.st8Once?.('forsta_rabatt'); }
     if (keep) remember();
   }
-  // när en rad eller kolumn har fått alla sina växter: märk resten (går att stänga av i inställningarna)
+  // när en rad eller kolumn har fått alla sina växter: märk resten. Avstängt från början sedan 1.2.6 (Carl 19 dec: «kryssen som blir
+  // i rutorna är det ingen som förstår»), slås på med «Märk färdiga rader» i inställningarna. Fältet hette autoX och var på.
   function autoMark(rec) {
-    if (!save.autoX) return;
+    if (!save.autoPinne) return;
     if (key === 'orangery:0' && !save.wins) return;   // allra första rabatten: spelaren sätter båda solrosorna själv, pinnarna förklaras på nästa
     const ls = lineState(P, cells);
     const mark = (i) => { if (cells[i] === '.' && P.plantable[i]) { rec.push([i, '.']); cells[i] = 'x'; } };
