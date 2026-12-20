@@ -478,7 +478,7 @@ async function del1(t) {
 // ---------- del 2 ----------
 async function del2(t) {
   const { page } = t;
-  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); window.__gh.save.tut['*marks'] = 1; delete window.__gh.save.tut['*err']; window.__gh.save.hints = 3; window.__gh.save.hintT = 0; G.goto('play', { room: 'orangery', index: 3 }); });
+  await page.evaluate(() => { const G = window.__gh.G; for (let i = 0; i < 40 && G.menus.open; i++) G.menus.hide(); window.__gh.save.tut['*pin'] = 1; delete window.__gh.save.tut['*err'];   /* märkpinnens guide (1.2.7) provas i prov-kryss.mjs */ window.__gh.save.hints = 3; window.__gh.save.hintT = 0; G.goto('play', { room: 'orangery', index: 3 }); });
   await frames(page, 2);
   let s = await snap(page);
   const P = s.play, n = P.w * P.h, start = P.cells;
@@ -526,7 +526,7 @@ async function del2(t) {
   t.check([run, run + 1, run + 2].every((i) => q.play.cells[i] === 'x'), `att dra med märkpinnen märkte inte tre rutor (${q.play.cells})`);
   await drag();
   t.check((await snap(page)).play.cells === start, 'att dra en gång till tog inte bort märkena');
-  // automatisk kryssning av en färdig rad
+  // en färdig rad får inga pinnar av sig själva (1.2.7: inte ens med det gamla fältet autoPinne påslaget)
   await page.evaluate(() => { window.__gh.save.autoPinne = true; });
   const row1 = P.rows.findIndex((v, y) => v === 1 && [...P.sol.slice(y * P.w, y * P.w + P.w)].some((ch) => ch === 'S'));
   if (t.check(row1 >= 0, 'bana 4 har ingen rad med en enda växt (provet behöver en)')) {
@@ -534,14 +534,10 @@ async function del2(t) {
     await pickTool(t, 'S'); await tapCell(t, s, i);
     q = await snap(page);
     const rest = [...Array(P.w).keys()].map((x) => row1 * P.w + x).filter((j) => j !== i);
-    t.check(rest.every((j) => q.play.cells[j] === 'x'), `en färdig rad kryssas inte automatiskt (${q.play.cells})`);
+    t.check(rest.every((j) => q.play.cells[j] === '.'), `en färdig rad fick pinnar av sig själva (${q.play.cells})`);
     await hud(t, 'undo');
-    t.check((await snap(page)).play.cells === start, 'ångra tog inte bort de automatiska kryssen');
-    await page.evaluate(() => { window.__gh.save.autoPinne = false; });
-    await tapCell(t, s, i);
-    q = await snap(page);
-    t.check(rest.every((j) => q.play.cells[j] === '.'), 'kryssningen går inte att stänga av');
-    await page.evaluate(() => { window.__gh.save.autoPinne = true; window.__gh.G.scene.restart(); });
+    t.check((await snap(page)).play.cells === start, 'ångra tog inte bort solrosen');
+    await page.evaluate(() => { window.__gh.save.autoPinne = false; window.__gh.G.scene.restart(); });
   }
   // fröna tar slut: alla solrosor utom en rätt, en fel → den sista går inte att sätta, och banan är inte löst
   const solI = [...P.sol].map((ch, i) => (ch === 'S' ? i : -1)).filter((i) => i >= 0), last = solI[solI.length - 1];
@@ -951,15 +947,15 @@ async function del7(t) {
   b = await btns(t);
   // listan rullar när den inte får plats (iPad): då syns inte de nedersta knapparna förrän man rullat
   const helt = await page.evaluate(() => (window.__m.ui.ui.getScroll('settings')?.max || 0) === 0);
-  t.check(helt ? b.length === 13 : b.length >= 11 && b.length <= 13, `inställningarna har ${b.length} knappar, väntade 13 (stäng, fem reglage, språk, guiden, fler spel, betyg, återställ köp, integritet, börja om)`);
-  const snd = () => page.evaluate(() => ({ ...window.__ghSound.status(), notis: window.__m.notify.notisOn(), autoX: window.__gh.save.autoPinne, mus: localStorage.getItem('greenhouse.musik') ?? localStorage.getItem('greenhouse.music'), opened: window.__opened.slice() }));
+  t.check(helt ? b.length === 12 : b.length >= 10 && b.length <= 12, `inställningarna har ${b.length} knappar, väntade 12 (stäng, fyra reglage, språk, guiden, fler spel, betyg, återställ köp, integritet, börja om; «Märk färdiga rader» togs bort i 1.2.7)`);
+  const snd = () => page.evaluate(() => ({ ...window.__ghSound.status(), notis: window.__m.notify.notisOn(), mus: localStorage.getItem('greenhouse.musik') ?? localStorage.getItem('greenhouse.music'), opened: window.__opened.slice() }));
   const a0 = await snd();
-  await clickBtn(t, b, 1, 'Musik'); await clickBtn(t, b, 2, 'Miljöljud'); await clickBtn(t, b, 3, 'Ljud'); await clickBtn(t, b, 4, 'Notiser'); await clickBtn(t, b, 5, 'Märk färdiga rader');
+  await clickBtn(t, b, 1, 'Musik'); await clickBtn(t, b, 2, 'Miljöljud'); await clickBtn(t, b, 3, 'Ljud'); await clickBtn(t, b, 4, 'Notiser');
   let a1 = await snd();
-  t.check(a1.musicOff === !a0.musicOff && a1.ambOff === !a0.ambOff && a1.muted === !a0.muted && a1.notis === !a0.notis && a1.autoX === !a0.autoX, `reglagen slår inte om (${JSON.stringify([a0.musicOff, a1.musicOff, a0.muted, a1.muted, a0.notis, a1.notis, a0.autoX, a1.autoX])})`);
-  await clickBtn(t, b, 1, 'Musik', 'touch'); await clickBtn(t, b, 2, 'Miljöljud', 'touch'); await clickBtn(t, b, 3, 'Ljud', 'touch'); await clickBtn(t, b, 4, 'Notiser', 'touch'); await clickBtn(t, b, 5, 'Märk färdiga rader', 'touch');
+  t.check(a1.musicOff === !a0.musicOff && a1.ambOff === !a0.ambOff && a1.muted === !a0.muted && a1.notis === !a0.notis, `reglagen slår inte om (${JSON.stringify([a0.musicOff, a1.musicOff, a0.muted, a1.muted, a0.notis, a1.notis])})`);
+  await clickBtn(t, b, 1, 'Musik', 'touch'); await clickBtn(t, b, 2, 'Miljöljud', 'touch'); await clickBtn(t, b, 3, 'Ljud', 'touch'); await clickBtn(t, b, 4, 'Notiser', 'touch');
   a1 = await snd();
-  t.check(a1.musicOff === a0.musicOff && a1.ambOff === a0.ambOff && a1.muted === a0.muted && a1.notis === a0.notis && a1.autoX === a0.autoX, 'reglagen slår inte tillbaka');
+  t.check(a1.musicOff === a0.musicOff && a1.ambOff === a0.ambOff && a1.muted === a0.muted && a1.notis === a0.notis, 'reglagen slår inte tillbaka');
   await scrollTo(page, 'settings', 1); b = await btns(t);
   t.check(helt || (await page.evaluate(() => window.__m.ui.ui.getScroll('settings').y > 0)), 'inställningarna går inte att rulla');
   await clickBtn(t, b, -4, 'Betygsätt'); await clickBtn(t, b, -3, 'Återställ köp'); await frames(page, 4); await clickBtn(t, b, -2, 'Integritet');

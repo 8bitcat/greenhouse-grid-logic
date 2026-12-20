@@ -28,7 +28,7 @@ export function makePlay(G, spec) {
   const parts = [];
   const tutKey = daily || snabb ? null : spec.room + ':' + spec.index;
   let tut = TUTORIAL[tutKey] && !save.tut[tutKey] ? { steps: TUTORIAL[tutKey], i: 0, key: tutKey } : null;
-  // guiderna som kommer när något händer första gången: pinnarna som dyker upp ('*marks') och det röda märket ('*err')
+  // guiderna som kommer när något händer första gången: märkpinnen väljs ('*pin') och det röda märket ('*err')
   let noEvent = snabb;
   function eventTut(k) { if (noEvent || tut || save.tut[k] || solvedAt >= 0 || !TUTORIAL[k]) return false; tut = { steps: TUTORIAL[k], i: 0, key: k }; drag = null; play('open'); return true; }
   // varför en växt inte trivs (visas när det röda märket kommer)
@@ -62,16 +62,8 @@ export function makePlay(G, spec) {
     if (solvedAt < 0 && isSolved(P, cells)) { solvedAt = time; drag = null; setFern('cheer'); G.st8Once?.('forsta_rabatt'); }
     if (keep) remember();
   }
-  // när en rad eller kolumn har fått alla sina växter: märk resten. Avstängt från början sedan 1.2.6 (Carl 19 dec: «kryssen som blir
-  // i rutorna är det ingen som förstår»), slås på med «Märk färdiga rader» i inställningarna. Fältet hette autoX och var på.
-  function autoMark(rec) {
-    if (!save.autoPinne) return;
-    if (key === 'orangery:0' && !save.wins) return;   // allra första rabatten: spelaren sätter båda solrosorna själv, pinnarna förklaras på nästa
-    const ls = lineState(P, cells);
-    const mark = (i) => { if (cells[i] === '.' && P.plantable[i]) { rec.push([i, '.']); cells[i] = 'x'; } };
-    ls.r.forEach((v, y) => { if (v === 0) for (let x = 0; x < P.w; x++) mark(y * P.w + x); });
-    ls.c.forEach((v, x) => { if (v === 0) for (let y = 0; y < P.h; y++) mark(y * P.w + x); });
-  }
+  // Inga pinnar sätts av sig själva (1.2.6 stängde av dem, 1.2.7 tog bort reglaget «Märk färdiga rader»; Carl 20 dec:
+  // «ta bort kryssen, spelarna förstår inte varför de är där»). Bara spelarens egen märkpinne och tipset sätter pinnar.
   function setCell(i, v, rec) {
     if (cells[i] === v) return false;
     const was = cells[i];
@@ -107,15 +99,14 @@ export function makePlay(G, spec) {
       if (cur === tool) { setCell(i, '.', rec); play('dig'); }
       else if (!canStand(P, i, tool)) { play('fel'); say(t(RULES[tool].where)); shake = { k: 'cell', i, t: time }; return; }
       else if (left(tool) <= 0) { play('fel'); say(t('Fröna är slut för den här växten.')); shake = { k: tool, t: time }; return; }
-      else { setCell(i, tool, rec); play('plant'); autoMark(rec); }
+      else { setCell(i, tool, rec); play('plant'); }
     }
     if (rec.length) {
       const was = new Set(bad.keys());
       history.push(rec); if (history.length > 200) history.shift(); refresh();
       const fresh = [...bad.keys()].find((j) => !was.has(j));
       if (fresh !== undefined && solvedAt < 0) { const s = whyText(fresh); if (s) say(s, 3.4); }
-      if (rec.length > 1 && rec.some((r) => cells[r[0]] === 'x') && isPlant(cells[i])) eventTut('*marks');   // pinnarna kom av sig själva
-      else if (fresh !== undefined) eventTut('*err');
+      if (fresh !== undefined) eventTut('*err');
     }
   }
   function undo() {
@@ -133,7 +124,6 @@ export function makePlay(G, spec) {
     if (!h) return;
     const rec = [];
     setCell(h.i, h.v === '.' ? 'x' : h.v, rec);
-    if (isPlant(cells[h.i])) autoMark(rec);
     history.push(rec);
     glow[h.i] = time; if (!gratis) hintsUsed++;
     if (!gratis && !hasKey()) { save.hints--; if (!save.hintT && save.hints < 3) save.hintT = Date.now(); }
@@ -225,7 +215,7 @@ export function makePlay(G, spec) {
       if (time - glow[i] < 3 && solvedAt < 0) draw(c, 'hint_glow', x - 2, y - 2, Math.floor(time * 6));
       if (tr === 'l') drawFoot(c, hash(i, 7) % 2 ? 'log_a' : 'log_b', x + 12, y + T) || (c.fillStyle = C.warm, c.fillRect(x + 3, y + 8, 18, 12));
       else if (tr === 'x') drawFoot(c, 'stone', x + 12, y + T) || (c.fillStyle = '#8d877b', c.fillRect(x + 3, y + 6, 18, 14));
-      else if (cv === 'x') draw(c, 'mark_' + (save.pin || 'x'), x, y) || draw(c, 'mark_x', x, y) || text(c, '×', x + 12, y + 8, { align: 'center', color: C.warm });
+      else if (cv === 'x') draw(c, 'mark_' + (save.pin || 'x'), x, y) || draw(c, 'mark_x', x, y) || (c.fillStyle = C.warm, c.fillRect(x + 11, y + 6, 3, 13));   // reserven är en sticka, aldrig ett kryss
       else if (isPlant(cv)) {
         const nm = 'plant_' + KIND_ID[cv], age = time - born[i];
         let fr;
@@ -268,7 +258,7 @@ export function makePlay(G, spec) {
         text(c, s, sx + 24, sy + 31, { align: 'center', font: 'small', color: rest > 0 ? C.ink : C.red });
       } else icon(c, k === 'x' ? 'marker' : 'trowel', sx + 7, sy + 10);
       const kk = k;
-      ui.hit(x, y - 4, k === tools[tools.length - 1] ? sw : pitch, 46, () => { if (tool === kk && plant) G.menus.show('rules', kk); tool = kk; }, { sound: 'click' });
+      ui.hit(x, y - 4, k === tools[tools.length - 1] ? sw : pitch, 46, () => { if (tool === kk && plant) G.menus.show('rules', kk); tool = kk; if (kk === 'x') eventTut('*pin'); }, { sound: 'click' });   // första gången märkpinnen väljs: fru Fernsby förklarar den
     }
     // regeln för det valda verktyget
     const r = tool === 'x' ? { short: 'Märkpinne: här står inget', icons: [] } : tool === 'e' ? { short: 'Spade: ta bort', icons: [] } : RULES[tool];
@@ -312,7 +302,7 @@ export function makePlay(G, spec) {
     // steg som pekar på en knapp (frölådan, märkpinnen, vattendroppen): spelaren trycker på just den för att gå vidare
     const gor = at === 'tray' || at === 'marker' || at === 'drop', mal = rects.filter(Boolean);
     const nasta = () => { play('page'); G.st8Once?.('guide_' + tut.key.replace('*', 'x') + '_' + (tut.i + 1)); tut.i++; if (tut.i >= tut.steps.length) klar(); };
-    const klar = () => { const k = tut.key; save.tut[k] = 1; persist(); tut = null; setFern('idle'); if (tool === 'x' && P.kinds[0]) tool = tutTool || P.kinds[0]; if (k === 'orangery:0') G.st8Once?.('intro_klar'); };
+    const klar = () => { const k = tut.key; save.tut[k] = 1; if (k === 'orangery:1') save.tut['*pin'] = 1; /* märkpinnen är förklarad */ persist(); tut = null; setFern('idle'); if (tool === 'x' && P.kinds[0] && k !== '*pin') tool = tutTool || P.kinds[0];   /* efter märkpinnens egen guide behåller spelaren pinnen */ if (k === 'orangery:0') G.st8Once?.('intro_klar'); };
     if (gor && mal.length) {
       // allt utom det utpekade tonas ner
       const x0 = Math.min(...mal.map((r) => r[0])) - 3, y0 = Math.min(...mal.map((r) => r[1])) - 3, x1 = Math.max(...mal.map((r) => r[0] + r[2])) + 3, y1 = Math.max(...mal.map((r) => r[1] + r[3])) + 3;

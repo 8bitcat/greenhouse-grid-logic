@@ -30,8 +30,16 @@ export const HINT_MAX = 3, HINT_MS = 30 * 60000;
 const fresh = () => ({ v: 1, stars: {}, time: {}, hints: 3, hintT: 0, growth: 0, seenItems: 0, daily: {}, days: [], tut: {}, rare: [], autoPinne: false, wins: 0, cur: null, shared: 0, herb: {}, pins: ['x'], pin: 'x', dip: {}, ev: {}, sess: 0 });
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
+// 1.2.7 (Carl 20 dec: «ta bort kryssen, spelarna förstår inte varför de är där»): en gång per sparfil tas alla pinnar bort ur
+// den påbörjade rabatten. Pinnarna som sattes av sig själva före 1.2.6 går inte att skilja från spelarens egna, och det kostar
+// nästan inget att sätta om dem. Automatiska pinnar finns inte längre, så autoPinne är alltid av.
+if (!save.v2kryss) {
+  if (save.cur && typeof save.cur.cells === 'string') save.cur.cells = save.cur.cells.replace(/x/g, '.');
+  save.v2kryss = 1; persist();
+}
+save.autoPinne = false; delete save.autoX;
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }
-export function resetSave() { const f = fresh(); f.sent = save.sent || {};   // statistikens engångssteg skickas inte om
+export function resetSave() { const f = fresh(); f.sent = save.sent || {}; f.v2kryss = 1;   // statistikens engångssteg skickas inte om, och pinnarna rensas inte igen
   for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist(); }
 
 // ---------- banorna ----------

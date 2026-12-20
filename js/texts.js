@@ -49,9 +49,9 @@ export const TUTORIAL = {
     { s: '… och vara ensam orkidé i sin rad och i sin kolumn. Växter som redan står här har jag planterat.' },
   ],
   // guiderna som kommer första gången något händer (js/play.js eventTut). at = det som ringas in
-  '*marks': [
-    { s: 'Ser du pinnarna som dök upp? Där kan ingen blomma stå: raden eller kolumnen är redan full.', face: 'happy', at: 'marks' },
-    { s: 'Jag sätter dem åt dig. Egna pinnar sätter du med märkpinnen här nere. Tryck på en pinne med den så försvinner pinnen.', at: 'marker' },
+  // första gången spelaren väljer märkpinnen (1.2.7: inga pinnar kommer av sig själva längre, och de ritas som en sticka)
+  '*pin': [
+    { s: 'Det här är märkpinnen. Sätt den där ingen växt kan stå, så minns du det. Tryck på pinnen igen för att ta upp den.', face: 'happy', at: 'rule' },
   ],
   '*err': [
     { s: 'Hoppsan! Det röda märket betyder att växten inte trivs där den står.', face: 'think', at: 'bad' },
