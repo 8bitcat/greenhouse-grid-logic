@@ -232,19 +232,25 @@ def _shadow(im, lst):
 
 
 def mark_bamboo():
+    # ett rakt bamburör med två knutar och ett blad. Sedan 1.2.7 inget kryss (Carl 20 dec: «ta bort kryssen»).
     im = new(24, 24); b = new(24, 24)
-    # två korslagda bamburör, samma läge som kvistarna i mark_x
-    for i in range(11):
-        x, y = 7 + i, 7 + i
-        px(b, x, y, 'g2'); px(b, x + 1, y, 'g4')
-    for i in range(11):
-        x, y = 17 - i, 6 + i
-        px(b, x, y, 'g3'); px(b, x - 1, y, 'g1' if i < 6 else 'g2')
-    for x, y in [(10, 10), (11, 10), (14, 14), (15, 14), (14, 9), (13, 9), (10, 13), (9, 13)]:
-        px(b, x, y, 'g5')
-    pts(b, [(18, 5), (19, 4), (19, 5)], 'g3'); px(b, 19, 4, 'g2')   # litet blad i toppen
+    cane = ['.ab.....',
+            'abc..lL.',
+            'abc.lLM.',
+            'abcLM...',
+            'deec....',
+            'abc.....',
+            'abc.....',
+            'abc.....',
+            'abc.....',
+            'deec....',
+            'abc.....',
+            'abc.....',
+            'abc.....',
+            'abc.....']
+    stamp(b, cane, 10, 5, {'a': 'g1', 'b': 'g3', 'c': 'g4', 'd': 'g2', 'e': 'g5', 'l': 'g2', 'L': 'g3', 'M': 'g4'})
     outline(b, 'ink'); im.alpha_composite(b)
-    _shadow(im, [(18, 10), (17, 11), (16, 12), (13, 16), (12, 17), (11, 18), (10, 19), (17, 18), (18, 19)])
+    _shadow(im, [(14, 18), (15, 18), (16, 17), (14, 19), (13, 19), (17, 17)])
     return im
 
 

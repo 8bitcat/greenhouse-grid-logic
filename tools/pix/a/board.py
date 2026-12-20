@@ -262,22 +262,34 @@ def pond():
 
 
 def mark_x():
+    """Träpinnen (standardpinnen, id 'x'): en rak trästicka i en liten jordhög med ett blad. Sedan 1.2.7 inget kryss
+    (Carl 20 dec: «ta bort kryssen, spelarna förstår inte varför de är där»). Id:t 'x' ligger kvar i sparfiler och köp."""
     im = new(T, T)
-    # liten skugga på jorden
-    for (x0, y0, x1, y1) in ((8, 9, 17, 18), (17, 9, 8, 18)):
-        for i in range(10):
-            x = x0 + (i if x1 > x0 else -i); y = y0 + i
-            bl(im, x + 1, y + 1, 'e6', 70)
+    # skuggan faller ner åt höger på jorden (ljuset uppifrån vänster)
+    for (x, y) in ((14, 19), (15, 19), (16, 19), (15, 18), (16, 18), (17, 18), (17, 17), (18, 17)):
+        bl(im, x, y, 'e6', 70)
     lay = layer(im)
-    line(lay, 7, 7, 16, 16, 'e3', 2)
-    line(lay, 16, 7, 7, 16, 'e2', 2)
-    for (x, y) in ((16, 7), (15, 8), (14, 9), (9, 14), (8, 15)):
-        px(lay, x, y, 'e1')
-    for (x, y) in ((7, 7), (8, 8), (15, 15)):
-        px(lay, x, y, 'e2')
-    px(lay, 17, 16, 'e4'); px(lay, 8, 16, 'e3')
-    # liten knopp/blad på ena kvisten
-    px(lay, 18, 6, 'g3'); px(lay, 19, 6, 'g4'); px(lay, 18, 5, 'g2')
+    rows = ['.....A....',
+            '....AAB...',
+            '....ABC.lL',
+            '....CDE.LM',
+            '....ABCLM.',
+            '....ABCM..',
+            '....ABC...',
+            '....ABC...',
+            '....ABC...',
+            '....BBC...',
+            '....ABC...',
+            '....ABC...',
+            '..dcABCdd.',
+            '.dccddddde',
+            '..eeeeee..']
+    leg = {'A': 'e1', 'B': 'e2', 'C': 'e3', 'D': 'e3', 'E': 'e4', 'c': 'e3', 'd': 'e4', 'e': 'e5',
+           'l': 'g2', 'L': 'g3', 'M': 'g4'}
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch != '.':
+                px(lay, 6 + i, 5 + j, leg[ch])
     commit(im, lay, 'inkwarm')
     return im
 
