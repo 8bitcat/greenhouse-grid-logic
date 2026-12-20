@@ -27,3 +27,11 @@
 - **Väntar på:** ingenting hos Apple.
 - **Öppna frågor till Carl:** inga.
 - **Bevis:** BESLUT.md (20 dec), commits 83a79e0, 48718e8, 667d015, 2021aa9 (tag v1.2.7), version.json på webben (1.2.7), `node tools/prov-kryss.mjs` 11/11, prov-12 godkänt, i18n-koll och i18n-sprak 0 fel.
+
+## Avslut 20 dec (sessionen som byggde rapporten) – fönstret kan stängas
+- **Inget pågår** i den här sessionen: inga bakgrundsskal, inga köjobb, ingen vakt. Jag har inte ändrat någon kod sedan 18 dec.
+- **Carl 20 dec i chatten:** «kryssen ska aldrig vara med», och sedan förtydligat: inte märkpinnen man själv sätter ut, utan de små kvistarna som kommer i rutorna när man har satt en solros.
+- **Kollat:** i 1.2.7 (ute 20 dec 10:30) kommer inga kvistar när en solros sätts (skärmbild av Orangeriet 4, en solros, rutorna tomma). Paketet på webben stämmer med sha256 i version.json och innehåller ingen kod som sätter pinnar av sig själv. Det Carl beskriver är beteendet till och med 1.2.5 (autokryss i fulla rader).
+- **Öppen fråga till Carl:** vilken version står längst ner på startskärmen efter två starter (öppna, vänta 30 s, stäng helt, öppna)? Står det inte 1.2.7 fungerar inte självuppdateringen på hans telefon.
+- **Nästa steg om det inte står 1.2.7:** felsök js/appupdate.js på telefon (hämtas paketet, 10,6 MB? ger download ett fel? rullar Capgo tillbaka efter 15 s?). Förslag: byt till paketet direkt när appen går till bakgrunden (UPD.set), så att det räcker med en omstart.
+- **Nästa steg om det står 1.2.7 och kvistarna ändå syns:** be om en skärmbild, och leta efter vad som ritas (tipset sätter en pinne i en tom ruta: js/play.js useHint).
