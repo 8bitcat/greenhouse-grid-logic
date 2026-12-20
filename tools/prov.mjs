@@ -980,7 +980,7 @@ async function del7(t) {
   // språkmenyn (1.2, 15 språk): engelska överst, tjeckiska sist (listan rullar på små skärmar), och tillbaka till svenska
   for (const lang of ['en', 'cs', 'sv']) {
     await startBtn(t, 'inst'); await scrollTo(page, 'settings', 0); b = await btns(t);
-    await clickBtn(t, b, 6, 'språkknappen');
+    await clickBtn(t, b, 5, 'språkknappen');   // reglage: musik, miljöljud, ljud, notiser (1.2.7: «Märk färdiga rader» borta)
     t.check((await snap(page)).menu === 'lang', 'språkknappen öppnar inte språkmenyn');
     await step(page, 2); await checkRegs(t, 'språkmenyn');
     if (lang === 'cs') await scrollTo(page, 'lang', 1);
@@ -1296,7 +1296,7 @@ async function del8(t) {
   }
   // «Visa guiden igen» i inställningarna
   await startBtn(t, 'inst'); await scrollTo(page, 'settings', 0); b = await btns(t);
-  await clickBtn(t, b, 7, 'Visa guiden igen');
+  await clickBtn(t, b, 6, 'Visa guiden igen');
   s = await snap(page);
   t.check(s.scene === 'play' && s.spec?.room === 'orangery' && s.spec.index === 0 && s.play?.tut?.i === 0 && !s.menu, `«Visa guiden igen» startar inte guiden i bana 1 (scen ${s.scene}, meny ${s.menu})`);
   s = await passTut(t, 'touch');
