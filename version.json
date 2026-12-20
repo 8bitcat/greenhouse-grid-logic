@@ -1,6 +1,6 @@
 {
-  "version": "1.2.6",
-  "title": "Inga kryss av sig själva",
-  "zip": "app-paket/greenhouse-1.2.6.zip",
-  "sha256": "a286c23e949ed260a984bc7f32d1c3f4d3f9c1f0d2aa793def2ad06679ecc996"
+  "version": "1.2.7",
+  "title": "Inga kryss i rutorna",
+  "zip": "app-paket/greenhouse-1.2.7.zip",
+  "sha256": "51eb27e6cea60ca85b7da25af8d4e58bb3bfbd9874c2c7aeadbdd6a940fd661d"
 }
