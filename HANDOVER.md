@@ -1,5 +1,14 @@
 # Överlämning – Plant Logic: Grid Puzzles (tidigare Greenhouse Grid Logic) (2026-12-18)
 
+## Läget (23 dec)
+- **All grafik är omritad** (Opus 5.6) och ute som självuppdatering 1.3.0 (tag v1.3.0, sha256 cc86484e…abe9e, kontrollerad på webben). Före/efter: https://kingensdator.taildec823.ts.net/rapport/greenhouse-grid-logic-omritning/
+- **Appversion 1.3, bygge 6:** ny ikon, startbild, App Store-bilder, Game Center-bilder och Nyheter på 15 språk. Läget står i avsnittet «Inskick 1.3» nedan.
+- **Bygga grafiken:** `python tools/pix/build.py` (allt, i rätt ordning). Bilder av 44 vyer: `node tools/omritning.mjs efter`. Butiksbilder: `bash tools/butik.sh`. Tornsidan: `python tools/tornsida.py "<status>"`.
+- **Alla prov samtidigt:** `bash tools/prov-allt.sh` (del 1, 2, 4, 5 och 6 måste köras i följd). 23 dec: allt godkänt utom de kända felen (pinnlistan i del 8, butikens knappar på iPad).
+
+## Inskick 1.3
+- Pågår: se `node app/tools/asc-app.mjs koll`.
+
 ## Läget (20 dec)
 - **App Store:** 1.2 är godkänd och ute (READY_FOR_SALE, sett 20 dec). Namnet är «Plant Logic: Grid Puzzles» på alla 15 språk. Inga versioner ligger hos Apple. Bundle-id, SKU, mappen och statistikens app-id heter fortfarande greenhouse.
 - **Spelet:** 1.2.7 «Inga kryss i rutorna» ute som självuppdatering 20 dec (tag v1.2.7, sha256 51eb27e6…d661d, kontrollerad på webben). Standardpinnen är en trästicka och bambupinnen ett rakt bamburör. Pinnarna i påbörjade rabatter rensas en gång (save.v2kryss). Reglaget «Märk färdiga rader» är borta, och märkpinnen förklaras första gången man väljer den (guiden '*pin'). Före/efter-bilder: `shots/kryss-fore-*.png`, `shots/kryss-efter-*.png`.
