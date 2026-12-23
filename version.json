@@ -1,6 +1,6 @@
 {
-  "version": "1.3.0",
-  "title": "Hela trädgården är omritad",
-  "zip": "app-paket/greenhouse-1.3.0.zip",
-  "sha256": "cc86484edff792c9a567622472d7c44b4ecb07f26ab6bc65518b52eae41abe9e"
+  "version": "1.3.1",
+  "title": "Safer purchases",
+  "zip": "app-paket/greenhouse-1.3.1.zip",
+  "sha256": "d671e392f0e2b5fe287bd4b745bf88c259742cbabdc04b3c96342c3d6c8905ed"
 }
