@@ -63,23 +63,23 @@ def panel_wood():
     body = rmask(0, 0, 32, 31, 2)
     blend(im, shift(body, 0, 1), 'ink2', SHADOW)
     paint(im, body, 'inkwarm')
-    a = erode(body); paint(im, a, 'e2')
-    paint(im, edge(a, 't'), 'e1')
-    paint(im, edge(a, 'b'), 'e4')
-    rect(im, 1, 28, 30, 1, 'e3')
+    a = erode(body); paint(im, a, 'e3')
+    paint(im, edge(a, 't'), 'e2')
+    paint(im, edge(a, 'b'), 'e5')
+    rect(im, 1, 28, 30, 1, 'e4')
     # plankskarvar i de fasta kantremsorna (rad 6 och 24) med ljus kant under
     for y in (6, 24):
-        rect(im, 1, y, 30, 1, 'e4')
-        rect(im, 1, y + 1, 30, 1, 'e1')
+        rect(im, 1, y, 30, 1, 'e5')
+        rect(im, 1, y + 1, 30, 1, 'e2')
     # ådring
-    rect(im, 3, 3, 26, 1, 'e3'); rect(im, 3, 27, 26, 1, 'e3')
+    rect(im, 3, 3, 26, 1, 'e4'); rect(im, 3, 27, 26, 1, 'e4')
     # ändträ
     for y in range(2, 29):
         if y not in (6, 24):
-            px(im, 30, y, 'e3')
+            px(im, 30, y, 'e4')
     # spik i hörnen
     for (x, y) in ((3, 3), (28, 3), (3, 27), (28, 27)):
-        px(im, x, y, 'i4'); px(im, x, y - 1, 'i1'); px(im, x - 1, y, 'e2'); px(im, x + 1, y, 'e2')
+        px(im, x, y, 'y5'); px(im, x, y - 1, 'y2'); px(im, x - 1, y, 'e3'); px(im, x + 1, y, 'e3')
     return im
 
 
