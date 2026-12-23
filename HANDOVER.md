@@ -6,12 +6,11 @@
 - **Bygga grafiken:** `python tools/pix/build.py` (allt, i rätt ordning). Bilder av 44 vyer: `node tools/omritning.mjs efter`. Butiksbilder: `bash tools/butik.sh`. Tornsidan: `python tools/tornsida.py "<status>"`.
 - **Alla prov samtidigt:** `bash tools/prov-allt.sh` (del 1, 2, 4, 5 och 6 måste köras i följd). 23 dec: allt godkänt utom de kända felen (pinnlistan i del 8, butikens knappar på iPad).
 
-## Inskick 1.3
-- **1.3 (bygge 6) inskickad 23 dec 07:01**, inskick `0d4d159c`, WAITING_FOR_REVIEW, släpps automatiskt efter godkännandet. Bygget är IN_BETA_TESTING och INSTALLED hos Carl. Medan versionen granskas: inga självuppdateringar, bygg till TestFlight i stället.
-- **Game Center-bilderna pausades 23 dec 06:40** (Apples timkvot, OMRITNING.md punkt 6). Tre av 15 har nya bilder på alla 15 språk i en ny version 2 som inte är inskickad: first_bloom, solved_50, solved_250. Ingen saknar bild (45 borttagna, 45 uppladdade).
-- **Återstår, efter att 1.3 är godkänd:** kolla `user-hour-rem` (minst 1 500 kvar), kör sedan
-  `node app/tools/asc-gamecenter.mjs allt --nya-bilder --bara solved_500,stars_300,stars_1000,perfect_100,streak_7,streak_30,orangery_done,rockery_done,patch_done,maze_done,herbarium,daily_fast`
-  (cirka 900 anrop, dela gärna upp i omgångar) och skicka alla 15 i ett eget inskick. `inskick` i verktyget kräver en redigerbar appversion, så det måste anpassas eller göras med nästa version. Det rättar också maze_done på norska.
+## App Store (24 dec)
+- **1.3 (bygge 6) är godkänd och ute** (inskick `0d4d159c` COMPLETE 23 dec). Inga appversioner ligger hos Apple, så självuppdateringar får gå ut igen.
+- **App Store-bilderna byttes med 1.3 den 23 dec.** Siffrorna före och efter går inte att jämföra rakt av.
+- **Game Center:** nya bilder på alla 15 prestationer och 15 språk, även maze_done på norska. Eget inskick `f9cf9495-86d5-4f68-8220-89e42ee4b035`, WAITING_FOR_REVIEW sedan 24 dec 00:00. Kommandot: `node app/tools/asc-gamecenter.mjs eget --antal 15`.
+- **Nästa steg:** inget förrän Apple svarar på Game Center-inskicket. Vid avslag: rätta och kör `eget` igen.
 
 ## Läget (20 dec)
 - **App Store:** 1.2 är godkänd och ute (READY_FOR_SALE, sett 20 dec). Namnet är «Plant Logic: Grid Puzzles» på alla 15 språk. Inga versioner ligger hos Apple. Bundle-id, SKU, mappen och statistikens app-id heter fortfarande greenhouse.
@@ -21,9 +20,7 @@
 - **Servern** (greenhouse.8bitcat.io): pushtexter på 15 språk. Serverns pushrubrik är inte kollad.
 
 ## Kvar att göra
-1. **1.2 är ute:** kolla att namnet syns i App Store-sidan.
 2. **Skärmbildsprovet «Nytt först (1.1)»** (asc-ppo.mjs): 1.2 är ute, så det kan startas nu. Gör nya b-bilder med skyltar (`node tools/shot.mjs --lang en --butik b`), starta med `node app/tools/asc-ppo.mjs inskick` och låt provet gå minst 14 dagar. Butiksbilderna visar kanske gamla kryss-pinnar: kolla dem och ta om dem vid behov.
-3. **Prestationen `greenhouse.maze_done`:** bilden på norska saknas på den godkända versionen. Den stoppar inget. Rättas nästa gång Game Center ändras (`asc-gamecenter.mjs allt`, cirka 300 anrop).
 4. **Inte byggt:** topplista i Game Center för Snabbrabatten, och att greenhouse://vinterfesten öppnar händelsens ruta direkt.
 5. **Idéer som inte byggdes** (Carl skrev ingen kommentar): «Regnskur på glastaket» och «Humlebesök».
 6. Serverns pushrubrik: kolla att den inte säger «Greenhouse Grid Logic» (servern ligger i stats-/greenhouse-servern, inte i det här repot).
