@@ -14,3 +14,4 @@ app/store/*.mp4
 audio/miljo/sjo_klucks.m4a
 audio/miljo/djungel_morgon.m4a
 tools/mastare-cache.json
+tools/out/
