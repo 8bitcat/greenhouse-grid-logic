@@ -42,6 +42,13 @@ function silhouette(name) {
 }
 export function knownKinds() { let s = ''; for (const r of ROOMS) if (roomOpen(r)) for (const k of r.plants) if (!s.includes(k)) s += k; return [...s]; }
 
+// häcken runt växthuset: en mörk lövplatta, så att ytan runt rummet hör till trädgården
+function hack(c, x0, y0, w, h) {
+  const s = spr('hedge'); c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
+  c.fillStyle = C.ink; c.fillRect(x0, y0, w, h);
+  if (s) for (let y = y0; y < y0 + h; y += s.h) for (let x = x0; x < x0 + w; x += s.w) draw(c, 'hedge', x, y);
+  c.restore();
+}
 export function makeHouse(G, startRoom = null) {
   let time = 0, toast = null;
   const fresh = allItems().filter((it) => got(it) && !placedSet()[it.key]);
@@ -62,8 +69,8 @@ export function makeHouse(G, startRoom = null) {
       time += dt;
       const W = ui.W, H = ui.H, room = HOUSE[ri], open = roomOpen(room), R = assets.rooms[room.id] || { items: [] };
       const top = ui.safeT + 30, bg = spr('room_' + room.id), rw = bg?.w || 264, rh = bg?.h || 220, ox = Math.round((W - rw) / 2);
-      c.fillStyle = C.ink; c.fillRect(0, 0, W, H);
-      if (bg) draw(c, 'room_' + room.id, ox, top); else { c.fillStyle = C.sky; c.fillRect(0, top, W, rh - 70); c.fillStyle = '#b7b0a2'; c.fillRect(0, top + rh - 70, W, 70); }
+      c.fillStyle = C.ink; c.fillRect(0, 0, W, H); hack(c, 0, 0, W, top);
+      if (bg) draw(c, 'room_' + room.id, ox, top); else { c.fillStyle = C.sky; c.fillRect(0, top, W, rh - 70); c.fillStyle = '#dccaa4'; c.fillRect(0, top + rh - 70, W, 70); }
       // sakerna i rummet: ställ ut de nya en i taget
       const items = allItems().filter((it) => it.room.id === room.id);
       if (open) {
@@ -104,7 +111,7 @@ export function makeHouse(G, startRoom = null) {
       }
       if (open) for (const f of flies) { const x = ox + f.x + Math.sin(time * 0.5 + f.ph) * 50, y = top + f.y + Math.sin(time * 1.3 + f.ph) * 14; draw(c, f.s, x, y, Math.floor(time * 8)); }
       if (!open) {
-        c.fillStyle = 'rgba(22,40,31,0.6)'; c.fillRect(0, top, W, rh);
+        c.fillStyle = 'rgba(38,30,34,0.6)'; c.fillRect(0, top, W, rh);
         icon(c, 'lock', W / 2 - 8, top + 70);
         if (room.paid) { para(c, t('60 nya banor med kaktusen, som vill stå ifred i solen.'), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream }); button(c, W / 2 - 60, top + 130, 120, 24, t('Öppna i butiken'), () => G.menus.show('shop', room.paid), { color: 'yellow', icon: 'shop', font: 'med' }); }
         else para(c, t('Öppnas vid {0} stjärnor. Du har {1}.', room.need, totalStars()), W / 2 - 80, top + 94, 160, { align: 'center', color: C.cream });
@@ -116,13 +123,13 @@ export function makeHouse(G, startRoom = null) {
         if (flytta && list.some((o) => o.key && save.pos?.[o.key])) { const l2 = t('Återställ'), w2 = tw(l2, 'small') + 12; button(c, 8 + w1, top + 4, w2, 20, l2, () => { for (const o of list) if (o.key && save.pos) delete save.pos[o.key]; persist(); play('page'); }, { color: 'cream', font: 'small' }); }
       }
       // kanterna utanför rummet
-      c.fillStyle = C.ink; c.fillRect(0, top + rh, W, H - top - rh);
-      nine(c, 'panel_wood', -8, top + rh - 2, W + 16, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = '#94683f'; cc.fillRect(X, Y, W2, H2); });
+      hack(c, 0, top + rh, W, H - top - rh);
+      nine(c, 'panel_wood', -8, top + rh - 2, W + 16, 12, (cc, X, Y, W2, H2) => { cc.fillStyle = '#a66f3f'; cc.fillRect(X, Y, W2, H2); });
       // rubrikraden
       const y0 = ui.safeT + 3;
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
       const title = t(room.name), wT = tw(title, 'big') + 20;
-      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#b98d62'; cc.fillRect(X, Y, W2, H2); });
+      nine(c, 'panel_wood', (W - wT) >> 1, y0, wT, 24, (cc, X, Y, W2, H2) => { cc.fillStyle = '#cd955a'; cc.fillRect(X, Y, W2, H2); });
       text(c, title, W / 2, y0 + 6, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
       roundButton(c, W - 28, y0, 'play', () => G.goto('map', room.id), {});
       // byt rum

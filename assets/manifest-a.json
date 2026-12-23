@@ -137,7 +137,7 @@
   },
   "sky": {
    "file": "bg/sky.png",
-   "w": 8,
+   "w": 48,
    "h": 140
   },
   "cloud_a": {
@@ -691,6 +691,11 @@
    "file": "rooms/thumb_maze.png",
    "w": 72,
    "h": 44
+  },
+  "hedge": {
+   "file": "bg/hedge.png",
+   "w": 24,
+   "h": 24
   }
  },
  "rooms": {

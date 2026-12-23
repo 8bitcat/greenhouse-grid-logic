@@ -156,7 +156,7 @@ export function makePlay(G, spec) {
   // ---------- rita ----------
   function background(c) {
     const W = ui.W, fy = L.floorY;
-    c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, fy);
+    c.fillStyle = '#6cb9d4'; c.fillRect(0, 0, W, fy);
     const sky = spr('sky');
     if (sky) for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, x, fy - sky.h);
     const clouds = ['cloud_a', 'cloud_b', 'cloud_c'];
@@ -164,12 +164,17 @@ export function makePlay(G, spec) {
     const hills = spr('hills');
     if (hills) for (let x = 0; x < W; x += hills.w) draw(c, 'hills', x, fy - 16 - hills.h);
     const wall = spr('glass_wall');
-    if (wall) { const x0 = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; for (let x = x0; x < W; x += wall.w) draw(c, 'glass_wall', x, fy - wall.h); }
+    if (wall) { const x0 = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; for (let x = x0; x < W; x += wall.w) {
+      // glaset går hela vägen upp: väggens mittfält upprepas och bågarna sitter överst
+      let y = fy - 97; c.drawImage(wall.img, 0, 43, wall.w, 97, x, y, wall.w, 97);
+      while (y > 44) { y -= 44; c.drawImage(wall.img, 0, 43, wall.w, 44, x, y, wall.w, 44); }
+      if (y > 0) c.drawImage(wall.img, 0, 0, wall.w, 43, x, y - 43, wall.w, 43);
+    } }
     else { c.fillStyle = C.green3; c.fillRect(0, fy - 16, W, 16); }
     // golvet
-    c.fillStyle = '#b7b0a2'; c.fillRect(0, fy, W, ui.H - fy);
+    c.fillStyle = '#dccaa4'; c.fillRect(0, fy, W, ui.H - fy);
     if (spr('floor_a')) for (let y = fy, r = 0; y < ui.H; y += T, r++) for (let x = Math.round(W / 2) % T - T, q = 0; x < W; x += T, q++) { const hsh = hash(q, r) % 9; draw(c, hsh < 5 ? 'floor_a' : hsh < 8 ? 'floor_b' : 'floor_c', x, y); }
-    c.fillStyle = 'rgba(31,58,45,0.18)'; c.fillRect(0, fy, W, 3);
+    c.fillStyle = 'rgba(60,36,30,0.18)'; c.fillRect(0, fy, W, 3);
     if (fy - L.top > 70) {
       const wb = spr('workbench'); if (wb) draw(c, 'workbench', Math.round(W / 2 - wb.w / 2 + 28), fy - wb.h + 8);
       draw(c, 'hang_basket', W - 34, L.top + 24, animFrame('hang_basket', null, time));
@@ -185,13 +190,13 @@ export function makePlay(G, spec) {
   function board(c) {
     const { bx, by, bw, bh } = L, tf = Math.floor(time * 3);
     // skugga och ram
-    c.fillStyle = 'rgba(31,58,45,0.25)'; c.fillRect(bx - 6, by + bh + 4, bw + 14, 5);
+    c.fillStyle = 'rgba(60,36,30,0.25)'; c.fillRect(bx - 6, by + bh + 4, bw + 14, 5);
     for (let i = 0; i < n; i++) {
       const x = bx + (i % P.w) * T, y = by + ((i / P.w) | 0) * T, tr = P.t[i], hs = hash(i % P.w, (i / P.w) | 0) % 10;
       const v = hs < 5 ? 'a' : hs < 8 ? 'b' : 'c';
       if (tr === 'p') { draw(c, 'soil_shade_a', x, y); draw(c, 'pond', x, y, tf + i) || (c.fillStyle = C.blue, c.fillRect(x + 2, y + 2, 20, 20)); continue; }
       const shade = tr === 'h' || ((tr === 'l' || tr === 'x') && shadeAround(i));
-      draw(c, (shade ? 'soil_shade_' : 'soil_sun_') + v, x, y) || (c.fillStyle = shade ? '#5d7f96' : '#d9b48a', c.fillRect(x, y, T - 1, T - 1));
+      draw(c, (shade ? 'soil_shade_' : 'soil_sun_') + v, x, y) || (c.fillStyle = shade ? '#666b9c' : '#e3b06e', c.fillRect(x, y, T - 1, T - 1));
       if (tr === 's') draw(c, 'sunray', x, y, Math.floor(time * 2.5 + (i % P.w) + ((i / P.w) | 0)));
       else if (tr === 'h') draw(c, 'shade_fx', x, y, Math.floor(time * 2 + i));
     }
@@ -200,12 +205,12 @@ export function makePlay(G, spec) {
     for (let x = 0; x < P.w; x++) {
       const st = lines.c[x], nm = 'clue_top' + (st === 0 ? '_ok' : st > 0 ? '_bad' : '');
       draw(c, nm, bx + x * T, by - 23) || (c.fillStyle = C.cream, c.fillRect(bx + x * T + 4, by - 20, 16, 12));
-      text(c, P.cols[x], bx + x * T + 12, by - 20, { align: 'center', color: st > 0 ? '#6d2c22' : st === 0 ? '#2d5a3d' : C.warm });
+      text(c, P.cols[x], bx + x * T + 12, by - 20, { align: 'center', color: st > 0 ? '#66292c' : st === 0 ? '#2b5a3e' : C.warm });
     }
     for (let y = 0; y < P.h; y++) {
       const st = lines.r[y], nm = 'clue_left' + (st === 0 ? '_ok' : st > 0 ? '_bad' : '');
       draw(c, nm, bx - 23, by + y * T) || (c.fillStyle = C.cream, c.fillRect(bx - 20, by + y * T + 5, 12, 14));
-      text(c, P.rows[y], bx - 17, by + y * T + 8, { align: 'center', color: st > 0 ? '#6d2c22' : st === 0 ? '#2d5a3d' : C.warm });
+      text(c, P.rows[y], bx - 17, by + y * T + 8, { align: 'center', color: st > 0 ? '#66292c' : st === 0 ? '#2b5a3e' : C.warm });
     }
     // möjliga rutor för den valda växten (svag markering när man håller fingret på frölådan? nej: alltid diskret)
     // föremål och växter, rad för rad (de sticker upp över rutan ovanför)
@@ -214,7 +219,7 @@ export function makePlay(G, spec) {
       const sh = shake.k === 'cell' && shake.i === i && time - shake.t < 0.3 ? Math.round(Math.sin((time - shake.t) * 60) * 2) : 0;
       if (time - glow[i] < 3 && solvedAt < 0) draw(c, 'hint_glow', x - 2, y - 2, Math.floor(time * 6));
       if (tr === 'l') drawFoot(c, hash(i, 7) % 2 ? 'log_a' : 'log_b', x + 12, y + T) || (c.fillStyle = C.warm, c.fillRect(x + 3, y + 8, 18, 12));
-      else if (tr === 'x') drawFoot(c, 'stone', x + 12, y + T) || (c.fillStyle = '#8d877b', c.fillRect(x + 3, y + 6, 18, 14));
+      else if (tr === 'x') drawFoot(c, 'rock', x + 12, y + T) || (c.fillStyle = '#998771', c.fillRect(x + 3, y + 6, 18, 14));
       else if (cv === 'x') draw(c, 'mark_' + (save.pin || 'x'), x, y) || draw(c, 'mark_x', x, y) || (c.fillStyle = C.warm, c.fillRect(x + 11, y + 6, 3, 13));   // reserven är en sticka, aldrig ett kryss
       else if (isPlant(cv)) {
         const nm = 'plant_' + KIND_ID[cv], age = time - born[i];
@@ -223,7 +228,7 @@ export function makePlay(G, spec) {
         else if (age < animLen(nm, 'grow')) fr = animFrame(nm, 'grow', age, true);
         else if (bad.has(i)) fr = animFrame(nm, 'sad', time + i * 0.2);
         else fr = animFrame(nm, 'idle', time + i * 0.37);
-        if (!draw(c, nm, x + sh, y - 8, fr)) { c.fillStyle = { S: C.sun, F: C.green, M: C.red, L: '#f2a0c0', O: '#9a7fd6', C: C.green3, T: C.terra, I: '#2d5a3d', P: '#d99a2b' }[cv]; c.fillRect(x + 5, y + 3, 14, 16); text(c, cv, x + 12, y + 7, { align: 'center', color: C.paper }); }
+        if (!draw(c, nm, x + sh, y - 8, fr)) { c.fillStyle = { S: C.sun, F: C.green, M: C.red, L: '#f7a3bd', O: '#a880da', C: C.green3, T: C.terra, I: '#2b5a3e', P: '#d98c2c' }[cv]; c.fillRect(x + 5, y + 3, 14, 16); text(c, cv, x + 12, y + 7, { align: 'center', color: C.paper }); }
         if (P.given[i]) draw(c, 's_lock', x + 14, y + 14);
         if (bad.has(i) && solvedAt < 0 && age > 0.5) draw(c, 'err', x, y, Math.floor(time * 3));
       }
@@ -306,11 +311,11 @@ export function makePlay(G, spec) {
     if (gor && mal.length) {
       // allt utom det utpekade tonas ner
       const x0 = Math.min(...mal.map((r) => r[0])) - 3, y0 = Math.min(...mal.map((r) => r[1])) - 3, x1 = Math.max(...mal.map((r) => r[0] + r[2])) + 3, y1 = Math.max(...mal.map((r) => r[1] + r[3])) + 3;
-      c.fillStyle = 'rgba(22,40,31,0.55)'; c.fillRect(0, 0, W, y0); c.fillRect(0, y1, W, ui.H - y1); c.fillRect(0, y0, x0, y1 - y0); c.fillRect(x1, y0, W - x1, y1 - y0);
+      c.fillStyle = 'rgba(38,30,34,0.55)'; c.fillRect(0, 0, W, y0); c.fillRect(0, y1, W, ui.H - y1); c.fillRect(0, y0, x0, y1 - y0); c.fillRect(x1, y0, W - x1, y1 - y0);
       // en pil som studsar mot knappen
       const px0 = Math.round((x0 + x1) / 2), up = y0 > ui.H / 2, py0 = (up ? y0 - 9 : y1 + 3) + Math.round(Math.sin(time * 6) * 2);
       c.fillStyle = C.sun; for (let k = 0; k < 5; k++) c.fillRect(px0 - (up ? 4 - k : k), py0 + k, (up ? 4 - k : k) * 2 + 1, 1);
-    } else { c.fillStyle = 'rgba(22,40,31,0.25)'; c.fillRect(0, 0, W, ui.H); }
+    } else { c.fillStyle = 'rgba(38,30,34,0.25)'; c.fillRect(0, 0, W, ui.H); }
     const blink = Math.floor(time * 3) % 2;
     for (const r of rects) { if (!r) continue; c.fillStyle = blink ? C.sun : C.paper; c.fillRect(r[0] - 2, r[1] - 2, r[2] + 4, 2); c.fillRect(r[0] - 2, r[1] + r[3], r[2] + 4, 2); c.fillRect(r[0] - 2, r[1], 2, r[3]); c.fillRect(r[0] + r[2], r[1], 2, r[3]); }
     nine(c, 'bubble', x, y, bw, h);

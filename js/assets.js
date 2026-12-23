@@ -9,8 +9,8 @@ export async function loadAssets() {
   const jobs = [];
   ms.forEach((m, mi) => {
     if (!m) return;
-    // figurmanifestets partiklar «drop» och «heart» heter som två ikoner: de får förledet fx_
-    for (const [k0, v] of Object.entries(m.sprites || {})) { const k = mi === 1 && (k0 === 'drop' || k0 === 'heart') ? 'fx_' + k0 : k0; const s = { frames: 1, ...v, img: null }; A.sprites[k] = s; jobs.push(img('assets/' + v.file).then((i) => { s.img = i; if (i && !v.w) { s.w = i.width; s.h = i.height; } })); }
+    // brädets sten heter som regelikonen «stone» och skymdes av den: den heter rock i spelet. Figurmanifestets partiklar «drop» och «heart» heter som två ikoner: de får förledet fx_
+    for (const [k0, v] of Object.entries(m.sprites || {})) { const k = mi === 1 && (k0 === 'drop' || k0 === 'heart') ? 'fx_' + k0 : mi === 0 && k0 === 'stone' ? 'rock' : k0; const s = { frames: 1, ...v, img: null }; A.sprites[k] = s; jobs.push(img('assets/' + v.file).then((i) => { s.img = i; if (i && !v.w) { s.w = i.width; s.h = i.height; } })); }
     for (const [k, v] of Object.entries(m.fonts || {})) { const f = { ...v, img: null, tint: new Map() }; A.fonts[k] = f; jobs.push(img('assets/' + v.file).then((i) => { f.img = i; })); }
     if (m.rooms) Object.assign(A.rooms, m.rooms);
   });

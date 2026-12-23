@@ -138,7 +138,7 @@ IVY_SM = [".H.D.",
           ".MDD.",
           "..D.."]
 LEG_BIG = {'H': 'g2', 'M': 'g3', 'D': 'g4', 'V': 'g1'}
-LEG_DARK = {'H': 'g4', 'M': 'g5', 'D': 'g6', 'V': 'g3'}
+LEG_DARK = {'H': 'g3', 'M': 'g4', 'D': 'g5', 'V': 'g2'}
 
 
 def ivy(sway=0, mood='smile', stage=5, up=0.0, tear=False, look=0, icon=False, bob=0):

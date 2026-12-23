@@ -9,19 +9,20 @@ SHADOW = 80   # alfa för små skuggor under paneler
 
 # ------------------------------------------------------------------ paneler
 def panel_paper():
-    """Krämfärgat papper, mörkgrön kontur, tunn grön linje innanför, liten skugga."""
+    """Varmt papper i en smal träram: brun ytterkant, ljus list, gräddvit yta och en tunn grön prydnadslinje."""
     im = new(32, 32)
     body = rmask(0, 0, 32, 30, 4)
-    blend(im, shift(body, 0, 2), 'ink2', SHADOW)
-    paint(im, body, 'g6')
-    a = erode(body); paint(im, a, 'c2')
-    paint(im, edge(a, 't') | edge(a, 'l'), 'c1')
-    paint(im, edge(a, 'b') | edge(a, 'r'), 'c3')
-    b = erode(a, 2); c = erode(b)
-    paint(im, b - c, 'g3')
-    # små hörnprickar på linjen (som på en tryckt etikett)
-    for (x, y) in ((5, 5), (26, 5), (5, 24), (26, 24)):
-        px(im, x, y, 'g5')
+    blend(im, shift(body, 0, 2), 'e6', SHADOW)
+    paint(im, body, 'e5')
+    a = erode(body); paint(im, a, 'e2')
+    paint(im, edge(a, 't') | edge(a, 'l'), 'e1'); paint(im, edge(a, 'b') | (edge(a, 'r') - edge(a, 't')), 'e3')
+    b = erode(a); paint(im, b, 'e4')
+    c = erode(b); paint(im, c, 'c2')
+    paint(im, edge(c, 't') | edge(c, 'l'), 'c1')
+    d = erode(c, 2); e = erode(d)
+    paint(im, d - e, mix('g3', 'c2', 0.45))
+    for (x, y) in ((6, 6), (25, 6), (6, 23), (25, 23)):
+        px(im, x, y, 'g4')
     return im
 
 
@@ -83,30 +84,16 @@ def panel_wood():
 
 
 def panel_glass():
-    """Glasskiva i gjutjärnsram. Mitten är halvgenomskinlig."""
+    """Emaljskylt: grön smidd ram med ljus överkant och gräddvit yta."""
     im = new(32, 32)
-    body = rmask(0, 0, 32, 31, 3)
-    blend(im, shift(body, 0, 1), 'ink2', SHADOW)
-    paint(im, body, 'i5')
-    a = erode(body); paint(im, a, 'i3')
-    paint(im, edge(a, 't') | edge(a, 'l'), 'i1')
-    paint(im, edge(a, 'b') | edge(a, 'r'), 'i4')
-    b = erode(a, 2)
-    paint(im, erode(a) - b, 'i3')
-    paint(im, b, 'i5')
-    c = erode(b)
-    for p in c:
-        im.putpixel(p, alpha('b1', 150))
-    for p in edge(c, 't') | edge(c, 'l'):
-        im.putpixel(p, alpha('white', 185))
-    for p in edge(c, 'b') | edge(c, 'r'):
-        im.putpixel(p, alpha('b3', 165))
-    # blänk i övre vänstra hörnet (bara hörnytan)
-    for (x, y) in ((5, 7), (6, 6), (7, 5), (6, 5), (5, 6)):
-        im.putpixel((x, y), alpha('white', 215))
-    # nitar
-    for (x, y) in ((2, 2), (29, 2), (2, 28), (29, 28)):
-        px(im, x, y, 'i1'); px(im, x + (1 if x < 16 else -1), y + 1, 'i5') if False else None
+    body = rmask(0, 0, 32, 31, 4)
+    blend(im, shift(body, 0, 1), 'e6', SHADOW)
+    paint(im, body, 'ink')
+    a = erode(body); paint(im, a, 'g5')
+    paint(im, edge(a, 't') | edge(a, 'l'), 'g3'); paint(im, edge(a, 'b') | (edge(a, 'r') - edge(a, 't')), 'g6')
+    b = erode(a, 2); paint(im, b, 'g6')
+    c = erode(b); paint(im, c, 'c2')
+    paint(im, edge(c, 't'), 'c3'); paint(im, edge(c, 'b'), 'c1')
     return im
 
 
@@ -214,7 +201,8 @@ def button(kind, down=False):
     if not down:
         # ljus kant under blänket till vänster + glans i hörnet
         paint(im, {p for p in edge(f, 'l') if p[1] <= y0 + 13 and p not in edge(f, 't')}, mix(hi, face, 0.5))
-        px(im, 3, 3, gl); px(im, 4, 3, gl); px(im, 3, 4, gl)
+        paint(im, shift(edge(f, 't'), 0, 1) & f, mix(hi, face, 0.6))
+        px(im, 3, 3, gl); px(im, 4, 2, gl); px(im, 5, 2, gl); px(im, 2, 4, gl); px(im, 3, 4, gl)
         # ljus rand överst på tjockleken (kant mot ytan)
         fy = max(y for (_, y) in f)
         for x in range(4, 20):
@@ -223,21 +211,21 @@ def button(kind, down=False):
 
 
 def btn_round(down=False):
+    """Rund knapp: grön emaljring med ljus överkant, tjock underkant och gräddvit mitt."""
     im = new(24, 24)
     dy = 2 if down else 0
     t = 1 if down else 3
     d = circle(12, 10.5 + dy, 10.6)
     u = d | shift(d, 0, t)
     paint(im, u, 'ink')
-    paint(im, erode(u), 'i5')
-    paint(im, erode(shift(d, 0, t)) - d, 'i4')
-    r1 = erode(d); paint(im, r1, 'i2')
-    paint(im, edge(r1, 't') | edge(r1, 'l'), 'i1')
-    paint(im, (edge(r1, 'b') | edge(r1, 'r')) - edge(r1, 't') - edge(r1, 'l'), 'i3')
-    r2 = erode(r1, 2); paint(im, r2, 'i4')
+    paint(im, erode(u), 'g6')
+    r1 = erode(d); paint(im, r1, 'g4')
+    paint(im, edge(r1, 't') | edge(r1, 'l'), 'g2')
+    paint(im, (edge(r1, 'b') | edge(r1, 'r')) - edge(r1, 't') - edge(r1, 'l'), 'g5')
+    r2 = erode(r1); paint(im, r2, 'g5')
     f = erode(r2); paint(im, f, 'c2' if not down else 'c3')
-    paint(im, edge(f, 't') | edge(f, 'l'), 'c1' if not down else 'c2')
-    paint(im, (edge(f, 'b') | edge(f, 'r')) - edge(f, 't') - edge(f, 'l'), 'c3' if not down else 'c4')
+    paint(im, edge(f, 't') | edge(f, 'l'), 'c3' if not down else 'c4')
+    paint(im, (edge(f, 'b') | edge(f, 'r')) - edge(f, 't') - edge(f, 'l'), 'c1' if not down else 'c2')
     return im
 
 

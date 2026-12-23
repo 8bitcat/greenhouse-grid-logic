@@ -11,7 +11,7 @@ GL = ['c1', 'b1', 'b2', 'b3', 'b4', 'b5']
 HAZE = [mix('g3', 'b2', 0.35), mix('g4', 'b3', 0.3), mix('g5', 'b3', 0.3), mix('g5', 'b4', 0.4), mix('g6', 'b4', 0.4)]
 FAR = [mix('g2', 'b2', 0.45), mix('g3', 'b2', 0.4), mix('g4', 'b3', 0.4), mix('g5', 'b3', 0.45), mix('g5', 'b4', 0.5)]
 LAWN_FAR = mix('g2', 'g3', 0.45); LAWN = col('g3'); LAWN_LO = mix('g3', 'g4', 0.5)
-GRAVEL = '#ecdcb6'; GRAVEL_HI = '#f6ecd0'; GRAVEL_LO = '#d9c296'; GRAVEL_DK = '#bfa276'
+GRAVEL = '#f2deb0'; GRAVEL_HI = '#fbefcf'; GRAVEL_LO = '#dfc38c'; GRAVEL_DK = '#b98f5a'
 
 
 def glass_col(x, y, y0, y1, dark=0.0):
@@ -67,7 +67,7 @@ def tree(im, cx, base, th, lobes, seed, ramp=LEAF, trunk_w=7):
     lay = layer(im)
     for (dx, dy, rx, ry) in lobes:
         n = int(rx * ry / 9)
-        bush(lay, cx + dx, top + dy, rx, ry, ramp, rnd, n=n, rmin=3.2, rmax=5.6)
+        bush(lay, cx + dx, top + dy, rx, ry, ramp, rnd, n=int(n * 0.7), rmin=4.6, rmax=7.4)
     outline(lay, OC)
     im.alpha_composite(lay)
 
@@ -81,7 +81,7 @@ def lawn_pass(im):
             c = LAWN_FAR if v < 0.55 else (LAWN if v < 1.75 else LAWN_LO if v > 2.4 else LAWN)
             px(im, x, y, c)
     # grästuvor: glesa långt bort, större nära
-    for i in range(520):
+    for i in range(150):
         y = int(318 + (H - 318) * rnd.random() ** 0.8)
         x = rnd.randint(0, W - 1)
         t = (y - 312) / float(H - 312)
@@ -92,7 +92,7 @@ def lawn_pass(im):
         else:
             px(im, x, y, 'g4'); px(im, x + 1, y - 1, 'g4'); px(im, x + 2, y - 2, 'g2'); px(im, x + 3, y, 'g4'); px(im, x + 3, y - 1, 'g2')
     # små tusenskönor
-    for i in range(46):
+    for i in range(34):
         y = int(340 + (H - 340) * rnd.random()); x = rnd.randint(0, W - 1)
         px(im, x, y, 'c1')
         if y > 400:
@@ -122,7 +122,7 @@ def path_pass(im):
             px(im, x, y, c)
         px(im, x0, y, GRAVEL_DK); px(im, x1, y, GRAVEL_DK)
     # grus: små prickar, större nära
-    for i in range(330):
+    for i in range(90):
         y = int(GROUND + (H - GROUND) * rnd.random() ** 0.75)
         hw = path_hw(y) - 3
         x = int(CX + rnd.uniform(-hw, hw))
@@ -392,7 +392,14 @@ def greenhouse(im):
 def title_bg():
     im = new(W, H)
     # ---------- himmel ----------
-    dgrad(im, 0, 0, W, 236, smooth_ramp([mix('b4', 'b3', 0.4), 'b3', mix('b3', 'b2', 0.6), 'b2', 'b1', 'c1', '#fff4d2'], 19))
+    # sju rena toner med mjukt buckliga gränser, varmast vid horisonten
+    toner = [mix('b4', 'b3', 0.35), mix('b4', 'b3', 0.75), 'b3', mix('b3', 'b2', 0.55), 'b2', 'b1', '#fff3cf']
+    rect(im, 0, 0, W, 240, toner[0])
+    for k, y0 in enumerate((26, 62, 98, 132, 164, 194)):
+        for x in range(W):
+            a = math.tau * x / W
+            y = y0 + 4 * math.sin(a * 2 + k * 1.9) + 2 * math.sin(a * 5 + k)
+            rect(im, x, int(round(y)), 1, 240, toner[k + 1])
     reg_cloud = [
         (BG.cloud(48, 16, [(24, 11, 22, 4.6), (15, 8, 8, 6), (27, 6.5, 9, 6.5), (37, 9, 7, 5)]), 196, 128),
         (BG.cloud(32, 12, [(16, 8.5, 15, 3.4), (11, 6, 6, 4.6), (20, 5, 6.5, 5)]), 70, 146),

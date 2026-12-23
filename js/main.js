@@ -185,13 +185,13 @@ let last = performance.now(), ambT = 8;
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#16281f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#1f2a20'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(S, 0, 0, S, OX, 0);
   ctx.imageSmoothingEnabled = false;
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ui.W, ui.H); ctx.clip();
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   G.scene?.draw(ctx, dt);
-  if (G.fadeT > 0) { ctx.fillStyle = `rgba(22,40,31,${Math.min(1, G.fadeT / 0.22).toFixed(3)})`; ctx.fillRect(0, 0, ui.W, ui.H); G.fadeT -= dt; }
+  if (G.fadeT > 0) { ctx.fillStyle = `rgba(38,30,34,${Math.min(1, G.fadeT / 0.22).toFixed(3)})`; ctx.fillRect(0, 0, ui.W, ui.H); G.fadeT -= dt; }
   G.menus.draw(ctx, dt);
   if (G.flash) {
     G.flash.life -= dt;

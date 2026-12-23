@@ -5,9 +5,9 @@ import { assets, spr, draw } from './assets.js';
 import { play } from './sound.js';
 
 export const C = {
-  ink: '#1f3a2d', ink2: '#16281f', warm: '#4a2b23', cream: '#f4f1de', cream2: '#e3dcc0', paper: '#fffdf2', sand: '#c9bf9d',
-  green: '#6a9a5b', green2: '#8cbf5f', green3: '#467a4b', leaf: '#b5d97a', sun: '#f2c14e', sun2: '#f9d976', gold: '#d99a2b',
-  terra: '#e07a5f', terra2: '#c45a44', red: '#d1443f', blue: '#5d9fc4', blue2: '#3f74a3', sky: '#bfe3ec', white: '#ffffff', grey: '#a39a7c', dark: '#16281f',
+  ink: '#263a2a', ink2: '#1f2a20', warm: '#4a2a22', cream: '#f8edd2', cream2: '#e8d6b0', paper: '#fff8ec', sand: '#cdb68c',
+  green: '#5fa145', green2: '#8fc64c', green3: '#3f7d42', leaf: '#c2de68', sun: '#f4b93c', sun2: '#fcd95e', gold: '#d98c2c',
+  terra: '#e07c50', terra2: '#c0573c', red: '#d44446', blue: '#52a2cc', blue2: '#3b77ac', sky: '#6cb9d4', white: '#fffdf6', grey: '#a48c68', dark: '#1f2a20',
 };
 
 // ---------- text ----------
@@ -154,7 +154,7 @@ const isDownAt = (x, y, w, h) => !!(down && down.x === x && down.y === y && down
 // ---------- knappar ----------
 const TXT = { green: C.ink, terra: C.cream, yellow: C.ink, cream: C.ink, blue: C.cream };
 const SHD = { green: null, terra: null, yellow: null, cream: null, blue: null };
-const FALL = { green: ['#6a9a5b', '#2d5a3d'], terra: ['#e07a5f', '#96402f'], yellow: ['#f2c14e', '#a86f1c'], cream: ['#f4f1de', '#a39a7c'], blue: ['#5d9fc4', '#2c4f7a'] };
+const FALL = { green: ['#5fa145', '#2b5a3e'], terra: ['#e07c50', '#923d32'], yellow: ['#f4b93c', '#a5602a'], cream: ['#f8edd2', '#a48c68'], blue: ['#52a2cc', '#325186'] };
 // button(ctx, x, y, w, h, label, onTap, { color, icon, font, disabled, sub, sound, dot })
 export function button(ctx, x, y, w, h, label, onTap, o = {}) {
   x = Math.round(x); y = Math.round(y);
@@ -194,7 +194,7 @@ export function panel(ctx, x, y, w, h, title, onClose, kind = 'panel_paper') {
   let top = y + 8;
   if (title) {
     const tw0 = Math.min(w - 30, tw(title, 'big') + 22);
-    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#b98d62', C.warm));
+    nine(ctx, 'panel_wood', x + ((w - tw0) >> 1), y - 9, tw0, 24, (c, X, Y, W, H) => box(c, X, Y, W, H, '#cd955a', C.warm));
     text(ctx, title, x + (w >> 1), y - 3, { font: 'big', align: 'center', color: C.paper, shadow: C.warm });
     top = y + 20;
   }
@@ -211,5 +211,5 @@ export function stars(ctx, x, y, n, big = false) {
   const sz = big ? 24 : 16;
   for (let i = 0; i < 3; i++) icon(ctx, (big ? 'star_big' : 'star') + (i < n ? '' : '_empty'), x + i * (sz + 1), y);
 }
-export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(22,40,31,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.5) => { ctx.fillStyle = `rgba(38,30,34,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
 export const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;

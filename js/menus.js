@@ -90,7 +90,7 @@ export function makeMenus(G) {
       dim(c, Math.min(0.45, el));
       const p = panel(c, x, y, w, h, null, null, 'panel_seed');
       nine(c, 'ribbon', x + 18, y - 8, w - 36, 22, (cc, X, Y, W2, H2) => { cc.fillStyle = C.terra; cc.fillRect(X, Y, W2, H2); });
-      text(c, t('Löst!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#96402f' });
+      text(c, t('Löst!'), x + w / 2, y - 4, { font: 'big', align: 'center', color: C.paper, shadow: '#923d32' });
       // stjärnorna slår in en i taget
       const sx = x + w / 2 - 37;
       for (let i = 0; i < 3; i++) {
@@ -175,7 +175,7 @@ export function makeMenus(G) {
       for (const k of list) {
         const pr = PRODUCTS[k], own = pr.once && owns(k), big = k === 'key', hl = arg === k, rowH = RH(k);
         if (yy > p.y + 2 + listH || yy + rowH < p.y) { yy += rowH; continue; }
-        nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#d9b48a' : C.paper; cc.fillRect(X, Y, W2, H2); });
+        nine(c, big ? 'panel_wood' : 'panel_paper', p.x, yy, p.w, rowH - 4, (cc, X, Y, W2, H2) => { cc.fillStyle = big ? '#e3b06e' : C.paper; cc.fillRect(X, Y, W2, H2); });
         if (hl && Math.floor(time * 3) % 2) { c.strokeStyle = C.sun; c.lineWidth = 1; c.strokeRect(p.x + 0.5, yy + 0.5, p.w - 1, rowH - 5); }
         icon(c, pr.icon, p.x + 6, yy + 6);
         text(c, t(pr.name), p.x + 26, yy + 6, { color: big ? C.paper : C.ink, shadow: big ? C.warm : null });
@@ -300,7 +300,7 @@ export function makeMenus(G) {
         const rh = Math.min(38, Math.floor(hh / PINS.length));
         PINS.forEach((pn, i) => {
           const yy = y1 + i * rh, has = hasPin(pn.id), sel = (save.pin || 'x') === pn.id;
-          draw(c, 'soil_sun_a', p.x + 2, yy + 2) || (c.fillStyle = '#d9b48a', c.fillRect(p.x + 2, yy + 2, 24, 24));
+          draw(c, 'soil_sun_a', p.x + 2, yy + 2) || (c.fillStyle = '#e3b06e', c.fillRect(p.x + 2, yy + 2, 24, 24));
           draw(c, 'mark_' + pn.id, p.x + 2, yy + 2);
           text(c, fit(t(pn.name), p.w - 94), p.x + 32, yy + (has ? 10 : 5), { color: C.ink });
           if (has) button(c, p.x + p.w - 58, yy + 4, 56, 20, sel ? t('Vald') : t('Välj'), () => setPin(pn.id), { color: sel ? 'yellow' : 'green', font: 'med' });

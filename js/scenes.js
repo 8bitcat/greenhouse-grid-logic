@@ -23,7 +23,7 @@ export function makeStart(G) {
     draw(c, dt) {
       time += dt;
       const W = ui.W, H = ui.H, bg = spr('title_bg');
-      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#6cb9d4'; c.fillRect(0, 0, W, H);
       if (bg) { const y = H > bg.h ? H - bg.h : Math.min(0, H - bg.h + 10), x = Math.round((W - bg.w) / 2); if (y > 0) c.drawImage(bg.img, 0, 0, bg.w, 1, x, 0, bg.w, y); draw(c, 'title_bg', x, y); for (let k = 0; k < 3; k++) { const ph = (time * 0.6 + k * 0.37) % 1; if (ph < 0.25) draw(c, 'title_glint', x + 96 + k * 31, y + 176 + (k * 37) % 60, Math.floor(ph * 16)); } }
       for (const f of flies) draw(c, f.s, W / 2 + Math.sin(time * 0.4 + f.ph) * 70, H * 0.62 + Math.sin(time * 1.1 + f.ph) * 16, Math.floor(time * 8));
       // händelsen: det snöar utanför växthuset
@@ -64,7 +64,7 @@ export function makeStart(G) {
       nine(c, 'panel_glass', W - sw2 - 4, cy, sw2, 20, (cc, X, Y, W2, H2) => { cc.fillStyle = 'rgba(244,241,222,0.7)'; cc.fillRect(X, Y, W2, H2); });
       icon(c, 'star', W - sw2 - 1, cy + 2); text(c, st, W - 9, cy + 7, { align: 'right', color: C.ink });
       ui.hit(W - sw2 - 8, cy - 4, sw2 + 8, 28, () => G.goto('map'), { sound: 'open' });
-      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(31,58,45,0.5)' });
+      text(c, 'v' + VERSION, W - 3, H - ui.safeB - 7, { font: 'small', align: 'right', color: 'rgba(60,36,30,0.5)' });
     },
   };
 }
@@ -85,11 +85,11 @@ export function makeMap(G, startRoom = null) {
       time += dt;
       const W = ui.W, H = ui.H, rum = ordning(), ri = Math.max(0, rum.findIndex((r) => r.id === rid)), room = rum[ri], open = roomOpen(room), n = levelCount(room.id);
       // bakgrund: glasväggen och golvet
-      c.fillStyle = '#bfe3ec'; c.fillRect(0, 0, W, H);
+      c.fillStyle = '#6cb9d4'; c.fillRect(0, 0, W, H);
       const wall = spr('glass_wall'), sky = spr('sky');
       if (sky) for (let x = 0; x < W; x += sky.w) c.drawImage(sky.img, x, 0);
       if (wall) for (let x = Math.round(W / 2 - wall.w / 2) % wall.w - wall.w; x < W; x += wall.w) draw(c, 'glass_wall', x, 0);
-      c.fillStyle = '#cfc8b8'; c.fillRect(0, 124, W, H);
+      c.fillStyle = '#dccaa4'; c.fillRect(0, 124, W, H);
       if (spr('floor_a')) for (let y = 124, r = 0; y < H; y += 24, r++) for (let x = Math.round(W / 2) % 24 - 24, q = 0; x < W; x += 24, q++) draw(c, (q * 7 + r * 3) % 5 ? 'floor_a' : 'floor_b', x, y);
       const y0 = ui.safeT + 3;
       roundButton(c, 4, y0, 'back', () => G.goto('start'), { sound: 'close' });
