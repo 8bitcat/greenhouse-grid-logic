@@ -88,3 +88,4 @@
 - **App Store-bilderna** väntar bort diplomrutor och notiser innan bilden tas (tools/shot.mjs).
 - **Skärmbildsprovet «Nytt först (1.1)»** är fortfarande inte inskickat eller startat, så det hindrade inte de nya bilderna. Det läggs inte i samma inskick: först ska vi se hur de nya bilderna går.
 - **1.3 skickades in 23 dec** (bygge 6, inskick 0d4d159c). Game Center-bilderna följde inte med: Apples timkvot räckte inte, så 12 av 15 byts efter godkännandet.
+- **24 dec: 1.3 är ute.** De sista 12 Game Center-bilderna är bytta och alla 15 skickades i ett eget inskick (f9cf9495) i stället för med en ny appversion.
