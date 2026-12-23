@@ -7,7 +7,7 @@
 - **Alla prov samtidigt:** `bash tools/prov-allt.sh` (del 1, 2, 4, 5 och 6 måste köras i följd). 23 dec: allt godkänt utom de kända felen (pinnlistan i del 8, butikens knappar på iPad).
 
 ## Inskick 1.3
-- Bygge 6 är VALID, IN_BETA_TESTING och INSTALLED hos Carl. Inskicksläget: `node app/tools/asc-app.mjs inskick`.
+- **1.3 (bygge 6) inskickad 23 dec 07:01**, inskick `0d4d159c`, WAITING_FOR_REVIEW, släpps automatiskt efter godkännandet. Bygget är IN_BETA_TESTING och INSTALLED hos Carl. Medan versionen granskas: inga självuppdateringar, bygg till TestFlight i stället.
 - **Game Center-bilderna pausades 23 dec 06:40** (Apples timkvot, OMRITNING.md punkt 6). Tre av 15 har nya bilder på alla 15 språk i en ny version 2 som inte är inskickad: first_bloom, solved_50, solved_250. Ingen saknar bild (45 borttagna, 45 uppladdade).
 - **Återstår, efter att 1.3 är godkänd:** kolla `user-hour-rem` (minst 1 500 kvar), kör sedan
   `node app/tools/asc-gamecenter.mjs allt --nya-bilder --bara solved_500,stars_300,stars_1000,perfect_100,streak_7,streak_30,orangery_done,rockery_done,patch_done,maze_done,herbarium,daily_fast`
