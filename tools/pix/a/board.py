@@ -4,258 +4,186 @@ from lib import *
 
 T = 24
 
-SUNC = dict(base='#dcb07c', lite='#efcf9c', dark='#bf9363', deep='#a2764b', stripe='#f3d58c', stripe2='#e8c283',
-            joint='#a57a4f', edge='#e6bf8c')
-SHDC = dict(base='#605c7e', lite='#7b779c', dark='#4c486a', deep='#3d3a59', joint='#383554', edge='#6b678a',
-            dew='#a7b4d6', dew2='b1')
+# Omritningen: varje ruta är en egen upphöjd bädd med rundade hörn, ljus överkant och skuggad underkant. Få, tydliga
+# jordklumpar i stället för brus. Solrutan är honungsgul med breda ljusstrålar, skuggrutan blåviolett med bladskuggor.
+SUNC = dict(base='#e3b06e', lite='#f3cc8a', dark='#c98f52', deep='#a8713f', gap='#8a5733', stone='#f4dfb0')
+SHDC = dict(base='#666b9c', lite='#8389b8', dark='#51568a', deep='#414574', gap='#343660', stone='#a9b6da')
+
+
+def jordruta(C_, seed):
+    rnd = random.Random(seed)
+    im = new(T, T, col(C_['gap']))
+    rrect(im, 0, 0, T - 1, T - 1, C_['base'], 1)
+    for (x, y) in ((0, 0), (T - 2, 0), (0, T - 2), (T - 2, T - 2)):
+        px(im, x, y, C_['gap'])
+    hl(im, 1, T - 3, 0, C_['lite']); vl(im, 0, 1, T - 3, C_['lite'])
+    hl(im, 1, T - 3, T - 2, C_['dark']); vl(im, T - 2, 1, T - 3, C_['dark'])
+    # klumpar i ett förskjutet mönster: ljus hätta, skugga under
+    platser = [(4, 4), (14, 3), (9, 9), (18, 10), (3, 14), (13, 16), (7, 19)]
+    for i, (x, y) in enumerate(platser):
+        x += rnd.randint(-1, 1); y += rnd.randint(-1, 1)
+        k = (i + seed) % 4
+        if k == 0:      # stor klump
+            hl(im, x, x + 2, y, C_['lite']); hl(im, x - 1, x + 3, y + 1, C_['dark']); hl(im, x + 1, x + 3, y + 2, C_['deep'])
+            px(im, x - 1, y + 1, C_['lite'])
+        elif k == 1:    # liten klump
+            hl(im, x, x + 1, y, C_['lite']); hl(im, x, x + 2, y + 1, C_['dark'])
+        elif k == 2:    # fåra
+            hl(im, x, x + 3, y, C_['dark']); hl(im, x + 1, x + 4, y + 1, C_['lite'])
+        elif i % 2:     # småsten
+            hl(im, x, x + 1, y, C_['stone']); hl(im, x, x + 1, y + 1, C_['deep'])
+    return im
 
 
 def soil_sun(seed):
-    rnd = random.Random(seed)
-    im = new(T, T, col(SUNC['base']))
-    # gula ljusränder snett över rutan (går ihop över rutgränserna: period 12)
-    for y in range(T):
-        for x in range(T):
-            k = (x - y) % 12
-            if k in (0, 1):
-                px(im, x, y, SUNC['stripe'])
-            elif k in (2, 11) and (x + y) % 2 == 0:
-                px(im, x, y, SUNC['stripe2'])
-    # jordklumpar (ljus topp, mörk skugga nere till höger)
-    used = []
-    def free(x, y):
-        return all(abs(x - a) > 3 or abs(y - b) > 3 for a, b in used)
-    n = 0
-    while n < 7:
-        x = rnd.randint(2, 19); y = rnd.randint(2, 19)
-        if not free(x, y):
-            continue
-        used.append((x, y)); n += 1
-        kind = rnd.choice('AABBC')
-        if kind == 'A':
-            px(im, x, y, SUNC['lite']); px(im, x + 1, y, SUNC['lite'])
-            px(im, x, y + 1, SUNC['dark']); px(im, x + 1, y + 1, SUNC['dark']); px(im, x + 2, y + 1, SUNC['deep'])
-        elif kind == 'B':
-            px(im, x, y, SUNC['lite']); px(im, x + 1, y + 1, SUNC['dark'])
-        else:   # småsten
-            px(im, x, y, 's1'); px(im, x + 1, y, 's2'); px(im, x + 1, y + 1, SUNC['deep']); px(im, x, y + 1, 's2')
-    for i in range(5):
-        px(im, rnd.randint(1, 21), rnd.randint(1, 21), SUNC['dark'])
-    # fog och ljus kant
-    for i in range(T):
-        px(im, i, 0, SUNC['edge']); px(im, 0, i, SUNC['edge'])
-    for i in range(T):
-        px(im, i, T - 1, SUNC['joint']); px(im, T - 1, i, SUNC['joint'])
-    return im
+    return jordruta(SUNC, seed)
 
 
 def soil_shade(seed):
-    rnd = random.Random(seed)
-    im = new(T, T, col(SHDC['base']))
-    used = []
-    def free(x, y, d=3):
-        return all(abs(x - a) > d or abs(y - b) > d for a, b in used)
-    # daggprickar i ett glest, förskjutet mönster (läsbart även utan färg)
-    for (x, y) in ((4, 4), (16, 3), (10, 9), (21, 11), (5, 15), (15, 17), (10, 21)):
-        x += rnd.randint(-1, 1); y += rnd.randint(-1, 1)
-        used.append((x, y))
-        px(im, x, y, SHDC['dew']); px(im, x + 1, y + 1, SHDC['deep'])
-        px(im, x, y + 1, SHDC['dark'])
-    n = 0
-    while n < 5:
-        x = rnd.randint(2, 19); y = rnd.randint(2, 19)
-        if not free(x, y):
-            continue
-        used.append((x, y)); n += 1
-        if rnd.random() < 0.6:
-            px(im, x, y, SHDC['lite']); px(im, x + 1, y, SHDC['lite'])
-            px(im, x, y + 1, SHDC['dark']); px(im, x + 1, y + 1, SHDC['dark']); px(im, x + 2, y + 1, SHDC['deep'])
-        else:
-            px(im, x, y, SHDC['lite']); px(im, x + 1, y + 1, SHDC['dark'])
-    for i in range(4):
-        px(im, rnd.randint(1, 21), rnd.randint(1, 21), SHDC['dark'])
-    for i in range(T):
-        px(im, i, 0, SHDC['edge']); px(im, 0, i, SHDC['edge'])
-    for i in range(T):
-        px(im, i, T - 1, SHDC['joint']); px(im, T - 1, i, SHDC['joint'])
-    return im
+    return jordruta(SHDC, seed)
 
 
 def sunray():
+    """Breda ljusstrålar snett över rutan. De ligger still och andas, så att brädet är lugnt att läsa."""
     fr = []
-    for f in range(4):
+    for f, m in enumerate((1.0, 1.15, 1.3, 1.15)):
         im = new(T, T)
-        for y in range(T):
-            for x in range(T):
-                k = (x - y - 3 * f) % 12
-                a = {0: 26, 1: 58, 2: 58, 3: 26}.get(k, 0)
+        for y in range(T - 1):
+            for x in range(T - 1):
+                k = (x + y) % 24
+                a = 74 if 2 <= k <= 8 else (46 if k in (11, 12) else 0)
                 if a:
-                    im.putpixel((x, y), A('y1', a))
-        # glitter som vandrar längs ränderna
-        for (gx, gy) in ((5, 4), (15, 14), (19, 6), (8, 17)):
-            x = (gx + 3 * f) % T; y = gy
-            if (x - y - 3 * f) % 12 in (1, 2):
-                im.putpixel((x, y), A('c1', 150))
+                    im.putpixel((x, y), A('#fff0a0', int(a * m)))
+        gx, gy = ((5, 1), (1, 6), (13, 15), (17, 11))[f]
+        for (dx, dy, a) in ((0, 0, 230), (-1, 0, 120), (1, 0, 120), (0, -1, 120), (0, 1, 120)):
+            if 0 <= gx + dx < T and 0 <= gy + dy < T:
+                im.putpixel((gx + dx, gy + dy), A('c1', a))
         fr.append(im)
     return strip(fr)
 
 
+BLADSKUGGA = ['...##...', '..####..', '.######.', '.#######', '..######', '....###.', '......##']
+
+
 def shade_fx():
+    """Skuggan av ett bladverk: tre tydliga blad som gungar en bildpunkt."""
     fr = []
-    blobs = [(6, 5, 4, 2, 0), (17, 8, 3, 2, 1), (9, 15, 4, 2.2, 2), (19, 18, 3, 1.8, 3), (3, 20, 2.5, 1.5, 1)]
-    sway = [0, 1, 0, -1]
-    for f in range(4):
+    for f, s in enumerate((0, 1, 0, -1)):
         im = new(T, T)
-        for (cx, cy, rx, ry, ph) in blobs:
-            ox = sway[(f + ph) % 4]; oy = sway[(f + ph + 1) % 4] if ph % 2 else 0
-            for y in range(T):
-                for x in range(T):
-                    # bladform: ellips som smalnar åt höger
-                    nx = (x - cx - ox) / rx; ny = (y - cy - oy) / ry
-                    if nx * nx + ny * ny * (1 + 0.5 * nx) <= 1:
-                        im.putpixel((x, y), A('b7', 52))
+        for i, (bx, by, spegel) in enumerate(((2, 3, 0), (13, 1, 1), (12, 14, 0))):
+            ox = s if i != 1 else -s
+            for j, rad in enumerate(BLADSKUGGA):
+                for k, ch in enumerate(rad[::-1] if spegel else rad):
+                    if ch == '#' and 0 <= bx + k + ox < T - 1 and by + j < T - 1:
+                        im.putpixel((bx + k + ox, by + j), A('#2c2f5c', 74))
         fr.append(im)
     return strip(fr)
 
 
 def log_a():
+    """Stubbe: tjock stam, stor ljus snittyta med årsringar, rötter och en mosshätta."""
     im = new(24, 32)
     lay = layer(im)
-    rnd = random.Random(5)
-    # stam
-    cyl(lay, 5, 14, 14, 15, ['e3', 'e4', 'e4', 'e5', 'e5', 'e6'])
-    # rötter som breder ut sig
-    for (x, y, c) in ((4, 27, 'e4'), (4, 28, 'e4'), (3, 28, 'e3'), (3, 29, 'e4'), (4, 29, 'e4'), (2, 30, 'e4'), (3, 30, 'e4'), (4, 30, 'e5'),
-                      (19, 27, 'e5'), (19, 28, 'e5'), (20, 29, 'e5'), (19, 29, 'e5'), (20, 30, 'e6'), (21, 30, 'e6'), (19, 30, 'e5')):
-        px(lay, x, y, c)
-    hl(lay, 5, 18, 29, 'e5'); hl(lay, 5, 18, 30, 'e5')
-    for x in (5, 6, 7):
-        px(lay, x, 29, 'e4'); px(lay, x, 30, 'e4')
-    hl(lay, 9, 12, 30, 'e6'); px(lay, 14, 29, 'e6'); px(lay, 15, 30, 'e6')
-    # barkfåror
-    for x in (8, 11, 14, 16):
-        y = 17 + rnd.randint(0, 2)
-        while y < 28:
-            ln = rnd.randint(2, 4)
-            vl(lay, x, y, min(28, y + ln), 'e6' if x > 9 else 'e5')
-            y += ln + rnd.randint(2, 3)
-    vl(lay, 7, 18, 22, 'e2'); vl(lay, 7, 25, 26, 'e2'); px(lay, 6, 20, 'e2')
-    # snittyta
-    ell(lay, 11.5, 13.5, 7.2, 3.6, 'e2')
-    ell(lay, 11.5, 13.2, 6.3, 2.9, 'e1')
-    for (x, y) in ((8, 12), (9, 11), (10, 11), (11, 11), (12, 11), (13, 11), (14, 12), (15, 13), (14, 14), (13, 15), (12, 15), (11, 15), (10, 15), (9, 15), (8, 14), (7, 13)):
-        px(lay, x, y, 'e2')
-    px(lay, 11, 13, 'e3'); px(lay, 12, 13, 'e3'); px(lay, 10, 13, 'e2'); px(lay, 13, 13, 'e2')
-    hl(lay, 6, 17, 17, 'e5'); px(lay, 5, 16, 'e5'); px(lay, 18, 16, 'e5')      # skugga under kanten
-    # mossa över vänstra kanten
-    for (x, y, c) in ((4, 13, 'g4'), (5, 12, 'g3'), (6, 11, 'g3'), (7, 11, 'g2'), (5, 13, 'g3'), (6, 12, 'g2'), (7, 12, 'g3'), (8, 11, 'g3'), (4, 14, 'g4'), (5, 14, 'g4'),
-                      (6, 13, 'g3'), (5, 15, 'g4'), (6, 14, 'g4'), (4, 15, 'g5'), (5, 16, 'g5'), (6, 15, 'g5'), (7, 13, 'g4'), (4, 16, 'g5'), (6, 16, 'g4'), (6, 17, 'g5'),
-                      (5, 17, 'g5'), (7, 16, 'g5'), (5, 18, 'g5'), (16, 12, 'g3'), (17, 13, 'g4'), (17, 12, 'g3'), (18, 14, 'g4'), (18, 15, 'g5'), (17, 16, 'g5')):
-        px(lay, x, y, c)
-    # kvist med blad
-    px(lay, 19, 20, 'e4'); px(lay, 20, 19, 'e4'); px(lay, 21, 18, 'e3')
-    px(lay, 21, 17, 'g3'); px(lay, 22, 17, 'g4'); px(lay, 22, 16, 'g3')
+    for y in range(17, 31):
+        ut = max(0, y - 27)
+        for x in range(4 - ut, 20 + ut):
+            u = (x - 4) / 15.0
+            px(lay, x, y, 'e2' if u < 0.12 else 'e3' if u < 0.45 else 'e4' if u < 0.8 else 'e5')
+    for (x, y0, y1) in ((7, 20, 25), (10, 22, 28), (13, 20, 24), (16, 22, 27)):
+        vl(lay, x, y0, y1, 'e5')
+        px(lay, x + 1, y0, 'e2')
+    for x in (4, 9, 15):                    # skåror mellan rötterna
+        px(lay, x + 1, 30, 'e6'); px(lay, x + 1, 29, 'e5')
+    hl(lay, 4, 19, 18, 'e5')
+    ell(lay, 11.5, 14.5, 8.2, 4.2, 'e2')
+    ell(lay, 11.3, 14.1, 7.2, 3.4, 'e1')
+    for (rx, ry, c) in ((5, 2.3, 'e2'), (2.4, 1, 'e2')):
+        for a in range(0, 360, 6):
+            px(lay, int(round(11.3 + math.cos(math.radians(a)) * rx)), int(round(14.1 + math.sin(math.radians(a)) * ry)), c)
+    px(lay, 11, 14, 'e3'); hl(lay, 6, 9, 12, 'c2')
     commit(im, lay, 'inkwarm')
-    return im
-
-
-def log_b():
-    im = new(24, 32)
+    for (x0, x1, y, c) in ((3, 6, 12, 'g3'), (2, 6, 13, 'g3'), (2, 5, 14, 'g4'), (2, 4, 15, 'g4'), (3, 5, 16, 'g4'), (3, 4, 17, 'g5'), (3, 3, 18, 'g5')):
+        hl(im, x0, x1, y, c)
+    hl(im, 3, 5, 12, 'g2'); px(im, 2, 13, 'g2')
     lay = layer(im)
-    rnd = random.Random(11)
-    # liggande stock
-    rows = ['e3', 'e3', 'e4', 'e4', 'e4', 'e4', 'e5', 'e5', 'e5', 'e6', 'e6']
-    for j, c in enumerate(rows):
-        y = 19 + j
-        ins = 1 if j in (0, 10) else 0
-        hl(lay, 5 + ins, 21 - ins - (1 if j in (0, 10) else 0), y, c)
-    vl(lay, 22, 21, 27, 'e6')
-    # bark: korta vågräta streck
-    for (x, y, l, c) in ((9, 21, 4, 'e2'), (15, 20, 3, 'e2'), (11, 23, 5, 'e5'), (17, 24, 3, 'e5'), (9, 26, 3, 'e6'), (14, 27, 5, 'e4'), (18, 22, 2, 'e3'), (10, 28, 2, 'e5')):
-        hl(lay, x, x + l - 1, y, c)
-    # snittyta till vänster
-    ell(lay, 5.5, 24, 3.6, 5.6, 'e2')
-    ell(lay, 5.3, 23.8, 2.7, 4.7, 'e1')
-    for (x, y) in ((5, 21), (4, 22), (4, 23), (4, 25), (5, 27), (6, 26), (7, 24), (7, 23), (6, 22)):
-        px(lay, x, y, 'e2')
-    px(lay, 5, 24, 'e3'); px(lay, 6, 24, 'e2')
-    # grenstump och kvist som sticker upp
-    vl(lay, 16, 15, 18, 'e4'); vl(lay, 17, 14, 18, 'e5'); px(lay, 16, 14, 'e3')
-    px(lay, 17, 13, 'e4'); px(lay, 18, 12, 'e4'); px(lay, 18, 11, 'e3')
-    leaf(lay, 18, 10, 21, 7, 1.3, 'g3', 'g4')
-    leaf(lay, 17, 12, 13, 9, 1.2, 'g2', 'g4')
-    # mossa ovanpå
-    for (x, y, c) in ((7, 18, 'g3'), (8, 18, 'g2'), (9, 18, 'g3'), (10, 18, 'g3'), (11, 18, 'g4'), (8, 17, 'g3'), (9, 17, 'g2'), (10, 17, 'g3'),
-                      (7, 19, 'g4'), (8, 19, 'g3'), (9, 19, 'g4'), (10, 19, 'g4'), (11, 19, 'g5'), (12, 19, 'g4'), (12, 18, 'g3'), (8, 20, 'g5'), (10, 20, 'g5'), (9, 21, 'g5'), (12, 20, 'g5'),
-                      (19, 18, 'g3'), (20, 18, 'g4'), (20, 19, 'g4'), (21, 19, 'g5'), (19, 19, 'g3'), (20, 20, 'g5'), (13, 19, 'g5')):
-        px(lay, x, y, c)
-    hl(lay, 4, 21, 30, 'e6')
-    commit(im, lay, 'inkwarm')
-    return im
-
-
-def stone():
-    im = new(24, 32)
-    lay = layer(im)
-    clipb = lambda x, y: y <= 30
-    ball(lay, 11.5, 21.5, 10.2, 9.6, ['s1', 's2', 's2', 's3', 's4'], dith=0.9, clip=clipb)
-    ball(lay, 15.5, 24, 6.5, 6.6, ['s2', 's2', 's3', 's3', 's4'], dith=0.9, clip=clipb)
-    # plan ljus yta uppe till vänster och spricka
-    for (x, y) in ((6, 17), (7, 16), (8, 16), (7, 17), (8, 17), (9, 16), (6, 18)):
-        px(lay, x, y, 'c1')
-    for (x, y) in ((13, 19), (14, 20), (14, 21), (15, 22), (15, 23), (16, 24), (13, 21)):
-        px(lay, x, y, 's4')
-    for (x, y) in ((12, 19), (13, 20), (14, 22), (15, 24)):
-        px(lay, x, y, 's1')
-    hl(lay, 4, 19, 30, 's4'); hl(lay, 3, 8, 29, 's3')
-    # mossa på toppen
-    for (x, y, c) in ((8, 12, 'g3'), (9, 12, 'g2'), (10, 12, 'g3'), (11, 12, 'g3'), (12, 12, 'g4'), (13, 12, 'g4'), (7, 13, 'g3'), (8, 13, 'g2'), (9, 13, 'g3'), (10, 13, 'g3'),
-                      (11, 13, 'g4'), (12, 13, 'g4'), (13, 13, 'g4'), (14, 13, 'g5'), (15, 13, 'g4'), (6, 14, 'g4'), (7, 14, 'g3'), (8, 14, 'g4'), (9, 14, 'g4'), (10, 14, 'g5'), (11, 14, 'g4'),
-                      (12, 14, 'g5'), (14, 14, 'g5'), (15, 14, 'g5'), (16, 14, 'g4'), (5, 15, 'g4'), (6, 15, 'g5'), (8, 15, 'g5'), (11, 15, 'g5'), (16, 15, 'g5'), (17, 15, 'g5'), (5, 16, 'g5'),
-                      (17, 16, 'g5'), (11, 16, 'g5'), (18, 17, 'g5'),
-                      (3, 27, 'g4'), (4, 28, 'g4'), (3, 28, 'g5'), (2, 28, 'g4'), (19, 28, 'g5'), (20, 27, 'g4'), (20, 28, 'g5')):
-        px(lay, x, y, c)
+    vl(lay, 19, 14, 19, 'g4'); leaf(lay, 19, 14, 22, 10, 1.7, 'g2', 'g4'); leaf(lay, 19, 15, 16, 12, 1.4, 'g2', 'g3')
     commit(im, lay, 'ink')
     return im
 
 
+def log_b():
+    """Liggande stock med rund snittyta, barkådror, mosskudde och en liten kvist."""
+    im = new(24, 32)
+    lay = layer(im)
+    for j in range(12):
+        ins = {0: 1, 11: 1}.get(j, 0)
+        hl(lay, 5, 21 - ins, 19 + j, ('e2', 'e2', 'e3', 'e3', 'e3', 'e4', 'e4', 'e4', 'e5', 'e5', 'e5', 'e6')[j])
+    for (x0, x1, y, c) in ((11, 16, 21, 'e1'), (12, 15, 24, 'e5'), (16, 20, 23, 'e4'), (11, 13, 27, 'e6'), (16, 19, 26, 'e6'), (17, 19, 21, 'e4')):
+        hl(lay, x0, x1, y, c)
+    ell(lay, 5.6, 24.5, 4.4, 5.8, 'e2'); ell(lay, 5.4, 24.2, 3.5, 4.8, 'e1')
+    for (rx, ry) in ((2.3, 3.2), (0.8, 1.2)):
+        for a in range(0, 360, 10):
+            px(lay, int(round(5.4 + math.cos(math.radians(a)) * rx)), int(round(24.2 + math.sin(math.radians(a)) * ry)), 'e2')
+    px(lay, 5, 24, 'e3'); vl(lay, 3, 22, 24, 'c2')
+    commit(im, lay, 'inkwarm')
+    for (x0, x1, y, c) in ((9, 15, 17, 'g3'), (8, 17, 18, 'g3'), (8, 18, 19, 'g4'), (9, 11, 20, 'g4'), (14, 17, 20, 'g5'), (10, 10, 21, 'g5'), (15, 16, 21, 'g5')):
+        hl(im, x0, x1, y, c)
+    hl(im, 9, 12, 17, 'g2'); hl(im, 8, 10, 18, 'g2')
+    lay = layer(im)
+    line(lay, 18, 18, 19, 13, 'e3'); line(lay, 19, 18, 20, 13, 'e4')
+    leaf(lay, 19, 13, 23, 9, 1.8, 'g2', 'g4'); leaf(lay, 19, 14, 15, 10, 1.7, 'g2', 'g3')
+    commit(im, lay, 'ink')
+    return im
+
+
+def stone():
+    """En rejäl sten med plana ytor: ljus topp, mellanton fram, mörk undersida. En mindre sten lutar mot den."""
+    im = new(24, 32)
+    lay = layer(im)
+    poly(lay, [(4, 30), (2, 26), (3, 21), (7, 16), (13, 15), (18, 18), (20, 24), (20, 30)], 's2')
+    poly(lay, [(4, 22), (7, 17), (13, 16), (16, 18), (11, 22)], 's1')
+    poly(lay, [(12, 30), (12, 23), (17, 19), (20, 24), (20, 30)], 's3')
+    line(lay, 11, 23, 16, 18, 's1'); hl(lay, 6, 10, 18, 'c1'); hl(lay, 7, 9, 17, 'c1')
+    hl(lay, 4, 20, 30, 's4'); hl(lay, 3, 11, 29, 's3'); hl(lay, 13, 20, 29, 's4')
+    for (x, y) in ((6, 24), (7, 25), (7, 26), (16, 24), (17, 25)):
+        px(lay, x, y, 's4' if x > 12 else 's3')
+    commit(im, lay, 'ink')
+    lay = layer(im)
+    ell(lay, 18.5, 28, 3.6, 2.6, 's2'); ell(lay, 17.8, 27.2, 2.2, 1.3, 's1'); hl(lay, 16, 21, 30, 's3')
+    commit(im, lay, 'ink')
+    # mossan ligger som en hätta och en tuva vid foten
+    for (x0, x1, y, c) in ((8, 14, 14, 'g3'), (6, 15, 15, 'g3'), (5, 8, 16, 'g4'), (11, 13, 16, 'g4'), (16, 17, 16, 'g4'), (12, 12, 17, 'g5'), (2, 4, 29, 'g4'), (1, 5, 30, 'g5')):
+        hl(im, x0, x1, y, c)
+    hl(im, 8, 11, 14, 'g2'); px(im, 7, 15, 'g2')
+    return im
+
+
 def pond():
+    """Dammruta: klart vatten med mörk kant uppe, ljus botten och runda stenar runt om."""
     fr = []
-    # stenar runt kanten: (x, y, w, h)
-    stones = [(0, 0, 5, 3), (6, 0, 6, 2), (13, 0, 4, 3), (18, 0, 6, 2),
-              (0, 4, 2, 5), (0, 10, 3, 4), (0, 15, 2, 5),
-              (22, 3, 2, 5), (21, 9, 3, 5), (22, 15, 2, 5),
-              (0, 21, 6, 3), (7, 22, 5, 2), (13, 21, 5, 3), (19, 21, 5, 3)]
-    glints = [(6, 7, 3), (14, 6, 2), (10, 12, 4), (16, 15, 3), (7, 17, 2), (13, 18, 2)]
     for f in range(4):
-        im = new(T, T, col('#4f5a5c'))
-        # vatten
-        rect(im, 2, 2, 20, 20, 'b4')
-        for y in range(2, 22):
-            for x in range(2, 22):
-                d = (x - 2) + (y - 2)
-                if d < 9 + (bay(x, y) * 4):
-                    px(im, x, y, 'b5')         # skugga under kanten uppe till vänster
-                elif d > 27 - bay(x, y) * 4:
-                    px(im, x, y, 'b3')         # ljusare, grundare nere till höger
-        hl(im, 2, 21, 2, 'b6'); hl(im, 2, 21, 3, 'b6'); vl(im, 2, 2, 21, 'b6'); vl(im, 3, 3, 20, 'b6')
-        # glitter som rör sig
-        for i, (gx, gy, gl) in enumerate(glints):
+        im = new(T, T, col(SHDC['gap']))
+        rrect(im, 1, 1, 21, 21, 'b4', 2)
+        rrect(im, 1, 1, 21, 21, 'b4', 1)
+        rect(im, 2, 2, 19, 5, 'b5'); hl(im, 3, 20, 2, 'b6'); vl(im, 3, 3, 8, 'b5')
+        for (x0, x1, y) in ((10, 19, 17), (7, 19, 18), (6, 19, 19)):
+            hl(im, x0, x1, y, 'b3')
+        for i, (gx, gy, gl) in enumerate(((6, 8, 5), (13, 12, 4), (6, 15, 3))):
             ph = (f + i) % 4
             if ph == 3:
                 continue
-            x = gx + (1 if ph == 1 else 0)
-            l = gl if ph != 2 else max(1, gl - 1)
-            hl(im, x, x + l - 1, gy, 'b2')
+            x = gx + (ph == 1) - (ph == 2)
+            hl(im, x, x + gl - 1, gy, 'b2'); hl(im, x + 1, x + gl - 2, gy + 1, 'b3')
             if ph == 1:
-                px(im, x + l // 2, gy, 'white')
-        # stenkant
-        for (x, y, w, hh) in stones:
+                px(im, x + 1, gy, 'white')
+        # kantstenar: rundade, ljus topp och skuggad undersida
+        for (x, y, w, hh) in ((0, 0, 6, 4), (7, 0, 5, 3), (13, 0, 5, 3), (19, 0, 4, 5), (0, 5, 3, 5), (0, 11, 3, 5), (20, 6, 3, 5), (20, 12, 3, 5),
+                              (0, 17, 4, 6), (5, 20, 5, 3), (11, 20, 6, 3), (18, 18, 5, 5)):
             rect(im, x, y, w, hh, 's2')
-            hl(im, x, x + w - 1, y, 's1'); vl(im, x, y, y + hh - 1, 's1')
-            hl(im, x, x + w - 1, y + hh - 1, 's3'); vl(im, x + w - 1, y, y + hh - 1, 's3')
-            px(im, x + w - 1, y, 's2'); px(im, x, y + hh - 1, 's2')
-        for (x, y, c) in ((5, 1, 'g4'), (5, 2, 'g5'), (12, 1, 'g4'), (2, 9, 'g4'), (1, 9, 'g5'), (20, 20, 'g4'), (21, 20, 'g5'), (12, 22, 'g5'), (6, 22, 'g4'), (22, 8, 'g4')):
+            hl(im, x, x + w - 1, y, 's1'); hl(im, x, x + w - 1, y + hh - 1, 's3'); vl(im, x + w - 1, y + 1, y + hh - 1, 's3')
+            for (a, b) in ((x, y), (x + w - 1, y), (x, y + hh - 1), (x + w - 1, y + hh - 1)):
+                px(im, a, b, 's4')
+        for (x, y, c) in ((6, 1, 'g3'), (6, 2, 'g4'), (12, 1, 'g4'), (1, 10, 'g4'), (2, 10, 'g3'), (21, 11, 'g4'), (4, 21, 'g3'), (4, 20, 'g4'), (17, 21, 'g4'), (10, 21, 'g5')):
             px(im, x, y, c)
         fr.append(im)
     return strip(fr)
@@ -376,18 +304,18 @@ def bed():
     I = col('inkwarm')
     # överkant och vänsterkant: plankans ovansida + skugga in mot jorden
     def top(x, y, c): px(im, x, y, c)
-    cols_t = ['inkwarm', 'e1', 'e2', 'e2', 'e3', 'e4', 'inkwarm']
+    cols_t = ['e5', 'e1', 'e1', 'e2', 'e2', 'e3', 'e6']
     for i in range(24):
         for k, c in enumerate(cols_t):
             px(im, i, k, c)                 # över
             px(im, k, i, c)                 # vänster
     # höger: ovansida
-    cols_r = ['inkwarm', 'e2', 'e2', 'e3', 'e3', 'e4', 'inkwarm']
+    cols_r = ['e6', 'e1', 'e2', 'e2', 'e3', 'e4', 'e5']
     for i in range(24):
         for k, c in enumerate(cols_r):
             px(im, 17 + k, i, c)
     # nederkant: ovansida (3 px) + framsida (3 px)
-    cols_b = ['inkwarm', 'e1', 'e2', 'e3', 'e4', 'e5', 'inkwarm']
+    cols_b = ['e6', 'e1', 'e2', 'e2', 'e4', 'e4', 'e5']
     for i in range(24):
         for k, c in enumerate(cols_b):
             px(im, i, 17 + k, c)
@@ -419,20 +347,20 @@ def bed():
     # ytterkontur runt om
     for i in range(24):
         px(im, i, 0, I); px(im, i, 23, I); px(im, 0, i, I); px(im, 23, i, I)
-    # hörnbeslag i järn
+    # hörnbeslag i mässing
     def bracket(x0, y0, sx, sy):
         for i in range(6):
             for k in range(3):
-                px(im, x0 + sx * i, y0 + sy * k, 'i3'); px(im, x0 + sx * k, y0 + sy * i, 'i3')
+                px(im, x0 + sx * i, y0 + sy * k, 'y4'); px(im, x0 + sx * k, y0 + sy * i, 'y4')
         for i in range(6):
-            px(im, x0 + sx * i, y0 if sy == 1 else y0 + sy * 2, 'i2')
-            px(im, x0 if sx == 1 else x0 + sx * 2, y0 + sy * i, 'i2')
+            px(im, x0 + sx * i, y0 if sy == 1 else y0 + sy * 2, 'y3')
+            px(im, x0 if sx == 1 else x0 + sx * 2, y0 + sy * i, 'y3')
         for i in range(6):
-            px(im, x0 + sx * i, y0 + sy * 2 if sy == 1 else y0, 'i4')
-            px(im, x0 + sx * 2 if sx == 1 else x0, y0 + sy * i, 'i4')
+            px(im, x0 + sx * i, y0 + sy * 2 if sy == 1 else y0, 'y5')
+            px(im, x0 + sx * 2 if sx == 1 else x0, y0 + sy * i, 'y5')
         ax = x0 + sx; ay = y0 + sy
-        px(im, ax, ay, 'i1')                 # nit
-        px(im, x0 + sx * 4, ay, 'i1'); px(im, ax, y0 + sy * 4, 'i1')
+        px(im, ax, ay, 'c1')                 # nit
+        px(im, x0 + sx * 4, ay, 'c1'); px(im, ax, y0 + sy * 4, 'c1')
     bracket(1, 1, 1, 1); bracket(22, 1, -1, 1); bracket(1, 22, 1, -1); bracket(22, 22, -1, -1)
     # hörnen lätt rundade
     for (x, y) in ((0, 0), (23, 0), (0, 23), (23, 23)):
@@ -442,7 +370,7 @@ def bed():
     return im
 
 
-CLUE = {'': ('c2', 'c1', 'c3'), '_ok': ('g2', 'g1', 'g3'), '_bad': ('#f4a48e', 't1', 't3')}
+CLUE = {'': ('c1', 'white', 'c3'), '_ok': ('g2', 'g1', 'g3'), '_bad': ('#f8a48e', '#ffd0b8', 't3')}
 
 
 def clue_top(kind):

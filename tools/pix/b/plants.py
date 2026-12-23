@@ -65,7 +65,7 @@ def petal(im, cx, cy, a, r0, r1, wd, hi, mid, lo):
 
 
 # ------------------------------------------------------------------ SOLROS
-def sunflower(hx=0, hy=10, R=5.3, pr=1.7, ph=0.0, mood='smile', lf=0.0, fr=4.4, stage=5, lean=0, look=0, n=12, tear=False, headonly=False, ring=0.9):
+def sunflower(hx=0, hy=10, R=6.5, pr=2.1, ph=0.0, mood='smile', lf=0.0, fr=5.3, stage=5, lean=0, look=0, n=12, tear=False, headonly=False, ring=0.9):
     im = L()
     back = L()
     hcx, hcy = CX + hx, hy
@@ -76,11 +76,13 @@ def sunflower(hx=0, hy=10, R=5.3, pr=1.7, ph=0.0, mood='smile', lf=0.0, fr=4.4, 
     lt = (11 - 7.5 * sc, ly - 3 - lf * 4.5 if lf >= 0 else ly - 3 - lf * 6.5)
     rt = (12 + 7.5 * sc, ly - 5 - lf * 4.5 if lf >= 0 else ly - 5 - lf * 6.5)
     lv = L()
-    leaf(lv, (11, ly), (11 - 3.5 * sc, ly - 4 * sc + min(lf, 0) * -1), lt, 1.7 * sc + 0.3, 'g2', 'g4', 'g3')
+    leaf(lv, (11, ly), (11 - 3.5 * sc, ly - 4 * sc + min(lf, 0) * -1), lt, 2.2 * sc + 0.3, 'g2', 'g4', 'g3')
     lv2 = L()
-    leaf(lv2, (12, ly - 2), (12 + 3.5 * sc, ly - 6 * sc + min(lf, 0) * -1), rt, 1.7 * sc + 0.3, 'g3', 'g5', 'g4')
+    leaf(lv2, (12, ly - 2), (12 + 3.5 * sc, ly - 6 * sc + min(lf, 0) * -1), rt, 2.2 * sc + 0.3, 'g3', 'g5', 'g4')
     if not headonly:
         comp(im, lv2, back, lv)
+    if stage >= 4:      # blomman är större sedan omritningen: håll den innanför bilden
+        hcy = max(10, hcy); R = min(R, 7.0)
     hd = L()
     if stage == 2:      # liten planta: grön knopp utan ansikte
         ball(hd, hcx - 0.5, hcy, 2.2, 2.4, 'g1', 'g3', 'g4')
@@ -92,16 +94,16 @@ def sunflower(hx=0, hy=10, R=5.3, pr=1.7, ph=0.0, mood='smile', lf=0.0, fr=4.4, 
         face(hd, hcx, hcy - 1, 2, 'sleep', eh=1, my=hcy + 1)
     else:
         for k in range(8):          # bakre kronblad (mörkare, kortare)
-            petal(hd, hcx, hcy, ph + math.pi / 8 + k * math.pi / 4, 3.0, R + 0.9, pr - 0.35, 'y4', 'y4', 'y5')
+            petal(hd, hcx, hcy, ph + math.pi / 8 + k * math.pi / 4, 3.6, R + 1.6, pr - 0.3, 'y4', 'y4', 'y5')
         for k in range(8):          # främre kronblad
             a = ph + k * math.pi / 4
             dot = -math.cos(a) - math.sin(a)
-            petal(hd, hcx, hcy, a, 3.0, R + 2.0, pr, 'y2' if dot > 0.5 else 'y3', 'y3' if dot > -0.5 else 'y4', 'y4')
-        ell(hd, hcx, hcy, fr + ring, fr + ring, 'y5')
+            petal(hd, hcx, hcy, a, 3.6, R + 2.6, pr, 'y1' if dot > 0.5 else 'y2', 'y2' if dot > -0.5 else 'y3', 'y3' if dot > -0.5 else 'y4')
+        ell(hd, hcx, hcy, fr + ring, fr + ring, 'e4')
         ball(hd, hcx, hcy, fr, fr, 'e1', 'e2', 'e3')
         # frörutmönster i ansiktets kant
         face(hd, hcx, hcy - 2, 2, mood, eh=2, wide=True, my=hcy + 1, tongue='r1', look=look, tear=tear,
-             blush='t2', bx=3)
+             blush='t2', bx=4)
     comp(im, hd)
     return im
 
@@ -141,9 +143,9 @@ def frond(im, p0, p1, p2, wmax, hi, mid, lo, curl=0):
             continue
         seen.add((xi, yi)); k += 1
         px(im, xi, yi, mid)
-        if t < 0.16 or k % 2:
+        if t < 0.1:
             continue
-        r = wmax * (1 - t) ** 0.8 + 0.7
+        r = wmax * (1 - t) ** 0.7 + (1.3 if k % 3 else 0.2)
         nx_, ny_, _ = P_[min(len(P_) - 1, i + 4)]
         tx, ty = nx_ - x, ny_ - y
         ln = math.hypot(tx, ty) or 1
@@ -184,29 +186,30 @@ def fern(sway=0, droop=0.0, mood='sleepy', up=0.0, stage=5, bob=0, tear=False, s
     cen = ((12 + sway * 1.5 + d * 6, 4 + d * 7 - up * 1), (12 - d * 3, 10))
     ls = []
     for tip, ctl in outer:
-        l = L(); frond(l, b, T(*ctl), T(*tip), 2.0 * s, 'g4', 'g5', 'g6'); ls.append(l)
+        l = L(); frond(l, b, T(*ctl), T(*tip), 2.0 * s, 'g3', 'g4', 'g5'); ls.append(l)
     if stage >= 3:
-        l = L(); frond(l, b, T(*cen[1]), T(*cen[0]), 2.4 * s, 'g2', 'g3', 'g4', curl=(1 if stage >= 4 and d < 0.5 else 0)); ls.append(l)
+        l = L(); frond(l, b, T(*cen[1]), T(*cen[0]), 2.3 * s, 'g1', 'g2', 'g3', curl=(1 if stage >= 4 and d < 0.5 else 0)); ls.append(l)
     for tip, ctl in midf:
-        l = L(); frond(l, b, T(*ctl), T(*tip), 2.2 * s, 'g3', 'g4', 'g5'); ls.append(l)
-    comp_soft(im, ls, inner='g6')
+        l = L(); frond(l, b, T(*ctl), T(*tip), 2.1 * s, 'g2', 'g3', 'g4'); ls.append(l)
+    comp_soft(im, ls, inner='g5')
     # huvudet (en rund ljusgrön knöl i rosettens mitt)
     hd = L()
     if stage == 2:
         ball(hd, CX, 25.5, 3.2, 2.8, 'g1', 'g2', 'g3', clip=(0, 0, 23, FOOT))
     else:
         cy = 24 + bob
-        ball(hd, CX, cy, 5.0, 4.4, 'c1', 'g1', 'g2', clip=(0, 0, 23, FOOT))
+        ball(hd, CX, cy, 5.8, 4.8, 'c1', 'g1', 'g2', clip=(0, 0, 23, FOOT))
         pts(hd, [(x, FOOT) for x in range(9, 16)], 'g3')
         ey = cy - 1
         if mood == 'sleepy':
             pts(hd, [(9, ey - 1), (10, ey - 1), (14, ey - 1), (15, ey - 1)], 'g4')
-            pts(hd, [(9, ey), (10, ey), (14, ey), (15, ey)], 'ink2')
+            pts(hd, [(9, ey), (10, ey), (14, ey), (15, ey), (9, ey + 1), (10, ey + 1), (14, ey + 1), (15, ey + 1)], 'ink2')
+            pts(hd, [(9, ey), (14, ey)], 'white')
             pts(hd, [(11, ey + 3), (12, ey + 3)], 'ink2')
-            pts(hd, [(8, ey + 2), (16, ey + 2)], 'g3')
+            pts(hd, [(7, ey + 2), (8, ey + 2), (16, ey + 2), (17, ey + 2)], 't1')
         elif mood == 'sleepy2':     # tittar upp lite mer
             pts(hd, [(9, ey - 1), (10, ey - 1), (14, ey - 1), (15, ey - 1)], 'g4')
-            pts(hd, [(10, ey), (10, ey + 1), (14, ey), (14, ey + 1)], 'ink2')
+            pts(hd, [(9, ey), (10, ey), (14, ey), (15, ey), (9, ey + 1), (10, ey + 1), (14, ey + 1), (15, ey + 1)], 'ink2'); pts(hd, [(10, ey), (15, ey)], 'white')
             pts(hd, [(11, ey + 3), (12, ey + 3), (13, ey + 2)], 'ink2')
         elif mood == 'yawn':
             pts(hd, [(9, ey), (10, ey), (14, ey), (15, ey)], 'ink2')
@@ -294,7 +297,7 @@ def mushroom(cap=0, dy=0, mood='shy', look=0, sq=0, stage=5, tear=False, tilt=0,
             if not ins:
                 continue
             ddx, ddy = (x - CX) / rx, (y - cy) / ry
-            c = 'r1'
+            c = 'r1' if ddx + ddy * 1.2 > -0.75 else '#ff9a7c'
             if y >= by - 1 or ddx > 0.5 - (ddy + 1) * 0.25:
                 c = 'r2'
             if y == by or ddx > 0.86 - (ddy + 1) * 0.2:
@@ -374,13 +377,13 @@ def lily(op=1.0, bob=0, mood='smile', stage=5, sway=0, tear=False, stam=False, l
         tip = (bx + math.sin(a) * ln * sc, by - 1 - math.cos(a) * ln * sc)
         ctl = (bx + math.sin(a) * ln * sc * 0.55 + math.cos(a) * 0.0, by - 1 - math.cos(a) * ln * sc * 0.45)
         l = L(); leaf(l, (bx, by - 1), ctl, tip, wd * sc, hi, lo, taper=0.9); ls.append(l)
-    P(-78, 9.0, 2.0, 'p3', 'p3'); P(78, 9.0, 2.0, 'p4', 'p4')
-    P(-40, 10.5, 2.1, 'p2', 'p2'); P(40, 10.5, 2.1, 'p3', 'p3')
-    P(0, 11.5, 2.2, 'p2', 'p2')
-    P(-58, 7.5, 1.9, 'p1', 'p1'); P(58, 7.5, 1.9, 'p2', 'p2')
+    P(-78, 10.5, 2.4, 'p3', 'p3'); P(78, 10.5, 2.4, 'p4', 'p4')
+    P(-40, 12, 2.5, 'p2', 'p2'); P(40, 12, 2.5, 'p3', 'p3')
+    P(0, 13, 2.5, 'p2', 'p2')
+    P(-58, 9, 2.3, 'p1', 'p1'); P(58, 9, 2.3, 'p2', 'p2')
     hd = L()
     cy = by - 4.2
-    ball(hd, bx, cy, 4.7 * sc, 4.1 * sc, 'c1', 'p1', 'p2', clip=(0, 0, 23, by))
+    ball(hd, bx, cy, 5.4 * sc, 4.6 * sc, 'c1', 'p1', 'p2', clip=(0, 0, 23, by))
     if stage >= 4:
         pts(hd, [(bx, int(cy - 5)), (bx - 1, int(cy - 4)), (bx, int(cy - 4)), (bx + 1, int(cy - 4))], 'p1')
     ls.append(hd)
@@ -418,21 +421,22 @@ def orchid_bloom(im, cx, cy, mood='prim', spread=0.0, look=0, tear=False, closed
         face(im, cx, cy, 1, 'sleep', eh=1, ink='ink2', my=cy + 2)
         return
     sp = spread
-    l = L(); ball(l, cx, cy - 4.6 - sp, 1.7, 2.7, 'v1', 'v2', 'v3'); ls.append(l)
-    l = L(); ball(l, cx - 3.4 - sp, cy + 3.6 + sp * 0.5, 1.8, 2.3, 'v1', 'v2', 'v3'); ls.append(l)
-    l = L(); ball(l, cx + 3.4 + sp, cy + 3.6 + sp * 0.5, 1.8, 2.3, 'v2', 'v2', 'v3'); ls.append(l)
-    l = L(); ball(l, cx - 4.3 - sp, cy - 0.6, 3.1, 2.9, 'white', 'p1', 'p2'); ls.append(l)
-    l = L(); ball(l, cx + 4.3 + sp, cy - 0.6, 3.1, 2.9, 'p1', 'p1', 'p2'); ls.append(l)
+    l = L(); ball(l, cx, cy - 4.8 - sp, 2.3, 3.0, 'v1', 'v2', 'v3'); ls.append(l)
+    l = L(); ball(l, cx - 3.4 - sp, cy + 3.8 + sp * 0.5, 2.3, 2.6, 'v1', 'v2', 'v3'); ls.append(l)
+    l = L(); ball(l, cx + 3.4 + sp, cy + 3.8 + sp * 0.5, 2.3, 2.6, 'v2', 'v2', 'v3'); ls.append(l)
+    l = L(); ball(l, cx - 4.6 - sp, cy - 0.8, 3.6, 3.4, 'white', 'p1', 'p2'); ls.append(l)
+    l = L(); ball(l, cx + 4.6 + sp, cy - 0.8, 3.6, 3.4, 'p1', 'p1', 'p2'); ls.append(l)
     l = L(); pts(l, [(cx - 1, cy + 4), (cx, cy + 4), (cx + 1, cy + 4), (cx, cy + 5), (cx - 1, cy + 3), (cx + 1, cy + 3), (cx, cy + 3)], 'p3')
     px(l, cx, cy + 4, 'y3'); ls.append(l)
-    l = L(); ball(l, cx, cy, 3.4, 3.3, 'white', 'c1', 'p1', hl=False); ls.append(l)
+    l = L(); ball(l, cx, cy, 4.2, 3.8, 'white', 'c1', 'p1', hl=False); ls.append(l)
     comp_soft(im, ls, inner='p4')
     ey = cy - 1
     ink = 'inkblue'
     if mood == 'prim':          # fin i kanten: ögonfransar och liten snörpt mun
         face(im, cx, ey, 2, 'sleep', eh=2, ink=ink, look=look)
-        pts(im, [(cx - 2 + look, ey), (cx - 2 + look, ey + 1), (cx + 2 + look, ey), (cx + 2 + look, ey + 1)], ink)
-        pts(im, [(cx - 3 + look, ey - 1), (cx + 3 + look, ey - 1)], ink)
+        pts(im, [(cx + d_ + look, ey + e_) for d_ in (-3, -2, 2, 3) for e_ in (0, 1)], ink)
+        pts(im, [(cx - 3 + look, ey), (cx + 2 + look, ey)], 'white')
+        pts(im, [(cx - 4 + look, ey - 1), (cx + 4 + look, ey - 1)], ink)
         px(im, cx, ey + 3, 'r2')
     elif mood == 'blink':
         pts(im, [(cx - 3, ey + 1), (cx - 2, ey + 1), (cx + 2, ey + 1), (cx + 3, ey + 1), (cx - 3, ey), (cx + 3, ey)], ink)
@@ -510,7 +514,7 @@ def orchid_frames():
 def cactus(arm=0.0, mood='tough', bob=0, fl=1.0, stage=5, sq=0.0, tear=False, look=0, arms=True):
     im = L()
     sc = 1.0 if stage >= 4 else (0.72 if stage == 3 else 0.5)
-    rx, ry = 5.7 * sc + sq, 8.4 * sc - sq
+    rx, ry = 6.7 * sc + sq, 9.0 * sc - sq
     cy = FOOT - ry + 0.6 + bob * 0  # foten står kvar
     top = int(round(cy - ry))
     # armarna (bakom kroppen)
@@ -585,7 +589,7 @@ def cactus(arm=0.0, mood='tough', bob=0, fl=1.0, stage=5, sq=0.0, tear=False, lo
             if mood == 'blink':
                 pts(im, [(CX - 3, ey + 1), (CX - 2, ey + 1), (CX + 2, ey + 1), (CX + 3, ey + 1)], 'ink2')
             else:
-                pts(im, [(CX - 2 + look, ey), (CX - 2 + look, ey + 1), (CX + 2 + look, ey), (CX + 2 + look, ey + 1)], 'ink2')
+                pts(im, [(CX + d_ + look, ey + e_) for d_ in (-3, -2, 2, 3) for e_ in (0, 1)], 'ink2'); pts(im, [(CX - 3 + look, ey), (CX + 2 + look, ey)], 'white')
             pts(im, [(CX - 3, ey - 2), (CX - 2, ey - 2), (CX + 3, ey - 2), (CX + 2, ey - 2)], 'ink2')   # raka, bestämda ögonbryn
             pts(im, [(CX - 1, ey + 3), (CX, ey + 4), (CX + 1, ey + 4), (CX + 2, ey + 3)], 'ink2')        # snett leende
             pts(im, [(CX - 4, ey + 2), (CX + 4, ey + 2)], 'g2')

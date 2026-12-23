@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Gemensamma hjälpmedel för pixelgrafiken i Greenhouse Grid Logic (alla tre grafiker importerar den här).
-ÄNDRA INTE filen (den delas) – lägg egna hjälpfunktioner i din egen mapp (tools/pix/a|b|c).
+Paletten och konturen gäller alla tre grafikerna. Lägg egna hjälpfunktioner i din egen mapp (tools/pix/a|b|c).
 
     import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
     from common import *
@@ -20,29 +20,30 @@ def h(s, a=255):
 
 # ---------- paletten (håll dig till den; enstaka mellantoner får läggas till) ----------
 P = {
-    # konturer (aldrig ren svart)
-    'ink': '#1f3a2d', 'ink2': '#16281f', 'inkwarm': '#4a2b23', 'inkblue': '#27364f',
+    # Omritningen 23 dec 2026 (Opus 5.6): varmare ramper med färgskiftning – ljuset drar åt gult, skuggan åt brunt/blåviolett.
+    # konturer (aldrig svart; själva konturen räknas ur grannfärgen i outline())
+    'ink': '#263a2a', 'ink2': '#1f2a20', 'inkwarm': '#4a2a22', 'inkblue': '#2c3558',
     # grönt (blad)
-    'g1': '#e4f0b4', 'g2': '#b5d97a', 'g3': '#8cbf5f', 'g4': '#6a9a5b', 'g5': '#467a4b', 'g6': '#2d5a3d',
+    'g1': '#eef4a6', 'g2': '#c2de68', 'g3': '#8fc64c', 'g4': '#5fa145', 'g5': '#3f7d42', 'g6': '#2b5a3e',
     # kräm / papper / glasblänk
-    'c1': '#fffdf2', 'c2': '#f4f1de', 'c3': '#e3dcc0', 'c4': '#c9bf9d', 'c5': '#a39a7c',
+    'c1': '#fff8ec', 'c2': '#f8edd2', 'c3': '#e8d6b0', 'c4': '#cdb68c', 'c5': '#a48c68',
     # solgult
-    'y1': '#fff0a8', 'y2': '#f9d976', 'y3': '#f2c14e', 'y4': '#d99a2b', 'y5': '#a86f1c',
+    'y1': '#fff2a4', 'y2': '#fcd95e', 'y3': '#f4b93c', 'y4': '#d98c2c', 'y5': '#a5602a',
     # terrakotta / rött
-    't1': '#f6b89a', 't2': '#e99a78', 't3': '#e07a5f', 't4': '#c45a44', 't5': '#96402f', 't6': '#6d2c22',
-    'r1': '#f06b5a', 'r2': '#d1443f', 'r3': '#9e2b33',
+    't1': '#fbc49a', 't2': '#f0a072', 't3': '#e07c50', 't4': '#c0573c', 't5': '#923d32', 't6': '#66292c',
+    'r1': '#f4705a', 'r2': '#d44446', 'r3': '#982c40',
     # rosa / lila (orkidé, tulpan)
-    'p1': '#fbd3e0', 'p2': '#f2a0c0', 'p3': '#d96aa0', 'p4': '#a8508a', 'v1': '#cdb4f0', 'v2': '#9a7fd6', 'v3': '#6b54a8',
+    'p1': '#ffd9de', 'p2': '#f7a3bd', 'p3': '#de6a9a', 'p4': '#a64b86', 'v1': '#dcbcf4', 'v2': '#a880da', 'v3': '#6f52a6',
     # jord / trä
-    'e1': '#d9b48a', 'e2': '#b98d62', 'e3': '#94683f', 'e4': '#6f4a2c', 'e5': '#4f331f', 'e6': '#36231a',
+    'e1': '#ecc088', 'e2': '#cd955a', 'e3': '#a66f3f', 'e4': '#7c4d2e', 'e5': '#583524', 'e6': '#3c241e',
     # skugga / blått (skuggrutor, vatten, glas, himmel)
-    'b1': '#e6f4f7', 'b2': '#bfe3ec', 'b3': '#8fc7dc', 'b4': '#5d9fc4', 'b5': '#3f74a3', 'b6': '#2c4f7a', 'b7': '#213559',
+    'b1': '#eaf8ee', 'b2': '#c0e8e6', 'b3': '#8bcfdc', 'b4': '#52a2cc', 'b5': '#3b77ac', 'b6': '#325186', 'b7': '#2a3763',
     # järn (växthusets stomme) och sten
-    'i1': '#c8d3cc', 'i2': '#93a69c', 'i3': '#62786f', 'i4': '#3d524b', 'i5': '#273a35',
-    's1': '#dcd6c8', 's2': '#b7b0a2', 's3': '#8d877b', 's4': '#66615a',
+    'i1': '#d6dcc4', 'i2': '#a3b298', 'i3': '#6e826c', 'i4': '#475a4a', 'i5': '#2e3c33',
+    's1': '#eaddc2', 's2': '#c9b89a', 's3': '#998771', 's4': '#6c5b51',
     # hud (fru Fernsby) och hår
-    'k1': '#fbdcc0', 'k2': '#f0bd98', 'k3': '#d69a78', 'k4': '#b0735a', 'h1': '#f1eee6', 'h2': '#cfcac0', 'h3': '#a09a92',
-    'white': '#ffffff',
+    'k1': '#ffdfbe', 'k2': '#f5be94', 'k3': '#da9672', 'k4': '#ad6a56', 'h1': '#f8f0e2', 'h2': '#d8ccba', 'h3': '#a6968a',
+    'white': '#fffdf6',
 }
 C = {k: h(v) for k, v in P.items()}
 CLEAR = (0, 0, 0, 0)
@@ -82,20 +83,29 @@ def grid(im, x, y, rows, legend):
             px(im, x + i, y + j, legend[ch])
 
 
+MORKA = {'ink', 'ink2', 'inkwarm', 'inkblue', '#2a5239', '#263a2a'}
+
+
+def selout(cols, k=0.42, w=0.4):
+    """Konturfärgen ur grannfärgerna: snittet × k, blandat w mot varm brunlila. Aldrig svart."""
+    n = len(cols)
+    b = (42, 28, 30)
+    return tuple(int(round((sum(c[i] for c in cols) / n * k) * (1 - w) + b[i] * w)) for i in range(3)) + (255,)
+
+
 def outline(im, c='ink', diagonal=False):
-    """Lägg en 1 px kontur runt allt som inte är genomskinligt (ritar bara på genomskinliga pixlar)."""
-    c = col(c)
+    """1 px kontur runt allt som inte är genomskinligt. En mörk konturfärg betyder sel-out: konturen får en mörkare ton
+    av färgen innanför. En ljus färg (till exempel en vit kant) ritas som den är."""
+    fast = None if (isinstance(c, str) and c in MORKA) else col(c)
     src = im.copy(); w, hh = im.size; a = src.load(); out = im.load()
     nb = [(1, 0), (-1, 0), (0, 1), (0, -1)] + ([(1, 1), (-1, 1), (1, -1), (-1, -1)] if diagonal else [])
     for y in range(hh):
         for x in range(w):
             if a[x, y][3] != 0:
                 continue
-            for dx, dy in nb:
-                xx, yy = x + dx, y + dy
-                if 0 <= xx < w and 0 <= yy < hh and a[xx, yy][3] != 0:
-                    out[x, y] = c
-                    break
+            g = [a[x + dx, y + dy] for dx, dy in nb if 0 <= x + dx < w and 0 <= y + dy < hh and a[x + dx, y + dy][3] != 0]
+            if g:
+                out[x, y] = fast or selout(g)
     return im
 
 

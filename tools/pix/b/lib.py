@@ -132,7 +132,7 @@ def comp_soft(dst, layers, inner='g6', ink='ink'):
                     else:
                         marks.discard((x, y))
         tmp.alpha_composite(l)
-    t = tmp.load(); ic = col(ink)
+    t = tmp.load(); ic = selout([col(inner)], 0.62)
     for (x, y) in marks:
         edge = False
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -185,6 +185,11 @@ def face(im, cx, ey, d, mood='smile', eh=2, ink='ink2', wide=False, my=None, ton
             px(im, x, r, ink)
             if d >= 2:
                 px(im, x + s, r, ink)
+    elif d >= 2:            # stora ögon (2 breda) med en glimt uppe till vänster
+        for x0 in (lx - 1, rx):
+            for k in range(eh):
+                px(im, x0, ey + k, ink); px(im, x0 + 1, ey + k, ink)
+            px(im, x0, ey, 'white')
     else:
         for x in (lx, rx):
             for k in range(eh):
@@ -201,7 +206,8 @@ def face(im, cx, ey, d, mood='smile', eh=2, ink='ink2', wide=False, my=None, ton
         px(im, rx + 1, ey + eh, 'b3'); px(im, rx + 1, ey + eh + 1, 'b2')
     if blush:
         b = bx if bx is not None else d + 1
-        px(im, cx - b, ey + eh, blush); px(im, cx + b, ey + eh, blush)
+        for q in (0, 1):
+            px(im, cx - b - q, ey + eh, blush); px(im, cx + b + q, ey + eh, blush)
     # munnen
     if mood in ('smile', 'blink', 'shy'):
         if wide:

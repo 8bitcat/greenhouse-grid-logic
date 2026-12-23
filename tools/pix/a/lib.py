@@ -20,7 +20,8 @@ CREAM = ['c1', 'c2', 'c3', 'c4']
 
 
 def bay(x, y):
-    return (BAYER[y & 3][x & 3] + 0.5) / 16.0
+    """Förut ordnad dithering. Sedan omritningen är ytorna plana: rena toner, inget brus."""
+    return 0.5
 
 
 def mix(a, b, t, alpha=255):
