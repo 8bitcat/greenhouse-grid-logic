@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Product Page Optimization (bonus 13) för Greenhouse Grid Logic via App Store Connect API: ett prov där hälften av
 // besökarna ser skärmbilderna i en annan ordning (det nya innehållet först). Kostar ingenting och kräver inget bygge.
 //   node app/tools/asc-ppo.mjs lage      proven och deras läge

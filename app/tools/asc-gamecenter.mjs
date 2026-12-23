@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center för Greenhouse Grid Logic i App Store Connect via ASC API (v2-resurserna, 2026-12-14). Läser app/gamecenter/data.json (app/gamecenter/gor-data.mjs).
 // Samma API-nyckel som asc-app.mjs och ios-linux/asc-xtool.mjs. Skriver aldrig ut nycklar eller tokens.
 //   node app/tools/asc-gamecenter.mjs koll      förmågan på App ID:t, Game Center-detaljen, topplistor, prestationer
@@ -25,7 +26,7 @@ const BUNDLE = 'io.eightbitcat.greenhouse', APPID = '6846836410', PREFIX = 'gree
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const flagga = (n) => args.includes('--' + n);
-const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--version', '--bara'].includes(args[i - 1]))) || 'koll';
+const cmd = args.find((a, i) => !a.startsWith('--') && !(i > 0 && ['--version', '--bara', '--antal'].includes(args[i - 1]))) || 'koll';
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -330,6 +331,35 @@ async function inskick() {
   console.log(`Inskicket ${rs.id} (${rs.attributes.state}) är INTE skickat. Skicka med: node app/tools/asc-app.mjs skicka`);
 }
 
+// Eget inskick för prestationerna, utan appversion (t.ex. nya bilder efter att versionen godkänts, 2026-12-23).
+// Skickar bara om alla prestationer i --antal kom med och varje språk har en färdig bild.
+//   node app/tools/asc-gamecenter.mjs eget --antal 15
+async function eget() {
+  const antal = +opt('antal', 0); if (!antal) throw new Error('ange --antal, t.ex. 15');
+  const rss = await alla(`/v1/reviewSubmissions?filter[app]=${APPID}&filter[platform]=IOS&limit=50`);
+  const oppna = rss.filter((r) => !['COMPLETE', 'CANCELED', 'CANCELING', 'COMPLETING'].includes(r.attributes.state));
+  if (oppna.some((r) => r.attributes.state !== 'READY_FOR_REVIEW')) throw new Error('ett inskick ligger redan hos Apple: ' + oppna.map((r) => `${r.id} ${r.attributes.state}`).join(', '));
+  const vantar = [];
+  for (const res of await finns(await detalj(false), 'ach')) {
+    if (!res.attributes.vendorIdentifier?.startsWith(PREFIX) || res.attributes.archived) continue;
+    const gv = (await versioner('ach', res.id)).find((x) => [...REDIGERBAR, 'READY_FOR_REVIEW'].includes(x.attributes.state)); if (!gv) continue;
+    const spec = SPEC.achievements.find((a) => PREFIX + a.id === res.attributes.vendorIdentifier), ls = await lokaler('ach', gv.id);
+    if (ls.length < Object.keys(spec.namn).length) throw new Error(`${spec.id}: bara ${ls.length} språk`);
+    for (const l of ls) { const st = (await bildAv(l))?.attributes?.assetDeliveryState?.state; if (st !== 'COMPLETE') throw new Error(`${spec.id} ${l.attributes.locale}: bilden är ${st || 'borta'}`); }
+    vantar.push([spec.id, gv.id]); console.log(`✓ ${spec.id}: ${ls.length} språk med bild`);
+  }
+  if (vantar.length !== antal) throw new Error(`${vantar.length} prestationer väntar, ${antal} skulle med – skickar INTE`);
+  const rs = oppna[0] || (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APPID) } } })).data;
+  const fore = await alla(`/v1/reviewSubmissions/${rs.id}/items?include=gameCenterAchievementVersion&limit=50`);
+  const inne = new Set(fore.map((i) => i.relationships?.gameCenterAchievementVersion?.data?.id));
+  if (fore.some((i) => !i.relationships?.gameCenterAchievementVersion?.data)) throw new Error(`utkastet ${rs.id} innehåller annat än prestationer – skickar INTE`);
+  for (const [, id] of vantar) if (!inne.has(id)) await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), gameCenterAchievementVersion: rel('gameCenterAchievementVersions', id) } } });
+  const efter = await alla(`/v1/reviewSubmissions/${rs.id}/items?limit=50`);
+  if (efter.length !== antal) throw new Error(`${efter.length} poster i inskicket, ${antal} väntade – skickar INTE`);
+  const r = await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+  console.log(`✓ inskickat ${rs.id}: ${efter.length} prestationer, ${r.data.attributes.state}`);
+}
+
 // ---------- kommandon ----------
 async function koll() {
   await formaga(false);
@@ -375,6 +405,6 @@ async function allt() {
   await version();
 }
 
-const kor = { koll, allt, version, inskick }[cmd];
-if (!kor) { console.log('kommandon: koll | allt [--nya-bilder] | version [--version 1.1] | inskick [--version 1.1]'); process.exit(1); }
+const kor = { koll, allt, version, inskick, eget }[cmd];
+if (!kor) { console.log('kommandon: koll | allt [--nya-bilder] | version [--version 1.1] | inskick [--version 1.1] | eget --antal 15'); process.exit(1); }
 kor().catch((e) => { console.error('FEL', e.message); process.exit(1); });
