@@ -42,12 +42,11 @@ Criado por 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic tem um novo nome: Plant Logic. O mesmo jardim, com mais para fazer:
-• Jardim da semana: resolve os sete canteiros do dia e ganha um vaso raro
-• 120 canteiros de mestre: dez canteiros bem difíceis em cada sala
-• Canteiro relâmpago: quantos canteiros resolves em 3 minutos?
-• Mover coisas: arruma a estufa como quiseres
-• Testa um nível em cada sala fechada
+Todo o jardim foi redesenhado.
+• Plantas, canteiros, salas e menus têm pixel art nova e mais quente
+• A estufa, o céu e o ecrã inicial foram desenhados de raiz
+• O sol e a sombra distinguem-se melhor no canteiro
+• Novo ícone
 ```
 
 **Keywords**

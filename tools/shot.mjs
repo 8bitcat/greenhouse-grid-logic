@@ -11,7 +11,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'shots');
 fs.mkdirSync(OUT, { recursive: true });
-const PORT = 8982;
+const PORT = 8200 + (process.pid % 580);
 const arg = (n) => (process.argv.includes('--' + n) ? process.argv[process.argv.indexOf('--' + n) + 1] : null);
 let only = arg('only'); const lang = arg('lang') || (process.argv.includes('--en') ? 'en' : 'sv');
 const SIZES = {
@@ -105,7 +105,7 @@ for (const sz of sizes) {
   if (BUTIK) {
     const dir = path.join(ROOT, 'app', 'store', 'skarmbilder', BUTIKMAPP); fs.mkdirSync(dir, { recursive: true });
     let n = 0;
-    for (const name of BUTIK) { await SCENES[name](page); if (await page.evaluate(() => { const M = window.__gh.G.menus; if (M.open === 'rules') { M.hide(); return 1; } return 0; })) await wait(500); const mt = await rubrik(page, (RUBRIK[lang] || RUBRIK.en)[name] || ''); if (mt && mt[0] + 26 > mt[1] - 8) throw new Error(`texten på ${name} får inte plats (${mt})`); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
+    for (const name of BUTIK) { await SCENES[name](page); await wait(1500); if (await page.evaluate(() => { const M = window.__gh.G.menus; let n = 0; for (; n < 40 && (M.open === 'rules' || M.open === 'reward'); n++) M.hide(); return n; })) await wait(700); const mt = await rubrik(page, (RUBRIK[lang] || RUBRIK.en)[name] || ''); if (mt && mt[0] + 26 > mt[1] - 8) throw new Error(`texten på ${name} får inte plats (${mt})`); await page.screenshot({ path: path.join(dir, `${sz === 'ipad' ? 'ipad' : sz}-${++n}.png`) }); console.log('✓ butik', lang, sz, n, name); }
     await ctx.close(); continue;
   }
   for (const [name, f] of Object.entries(SCENES)) {

@@ -11,7 +11,7 @@ import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UT = path.join(ROOT, 'app', 'store', 'event', 'vinter');
 fs.mkdirSync(UT, { recursive: true });
-const PORT = 8987;
+const PORT = 8800 + (process.pid % 90);
 const srv = await startServer(PORT);
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 402, height: 874 }, bypassCSP: true });

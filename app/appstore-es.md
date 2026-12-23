@@ -42,12 +42,11 @@ Creado por 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic tiene nuevo nombre: Plant Logic. El mismo jardín, con más que hacer:
-• Jardín de la semana: resuelve los siete parterres del día y gana una maceta rara
-• 120 parterres maestros: diez parterres muy difíciles en cada sala
-• Parterre exprés: ¿cuántos parterres resuelves en 3 minutos?
-• Mover cosas: ordena tu invernadero a tu gusto
-• Prueba un nivel en cada sala cerrada
+Todo el jardín se ha dibujado de nuevo.
+• Plantas, parterres, salas y menús tienen un pixel art nuevo y más cálido
+• El invernadero, el cielo y la pantalla de inicio se han dibujado desde cero
+• El sol y la sombra se distinguen mejor en el parterre
+• Nuevo icono
 ```
 
 **Keywords**

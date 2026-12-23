@@ -42,12 +42,11 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic on saanut uuden nimen: Plant Logic. Sama puutarha, enemmän tekemistä:
-• Viikon puutarha: ratkaise viikon seitsemän päivän penkkiä ja voita harvinainen ruukku
-• 120 mestaripenkkiä: kymmenen erityisen visaista penkkiä joka huoneessa
-• Pikapenkki: montako penkkiä ehdit ratkaista 3 minuutissa?
-• Siirrä tavaroita: sisusta kasvihuone mieleiseksesi
-• Kokeile tasoa jokaisessa lukitussa huoneessa
+Koko puutarha on piirretty uudelleen.
+• Kaikilla kasveilla, penkeillä, huoneilla ja valikoilla on uusi, lämpimämpi pikseligrafiikka
+• Kasvihuone, taivas ja aloitusnäyttö on piirretty alusta asti
+• Aurinko ja varjo erottuvat penkissä paremmin
+• Uusi kuvake
 ```
 
 **Keywords**

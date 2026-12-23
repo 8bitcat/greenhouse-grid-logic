@@ -42,12 +42,11 @@ Hesap gerekmez. İsteğe bağlı tek seferlik satın alımlar – on iki odanın
 
 **What's New**
 ```
-Greenhouse Grid Logic'in yeni bir adı var: Plant Logic. Aynı bahçe, yapacak daha çok şey:
-• Haftanın bahçesi: haftanın yedi günlük tarhını çöz, nadir bir saksı kazan
-• 120 usta tarhı: her odada on tane çok zor tarh
-• Hızlı Tarh: 3 dakikada kaç tarh çözebilirsin?
-• Eşyaları taşı: seranı istediğin gibi düzenle
-• Her kilitli odada bir bölüm dene
+Bütün bahçe yeniden çizildi.
+• Tüm bitkiler, tarhlar, odalar ve menüler yeni ve daha sıcak piksel grafiklere sahip
+• Sera, gökyüzü ve başlangıç ekranı baştan çizildi
+• Tarhta güneş ve gölge daha kolay ayırt ediliyor
+• Yeni uygulama simgesi
 ```
 
 **Keywords**

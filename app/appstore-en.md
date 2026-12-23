@@ -46,12 +46,11 @@ Made by 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic has a new name: Plant Logic. Same garden, more to do:
-• Garden of the week: solve all seven daily beds and win a rare pot
-• 120 Master beds: ten extra-tricky beds in every room
-• Quick Beds: how many beds can you solve in 3 minutes?
-• Move things: arrange your greenhouse the way you like it
-• Try a level in every locked room
+The whole garden has been redrawn.
+• Every plant, bed, room and menu has new, warmer pixel art
+• The greenhouse, the sky and the title screen are drawn from scratch
+• Sun and shade are easier to tell apart on the bed
+• New app icon
 ```
 
 **Keywords**
@@ -76,7 +75,7 @@ https://8bitcat.github.io/greenhouse-grid-logic/
 
 **Notes**
 ```
-0) New name in 1.2: Greenhouse Grid Logic is now Plant Logic: Grid Puzzles (same game, bundle id and purchases). New in 1.2: Garden of the week (calendar under PLAY), 120 Master beds, Quick Beds ("3 min" on the map after ten solved beds), Move things (greenhouse view), a trial level in locked rooms. No new purchases.
+0) New in 1.3: all pixel art in the game has been redrawn (plants, beds, rooms, menus, title screen), with a new app icon and new screenshots. Rules, puzzles, purchases and data handling are unchanged. No new purchases.
 
 1) No account or login. The first start goes straight into the first puzzle (The Orangery 1), where the gardener Mrs Fernsby explains the game; steps that point at a control continue when you tap that control, and "Skip" closes the guide. After that the app opens on the title screen: PLAY continues, DAILY BED opens today's puzzle. Round buttons: greenhouse, gift, collections, shop, friends, settings ("Show the guide again" is there).
 

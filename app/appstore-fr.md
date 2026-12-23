@@ -42,12 +42,11 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic change de nom : Plant Logic. Le même jardin, avec plus à faire :
-• Jardin de la semaine : résous les sept parterres du jour et gagne un pot rare
-• 120 parterres de maître : dix parterres très corsés dans chaque salle
-• Parterre éclair : combien de parterres en 3 minutes ?
-• Déplacer les objets : aménage ta serre comme tu veux
-• Essaie un niveau dans chaque salle fermée
+Tout le jardin a été redessiné.
+• Plantes, parterres, salles et menus ont un nouveau pixel art plus chaleureux
+• La serre, le ciel et l'écran d'accueil sont entièrement redessinés
+• Le soleil et l'ombre se distinguent mieux dans le parterre
+• Nouvelle icône
 ```
 
 **Keywords**

@@ -42,12 +42,11 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic har fået nyt navn: Plant Logic. Samme have, mere at lave:
-• Ugens have: løs alle syv dagens bede, og vind en sjælden potte
-• 120 mesterbede: ti ekstra drilske bede i hvert rum
-• Lynbedet: hvor mange bede kan du nå på 3 minutter?
-• Flyt ting: indret drivhuset, som du vil have det
-• Prøv en bane i hvert låst rum
+Hele haven er tegnet på ny.
+• Alle planter, bede, rum og menuer har ny og varmere pixelgrafik
+• Drivhuset, himlen og startskærmen er tegnet helt forfra
+• Sol og skygge er lettere at skelne i bedet
+• Nyt appikon
 ```
 
 **Keywords**

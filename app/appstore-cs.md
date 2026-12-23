@@ -42,12 +42,11 @@ Vytvořil 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic má nové jméno: Plant Logic. Stejná zahrada, víc zábavy:
-• Zahrada týdne: vyřeš všech sedm záhonů dne a vyhraj vzácný květináč
-• 120 mistrovských záhonů: deset obzvlášť těžkých záhonů v každé místnosti
-• Bleskový záhon: kolik záhonů stihneš za 3 minuty?
-• Přesunout věci: zařiď si skleník podle sebe
-• Vyzkoušej úroveň v každé zamčené místnosti
+Celá zahrada je nakreslená znovu.
+• Všechny rostliny, záhony, místnosti a nabídky mají novou, teplejší pixelovou grafiku
+• Skleník, obloha a úvodní obrazovka jsou nakreslené od základu
+• Slunce a stín se na záhonu lépe rozlišují
+• Nová ikona
 ```
 
 **Keywords**

@@ -42,12 +42,11 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic heeft een nieuwe naam: Plant Logic. Dezelfde tuin, meer te doen:
-• Tuin van de week: los alle zeven dagperken op en win een zeldzame pot
-• 120 meesterperken: tien extra lastige perken in elke kamer
-• Snelperk: hoeveel perken los je op in 3 minuten?
-• Dingen verplaatsen: richt je kas in zoals jij wilt
-• Probeer een level in elke gesloten kamer
+De hele tuin is opnieuw getekend.
+• Alle planten, perken, kamers en menu's hebben nieuwe, warmere pixelart
+• De kas, de lucht en het startscherm zijn helemaal opnieuw getekend
+• Zon en schaduw zijn in het perk beter te onderscheiden
+• Nieuw appsymbool
 ```
 
 **Keywords**

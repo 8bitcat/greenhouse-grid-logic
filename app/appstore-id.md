@@ -42,12 +42,11 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic punya nama baru: Plant Logic. Taman yang sama, lebih banyak yang bisa dilakukan:
-• Taman minggu ini: selesaikan tujuh petak harian dan menangkan pot langka
-• 120 petak master: sepuluh petak yang sangat sulit di setiap ruangan
-• Petak Kilat: berapa petak yang bisa kamu selesaikan dalam 3 menit?
-• Pindahkan barang: tata rumah kacamu sesukamu
-• Coba satu level di setiap ruangan yang terkunci
+Seluruh taman digambar ulang.
+• Semua tanaman, petak, ruangan, dan menu punya pixel art baru yang lebih hangat
+• Rumah kaca, langit, dan layar awal digambar dari nol
+• Cerah dan teduh lebih mudah dibedakan di petak
+• Ikon aplikasi baru
 ```
 
 **Keywords**

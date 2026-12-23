@@ -42,12 +42,11 @@ Von 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic hat einen neuen Namen: Plant Logic. Derselbe Garten, mehr zu tun:
-• Garten der Woche: Löse alle sieben Tagesbeete und gewinne einen seltenen Topf
-• 120 Meisterbeete: zehn besonders knifflige Beete in jedem Raum
-• Schnellbeet: Wie viele Beete schaffst du in 3 Minuten?
-• Dinge umstellen: Richte dein Gewächshaus so ein, wie es dir gefällt
-• Teste ein Level in jedem verschlossenen Raum
+Der ganze Garten ist neu gezeichnet.
+• Alle Pflanzen, Beete, Räume und Menüs haben neue, wärmere Pixelgrafik
+• Gewächshaus, Himmel und Startbildschirm sind von Grund auf neu gezeichnet
+• Sonne und Schatten sind im Beet leichter zu unterscheiden
+• Neues App-Symbol
 ```
 
 **Keywords**

@@ -42,12 +42,11 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic ma nową nazwę: Plant Logic. Ten sam ogród, więcej do zrobienia:
-• Ogród tygodnia: rozwiąż siedem grządek dnia i wygraj rzadką doniczkę
-• 120 grządek mistrza: dziesięć bardzo trudnych grządek w każdym pokoju
-• Szybka grządka: ile grządek rozwiążesz w 3 minuty?
-• Przestaw rzeczy: urządź szklarnię po swojemu
-• Wypróbuj poziom w każdym zamkniętym pokoju
+Cały ogród został narysowany od nowa.
+• Rośliny, grządki, pokoje i menu mają nową, cieplejszą grafikę pikselową
+• Szklarnia, niebo i ekran startowy są narysowane od zera
+• Słońce i cień łatwiej odróżnić na grządce
+• Nowa ikona
 ```
 
 **Keywords**

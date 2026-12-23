@@ -175,17 +175,21 @@ def app_icon():
     vb = [(0, 2), (20, 3), (41, 3), (62, 2)]      # lodräta spröjsar (x, bredd)
     hb = [(0, 2), (16, 3), (35, 3)]               # vågräta
     shelf = 54
-    # glaset: himmel som ljusnar nedåt, kullar längst ner
+    # glaset: himmel i fyra toner, två moln och buskar längst ner
     for y in range(shelf):
-        c = 'b3' if y < 9 else ('b2' if y < 30 else 'b1')
+        c = 'b4' if y < 6 else ('b3' if y < 18 else ('b2' if y < 32 else 'b1'))
         rect(im, 0, y, S, 1, c)
-    for x in range(S):
-        if (x + 8) % 2 == 0: px(im, x, 9, 'b2')
-        if x % 2 == 0: px(im, x, 30, 'b2')
-    for x in range(S):
-        hgt = int(4 + 3 * math.sin(x / 7.0) + 2 * math.sin(x / 3.1 + 1))
-        for y in range(shelf - hgt - 3, shelf):
-            px(im, x, y, 'g3' if y > shelf - hgt - 1 else 'g2')
+    for (mx, my, mw) in ((44, 26, 14), (4, 29, 13), (24, 9, 10)):
+        rect(im, mx, my + 2, mw, 2, 'c1'); rect(im, mx + 2, my + 1, mw - 5, 1, 'c1'); rect(im, mx + 4, my, mw - 9, 1, 'c1')
+        rect(im, mx + 1, my + 4, mw - 3, 1, 'b1')
+    for (r, kol, bas) in ((6.2, 'g3', 0), (4.6, 'g4', 4)):
+        for k in range(-1, 8):
+            kx = k * 10 + bas; ky = shelf - 3 + (k % 2) * 2 + (0 if bas == 0 else 4)
+            bl = circle(kx, ky, r + (k % 3) * 0.8)
+            for (x, y) in bl:
+                if y < shelf: px(im, x, y, kol)
+            for (x, y) in edge(bl, 't') | (edge(bl, 'l') - edge(bl, 'b')):
+                if y < shelf and x < kx + 1: px(im, x, y, 'g2' if kol == 'g3' else 'g3')
     # solrutan uppe till vänster + solstråle snett ner genom glaset
     rect(im, 2, 2, 18, 14, 'y1')
     sun = circle(2, 2, 9.5)
@@ -271,12 +275,12 @@ def app_icon():
     paint(fg, disc, 'e3')
     paint(fg, {p for p in disc if (p[0] - cx) * 0.6 + (p[1] - cy) > 4.5}, 'e4')
     paint(fg, (edge(disc, 't') | edge(disc, 'l')) - edge(disc, 'b') - edge(disc, 'r'), 'e2')
-    ring = disc - erode(disc, 1)
-    for (x, y) in ring:
-        if (x + y) % 2 == 0:
-            px(fg, x, y, 'e4')
+    for (x, y) in edge(disc, 'b') | edge(disc, 'r'):
+        px(fg, x, y, 'e5')
+    for (x, y) in ((29, 16), (32, 15), (35, 16), (27, 18), (33, 17)):
+        px(fg, x, y, 'e2')
     for (ex, ey) in ((28, 19), (35, 19)):
-        rect(fg, ex, ey, 2, 4, 'e6'); px(fg, ex, ey, 'c1')
+        rect(fg, ex, ey, 2, 5, 'e6'); px(fg, ex, ey, 'c1'); px(fg, ex, ey + 1, 'c1')
     g(fg, 27, 25, ['Z........Z',
                    '.Z......Z.',
                    '..ZZZZZZ..',

@@ -42,12 +42,11 @@ Creato da 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic ha un nuovo nome: Plant Logic. Lo stesso giardino, con più cose da fare:
-• Giardino della settimana: risolvi le sette aiuole del giorno e vinci un vaso raro
-• 120 aiuole da maestro: dieci aiuole molto difficili in ogni stanza
-• Aiuola lampo: quante aiuole risolvi in 3 minuti?
-• Sposta le cose: sistema la serra come piace a te
-• Prova un livello in ogni stanza chiusa
+Tutto il giardino è stato ridisegnato.
+• Piante, aiuole, stanze e menu hanno una pixel art nuova e più calda
+• La serra, il cielo e la schermata iniziale sono ridisegnati da zero
+• Sole e ombra si distinguono meglio nell'aiuola
+• Nuova icona
 ```
 
 **Keywords**

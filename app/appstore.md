@@ -46,12 +46,11 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Greenhouse Grid Logic har fått ett nytt namn: Plant Logic. Samma trädgård, mer att göra:
-• Veckans trädgård: lös veckans sju dagliga rabatter och vinn en sällsynt kruka
-• 120 mästarrabatter: tio extra kluriga rabatter i varje rum
-• Snabbrabatten: hur många rabatter hinner du på 3 minuter?
-• Flytta saker: möblera växthuset som du vill ha det
-• Prova en bana i varje låst rum
+Hela trädgården är omritad.
+• Alla växter, rabatter, rum och menyer har ny och varmare pixelgrafik
+• Växthuset, himlen och startskärmen är ritade från början
+• Sol och skugga är lättare att skilja åt i rabatten
+• Ny appikon
 ```
 
 **Keywords**
